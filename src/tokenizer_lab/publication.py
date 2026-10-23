@@ -43,6 +43,9 @@ def source_paths(root=ROOT):
                  'summary.csv','source-report.md','source-by-language.csv.gz','scenarios-by-language.csv.gz']:
         path=root/'site/data/code-study'/name
         if path.is_file():paths.add(path)
+    for name in ['results.json','comparison.csv','guide.md']:
+        path=root/'site/data/model-training'/name
+        if path.is_file():paths.add(path)
     for p in (root/'benchmarks').rglob('*.json'):
         if p.name in ['manifest.json','source-lock.json']:paths.add(p)
     paths.update(p for p in (root/'site').glob('*') if p.is_file())

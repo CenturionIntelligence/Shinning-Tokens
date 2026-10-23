@@ -1,14 +1,16 @@
 import {summarizeCodeRows, codeStudyCSV} from './code-study.js?v=20261022.1';
+import {trainingRunsForProfile, selectTrainingRuns} from './model-training.js?v=20261023.1';
 function replace(target,...children){target.replaceChildren(...children.filter(child=>child!==null&&child!==undefined&&child!==false));}
 const REPO = 'https://github.com/godkdf/Shinning-Tokens';
 const main = document.querySelector('#main');
 const nav = document.querySelector('#navigation');
 const menuButton = document.querySelector('.mobile-menu');
-const labels = {overview:'Overview',compare:'Compare tokenizers',languages:'Languages',vocabulary:'Vocabulary explorer',numbers:'Numbers & code',code:'Realistic code',convert:'Convert sequences',experiments:'Experiments',research:'Research library',reproduce:'Reproduce & contribute',texts:'Corpus texts',local:'Local runs'};
+const labels = {overview:'Overview',compare:'Compare tokenizers',languages:'Languages',vocabulary:'Vocabulary explorer',numbers:'Numbers & code',code:'Realistic code',training:'Model training',convert:'Convert sequences',experiments:'Experiments',research:'Research library',reproduce:'Reproduce & contribute',texts:'Corpus texts',local:'Local runs'};
 const state = {hub:null,languages:[],textIndex:[],partitions:new Map(),methods:[],errors:{},vocab:new Map(),backend:false};
 let fieldSequence = 0;
 let routeVersion = 0;
 let codeStudyPromise;
+let trainingStudyPromise;
 
 // All dataset strings are inserted as text nodes, including token surfaces.
 function el(tag, attrs = {}, ...children) {
@@ -229,6 +231,7 @@ function overview() {
   main.append(section('A common workspace. Different tradeoffs.',table([{label:'Tokenizer'},{label:'Vocabulary IDs',class:'numeric'},{label:'Special IDs',class:'numeric'},{label:'Bytes / token',class:'numeric'},'Role',''],tableRows),el('a',{href:'#compare'},'All measurements ↗')));
   main.append(el('p',{class:'note'},`Bytes/token uses ${defaultDataset() || 'all published suites'}; pooled original bytes divided by emitted tokens. Higher means fewer tokens for the same text. Vocabulary size, fidelity, and processing cost remain separate measurements.`));
   main.append(section('Realistic code · 32 programming languages',card('44,800 inputs per tokenizer',[el('p',{class:'muted'},'32,000 real source files, actual Git edits, constructed repository contexts and controlled stress cases. All 54 profiles completed 2,419,200 measurements; 28 preserved every input byte-for-byte.'),el('a',{class:'button',href:'#code'},'Explore code results →')],'New completed study')));
+  main.append(trainingEntry());
   main.append(section('Look inside the same text',examplesPanel(primary.slice(0,2).map(p=>p.id)),el('a',{href:'#texts'},'Browse source texts →')));
   main.append(section('Research with a visible paper trail',el('div',{class:'split-panel'},el('div',{},el('div',{class:'card-kicker'},'An open lab, not a single score'),el('p',{class:'panel-lead'},'Understand the gain. Find the regression. Make the next experiment easier.'),el('p',{class:'muted'},'Token efficiency is one observation. Exact reconstruction, language differences, vocabulary cost, and runtime tell the rest of the story.')),el('div',{},el('h3',{},'Build on the result'),el('div',{class:'step'},el('span',{class:'step-number'},'1'),el('div',{},el('h4',{},'Inspect the artifact'),el('p',{},'Pinned tokenizer revisions, exact bytes, and documented corpus provenance.'))),el('div',{class:'step'},el('span',{class:'step-number'},'2'),el('div',{},el('h4',{},'Change one idea'),el('p',{},'Add a vocabulary experiment, a corpus, an analysis, or a converter.'))),el('a',{class:'button',href:'#reproduce'},'Reproduce & contribute →')))));
   main.append(dataNotice());
@@ -264,6 +267,8 @@ function compare(params) {
   ];
   main.append(table(['Measurement',{label:name(left),class:'numeric'},{label:name(right),class:'numeric'},'What it tells you'],metrics.map(([label,get,help])=>el('tr',{},cell(label),ncell(get(left)),ncell(get(right)),cell(help,'long-cell muted')))));
   main.append(fidelityNote());
+  const trainingHost=el('div',{});main.append(section('During model training',trainingHost));
+  appendProfileTraining(trainingHost,[left,right],routeVersion);
   if(!a.rows.length || !b.rows.length) main.append(callout('Some corpus measurements are absent for this selection. A dash means not measured; it never means zero.','warning'));
   main.append(el('div',{class:'metric-help'},el('span',{},el('strong',{},'No overall winner. '),'A smaller token count can coexist with a larger vocabulary or altered text.'),el('span',{},el('strong',{},'MB = 1,000,000 bytes. '),'Runtime applies to the recorded hardware and implementation.')));
   const pair=(state.hub.pairs || []).find(p=>p.left===left&&p.right===right || p.left===right&&p.right===left);
@@ -283,7 +288,7 @@ function pairPanel(pair,left,right) {
 }
 function profilePanel(p) {
   if(!p) return empty('Profile unavailable');
-  return card(p.name,[p.role?badge(titleCase(p.role),'neutral'):null,p.provenance?.reference_wrapper_parity?callout('Legacy data-only port: upstream wrapper parity has not been established.','warning'):null,el('dl',{class:'identity-grid'},el('dt',{},'Source'),el('dd',{},p.repo?link(p.repo,p.repo.startsWith('http')?p.repo:`https://huggingface.co/${p.repo}`,{target:'_blank',rel:'noopener noreferrer'}):'Local artifact'),el('dt',{},'Revision'),el('dd',{},el('code',{},p.revision || 'Local artifact')),el('dt',{},'SHA-256'),el('dd',{},el('code',{},p.artifact_sha256 || 'Not recorded')),el('dt',{},'Model'),el('dd',{},text(p.components?.model)),el('dt',{},'Normalizer'),el('dd',{},p.components?.normalizer===null?'None (no normalization)':text(p.components?.normalizer)),el('dt',{},'Pre-tokenizer'),el('dd',{},text(p.components?.pre_tokenizer)),el('dt',{},'Decoder'),el('dd',{},text(p.components?.decoder))),p.provenance?el('details',{},el('summary',{},'Provenance & implementation'),el('div',{},el('pre',{},typeof p.provenance==='string'?p.provenance:JSON.stringify(p.provenance,null,2)))):null,el('div',{class:'button-row'},el('a',{class:'button small',href:routeHref('vocabulary',{tokenizer:p.id})},'Explore vocabulary →'),link('Vocabulary data ↓',`./data/vocab/${p.id}.json.gz`,{class:'button small',download:`${p.id}.json.gz`}))]);
+  return card(p.name,[p.role?badge(titleCase(p.role),'neutral'):null,p.provenance?.reference_wrapper_parity?callout('Legacy data-only port: upstream wrapper parity has not been established.','warning'):null,el('dl',{class:'identity-grid'},el('dt',{},'Source'),el('dd',{},p.repo?link(p.repo,p.repo.startsWith('http')?p.repo:`https://huggingface.co/${p.repo}`,{target:'_blank',rel:'noopener noreferrer'}):'Local artifact'),el('dt',{},'Revision'),el('dd',{},el('code',{},p.revision || 'Local artifact')),el('dt',{},'SHA-256'),el('dd',{},el('code',{},p.artifact_sha256 || 'Not recorded')),el('dt',{},'Model'),el('dd',{},text(p.components?.model)),el('dt',{},'Normalizer'),el('dd',{},p.components?.normalizer===null?'None (no normalization)':text(p.components?.normalizer)),el('dt',{},'Pre-tokenizer'),el('dd',{},text(p.components?.pre_tokenizer)),el('dt',{},'Decoder'),el('dd',{},text(p.components?.decoder))),p.provenance?el('details',{},el('summary',{},'Provenance & implementation'),el('div',{},el('pre',{},typeof p.provenance==='string'?p.provenance:JSON.stringify(p.provenance,null,2)))):null,el('div',{class:'button-row'},el('a',{class:'button small',href:routeHref('vocabulary',{tokenizer:p.id})},'Explore vocabulary →'),el('a',{class:'button small',href:routeHref('training',{tokenizer:p.id})},'Model training →'),link('Vocabulary data ↓',`./data/vocab/${p.id}.json.gz`,{class:'button small',download:`${p.id}.json.gz`}))]);
 }
 
 function evidenceSummary(method) {
@@ -375,6 +380,8 @@ async function vocabulary(params,version) {
   const id=profile(params.get('tokenizer'))?.id || profiles()[0]?.id;
   main.append(heading('Vocabulary explorer','The building blocks, exposed.','Search exact native token surfaces, IDs, and byte sequences. Filter by script or structural category, and inspect the pieces a tokenizer can actually emit.'));
   main.append(el('div',{class:'control-row'},select('Tokenizer',tokenizerOptions(),id,value=>location.hash=routeHref('vocabulary',{tokenizer:value})),link('Download vocabulary ↓',`./data/vocab/${id}.json.gz`,{class:'button',download:`${id}.json.gz`})));
+  const trainingHost=el('div',{});main.append(section('During model training',trainingHost));
+  appendProfileTraining(trainingHost,[id],version);
   const output=el('div',{},el('div',{class:'initial-loading',role:'status'},el('span',{class:'loading-orbit'}),`Loading ${name(id)} vocabulary…`));
   main.append(output);
   try {
@@ -527,8 +534,100 @@ function convert(params) {
   main.append(el('p',{class:'note'},el('a',{href:'#research'},'Explore embedding initialization and cross-tokenizer distillation →')));
 }
 
+function trainingEntry() {
+  return section('Tokenizers during model training',card('20-minute TPU training results',[
+    el('p',{class:'muted'},'See held-out BPB, training throughput, vocabulary cost and device memory for the tokenizers with recorded Gemma training runs.'),
+    el('a',{class:'button',href:'#training'},'Explore model training →')],'Saved results · no training required'));
+}
+function loadTrainingStudy() {
+  trainingStudyPromise ||= fetchJSON('./data/model-training/results.json').then(study=>{
+    if(study.schema_version!=='1.0'||!Array.isArray(study.runs))throw new Error('The saved training results have an unsupported format.');
+    return study;
+  }).catch(error=>{trainingStudyPromise=null;throw error;});
+  return trainingStudyPromise;
+}
+const trainingBasis = run => run.scoring_basis==='NFC'?'NFC-normalized text':'Original UTF-8 bytes';
+function trainingMatchNotice(run) {
+  return run.profile_match==='related_unverified'?callout(run.profile_match_note,'warning'):null;
+}
+async function appendProfileTraining(host,ids,version) {
+  replace(host,el('p',{class:'muted',role:'status'},'Loading saved training results…'));
+  try {
+    const study=await loadTrainingStudy();if(version!==routeVersion||!host.isConnected)return;
+    replace(host,el('div',{class:ids.length>1?'two-column':''},ids.map(id=>{
+      const run=trainingRunsForProfile(study,id)[0];
+      if(!run)return card(name(id),[el('p',{class:'muted'},'No training result supplied for this tokenizer.'),el('a',{href:'#training'},'View available training runs →')]);
+      return card(name(id),[badge(trainingBasis(run),'neutral'),el('p',{class:'note'},`${run.tokenizer} · ${run.version} · ${study.hardware} · 20-minute run`),trainingMatchNotice(run),
+        el('dl',{class:'identity-grid'},el('dt',{},'FineWiki BPB ↓'),el('dd',{},fmt(run.final_finewiki_macro_bpb,6)),
+          el('dt',{},'Training tokens'),el('dd',{},fmt(run.scored_tokens)),el('dt',{},'Tokens / second'),el('dd',{},fmt(run.tokens_per_second,1)),
+          el('dt',{},'Model parameters'),el('dd',{},fmt(run.model_parameters)),el('dt',{},'Sampled active TPU memory'),el('dd',{},`${fmt(run.sampled_peak_active_gib,3)} GiB · ${fmt(run.sampled_peak_active_percent,3)}%`)),
+        el('a',{class:'inline-link',href:routeHref('training',{tokenizer:id})},'Full training result & evidence →')]);
+    })),el('p',{class:'note'},'Same Gemma transformer; vocabulary size changes model parameters. One run per tokenizer. Qwen3 uses NFC-normalized scoring, which is separate from original-byte BPB. These saved results do not change with the intrinsic benchmark filters above.'));
+  }catch(error){if(version===routeVersion&&host.isConnected)replace(host,callout(`Saved training results are unavailable: ${error.message}`,'warning'),docsLink('docs/MODEL_TRAINING.md','Training results guide ↗'));}
+}
+function trainingRunDetails(run) {
+  const metrics=[
+    ['Scoring text',trainingBasis(run)],['Recorded tokenizer',run.training_tokenizer_reference],['Evidence',`${titleCase(run.evidence_kind)} · ${run.evidence_precision}`],
+    ['Native IDs / model rows',`${fmt(run.native_ids)} / ${fmt(run.model_rows)}`],
+    ['Final short / long batch',`${run.final_short_batch}×1,024 / ${run.final_long_batch}×2,048`],
+    ['Initial → final FineWiki BPB',`${fmt(run.initial_finewiki_macro_bpb,6)} → ${fmt(run.final_finewiki_macro_bpb,6)}`],
+    ['Initial → final in-mixture BPB',`${fmt(run.initial_in_mix_pooled_bpb,6)} → ${fmt(run.final_in_mix_pooled_bpb,6)}`],
+    ['Updates / training seconds',`${fmt(run.updates)} / ${fmt(run.training_seconds,3)} s`],
+    ['Whole notebook',`${fmt(run.notebook_elapsed_seconds,3)} s`],['Initial compilation',`${fmt(run.initial_compilation_seconds,2)} s`],
+    ['Compilation inside training',`${fmt(run.adaptive_compilation_seconds_inside_training,3)} s`],
+    ['Estimated training / total CU',`${fmt(run.training_cu_estimate,5)} / ${fmt(run.total_cu_estimate,5)} at 2.92 CU/hour`],
+    ['Device capacity',`${fmt(run.device_capacity_gib,3)} GiB`],
+    ['ESTIMATED compiler + other resident memory',`${fmt(run.compiler_plus_other_resident_estimate_percent,3)}% capacity`],
+    ['Diagnostic device idle',`${fmt(run.device_idle_percent,3)}%`],
+    ['Measured matrix-unit utilization','Unavailable'],['Measured memory-bandwidth utilization','Unavailable'],['Host CPU idle','Unavailable'],
+    ['ESTIMATED compute / HBM % peak',`${fmt(run.estimated_compute_percent_of_peak,2)}% / ${fmt(run.estimated_hbm_percent_of_peak,2)}%`],
+    ['Training / learning / performance',`${run.engineering_status} / ${run.learning_status} / ${run.performance_goal_status}`],
+    ['Profiling / telemetry',`${run.profiling_status} / ${run.telemetry_status}`],
+  ];
+  const languages=Object.entries(run.finewiki_languages).sort(([a],[b])=>languageName(a).localeCompare(languageName(b)));
+  return el('details',{class:'details-section','data-training-run':run.profile_id},el('summary',{},`${run.tokenizer} · ${run.version} · full result and sources`),
+    el('div',{},trainingMatchNotice(run),table(['Measurement','Recorded result'],metrics.map(([key,value])=>el('tr',{},cell(key),cell(value)))),
+      el('h3',{},'Post-save operation timings'),el('p',{class:'note'},`Milliseconds per update, summed HLO self-time including forward/backward and excluding idle. Diagnostic: 16 updates at ${run.final_short_batch}×1,024 and 16 at ${run.final_long_batch}×2,048. This is not elapsed update wall time.`),
+      table(['Operation','ms / update'],Object.entries(run.operation_ms_per_update).map(([key,value])=>el('tr',{},cell(titleCase(key)),ncell(fmt(value,3))))),
+      el('h3',{},'FineWiki by language'),table(['Language','Initial BPB','Final BPB'],languages.map(([key,value])=>el('tr',{},cell(languageCell(key)),ncell(fmt(value.initial,6)),ncell(fmt(value.final,6))))),
+      el('div',{class:'button-row'},link('Original source evidence ↗',run.evidence_url,{target:'_blank',rel:'noopener noreferrer'}),link('Training notebook ↗',run.notebook_url,{target:'_blank',rel:'noopener noreferrer'}),el('a',{href:routeHref('compare',{left:run.profile_id})},'Compare this tokenizer →')),
+      el('p',{class:'note'},'Source links open GitHub and require internet access. Saved results and downloads remain available offline.')));
+}
+async function modelTraining(params,version) {
+  main.append(heading('Learning with different tokenizers','Model training','Recorded 20-minute Gemma training runs on one TPU v5e-1. Compare held-out quality, text processed, vocabulary cost and memory. Reading these results does not start training.'));
+  const output=el('div',{},el('p',{role:'status',class:'muted'},'Loading saved model-training results…'));main.append(output);
+  let study;
+  try{study=await loadTrainingStudy();}catch(error){if(version===routeVersion)replace(output,callout(`Saved training results are unavailable: ${error.message}`,'warning'),docsLink('docs/MODEL_TRAINING.md'));return;}
+  if(version!==routeVersion)return;
+  const tokenizer=params.get('tokenizer')||'';
+  const basis=['original','NFC'].includes(params.get('basis'))?params.get('basis'):'all';
+  const sort=['bpb','bytes','tokens','name'].includes(params.get('sort'))?params.get('sort'):'bpb';
+  const change=(key,value)=>location.hash=routeHref('training',{tokenizer,basis,sort,[key]:value});
+  replace(output,el('div',{class:'stats-grid'},stat('Completed tokenizer runs',fmt(study.runs.length),'One supplied run per tokenizer'),stat('Training window','20 minutes',study.hardware),stat('Held-out evaluation','16 languages','FineWiki macro BPB · 1,024-token context'),stat('Backbone parameters',fmt(study.backbone_parameters),'Vocabulary table size changes total parameters')),
+    callout('Qwen3 uses NFC-normalized text. Its BPB and bytes/s appear in a separate table and cannot be ranked directly against original-byte results.','warning'),
+    el('div',{class:'filter-bar'},el('div',{class:'control-row'},
+      select('Tokenizer',[{value:'',label:'All tokenizers'},...tokenizerOptions()],tokenizer,value=>change('tokenizer',value)),
+      select('Scoring text',[{value:'all',label:'Both · separate tables'},{value:'original',label:'Original bytes'},{value:'NFC',label:'NFC-normalized text'}],basis,value=>change('basis',value)),
+      select('Order within each scoring group',[{value:'bpb',label:'FineWiki BPB · lowest first'},{value:'bytes',label:'Scoring bytes/s · highest first'},{value:'tokens',label:'Training tokens · highest first'},{value:'name',label:'Tokenizer name'}],sort,value=>change('sort',value)))),
+    el('div',{class:'button-row'},link('All results · CSV ↓','./data/model-training/comparison.csv',{download:'model-training.csv'}),link('Results & provenance · JSON ↓','./data/model-training/results.json',{download:'model-training.json'}),link('Method & limits ↓','./data/model-training/guide.md',{download:'model-training-guide.md'})));
+  const runs=selectTrainingRuns(study,{tokenizer,basis,sort});
+  if(!runs.length)output.append(empty('No training result supplied',tokenizer?`No result is available for ${name(tokenizer)} with this scoring-text filter. Missing results do not mean zero performance.`:'No supplied run matches this scoring-text filter.'));
+  for(const group of ['original','NFC']) {
+    const selected=runs.filter(run=>run.scoring_basis===group);if(!selected.length)continue;
+    const headers=['Tokenizer / version','Parameters','FineWiki BPB ↓','Training tokens','Tokens/s',group==='NFC'?'NFC bytes/s':'Original bytes/s','Active TPU memory'];
+    const entries=selected.map(run=>el('tr',{'data-training-profile':run.profile_id},
+      cell(el('div',{},el('a',{class:'row-name',href:routeHref('training',{tokenizer:run.profile_id})},run.tokenizer),el('div',{class:'row-subtitle'},`${run.version} · ${titleCase(run.evidence_kind)}`),run.profile_match==='related_unverified'?badge('Related run · parity unverified','warn'):null)),
+      ncell(fmt(run.model_parameters)),ncell(fmt(run.final_finewiki_macro_bpb,6)),ncell(fmt(run.scored_tokens)),ncell(fmt(run.tokens_per_second,1)),ncell(fmt(run.scoring_bytes_per_second,1)),ncell(el('div',{},`${fmt(run.sampled_peak_active_gib,3)} GiB`,el('div',{class:'row-subtitle'},`${fmt(run.sampled_peak_active_percent,3)}% · sampled`)))));
+    output.append(section(group==='NFC'?'NFC-normalized text · separate scoring basis':'Original-byte scoring',table(headers,entries)));
+  }
+  output.append(el('p',{class:'note'},'Lower BPB is better. Each row is one completed run; this is not a verified ranking. Processed tokens and bytes include repeated corpus exposure. Memory samples can miss temporary peaks.'));
+  if(runs.length)output.append(section('Inspect each run',el('div',{},runs.map(trainingRunDetails))));
+  output.append(section('What these numbers can establish',el('ul',{class:'text-list'},study.limitations.map(item=>el('li',{},item)))),el('p',{class:'note'},`Saved study updated ${study.updated}. Gemma backbone with tokenizer-specific vocabulary tables; these are not pretrained upstream model scores.`));
+}
+
 function experiments() {
   main.append(heading('Experiments & case studies','A change you can inspect.','Vocabulary expansion, token-space mapping, and diagnostic studies. Follow the parent artifact, hypothesis, observed result, and limits before building on an experiment.'));
+  main.append(trainingEntry());
   const items=state.hub.experiments || [];
   if(!items.length){main.append(empty('Experiment reports are not in this bundle','The research pipeline can include a case study once its source artifacts and measurements are linked.'));return;}
   for(const [index,item]of items.entries()){
@@ -612,7 +711,7 @@ function renderRoute() {
   nav.classList.remove('open');menuButton.setAttribute('aria-expanded','false');
   replace(main,);
   if(!profiles().length){main.append(heading('Published data required','The lab is ready for its bundle.','Tokenizer profiles and measurements have not been generated yet.'),callout('Run the documented pipeline to create site/data/hub.json. No placeholder scores are displayed.','warning'),el('a',{class:'button',href:REPO},'Open source repository ↗'));return;}
-  const handlers={overview,compare,languages,vocabulary,numbers,code:realisticCode,convert,experiments,research,reproduce,texts:corpusTexts,local:localRuns};
+  const handlers={overview,compare,languages,vocabulary,numbers,code:realisticCode,training:modelTraining,convert,experiments,research,reproduce,texts:corpusTexts,local:localRuns};
   Promise.resolve(handlers[route](params,routeVersion)).catch(error=>{main.append(callout(`This view could not render: ${error.message}. The downloadable JSON remains available.`,'error'));console.error(error);});
 }
 async function fetchJSON(path) {let response=await fetch(path,{cache:'no-cache'});if(!response.ok&&path.endsWith('hub.json.gz'))response=await fetch(path.slice(0,-3));if(!response.ok)throw new Error(`${path}: HTTP ${response.status}`);const bytes=new Uint8Array(await response.arrayBuffer());if(bytes[0]===0x1f&&bytes[1]===0x8b)return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());return JSON.parse(new TextDecoder().decode(bytes));}

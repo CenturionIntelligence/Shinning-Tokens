@@ -12,6 +12,8 @@ The separate [Gemma training pilots](experiments/gemma-270m-colab/README.md) tra
 
 These are single-run pilot observations, with source evidence and limitations recorded in the comparison. The intrinsic lab below still requires no model training. Only **V4+ training notebooks** remain in the current Colab directory; pre-V4 notebooks are retained in Git history.
 
+In the updated app, open **Model training** for all seven saved runs, filters, per-language BPB and downloads. Recorded training results also appear in **Compare tokenizers** and **Vocabulary explorer**. Qwen3 has a separate NFC scoring table; the Gemma 3 parent shows a related-run identity notice. [Viewing, offline availability and evidence](docs/MODEL_TRAINING.md). Existing downloaded app bundles need rebuilding or replacing to receive this update.
+
 ## Start the local app
 
 1. Download the **0.2.3 starter ZIP for your computer** from the project's [release assets](https://github.com/godkdf/Shinning-Tokens/releases).

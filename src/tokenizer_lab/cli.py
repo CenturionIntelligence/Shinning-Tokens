@@ -71,7 +71,9 @@ def main(argv=None):
         shutil.copyfile(ROOT/"research/methods.json",ROOT/"site/data/methods.json")
         from .code_study import build as build_code_study
         code_study=build_code_study()
-        emit({"site":str(ROOT/"site"),"source":str(source),"checks":hub["checks"],"code_study":code_study})
+        from .training_study import build as build_training_study
+        training_study=build_training_study()
+        emit({"site":str(ROOT/"site"),"source":str(source),"checks":hub["checks"],"code_study":code_study,"model_training":training_study})
     elif args.command=="serve":
         from .server import serve
         serve(args.port)

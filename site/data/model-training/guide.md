@@ -12,6 +12,18 @@ Compare processed training tokens, tokens/s, scoring bytes/s, model parameters,
 sampled active device memory, selected short/long batches, timing and estimated CU.
 Expand a run for per-language BPB, operation timings, memory estimates and sources.
 
+The interactive **BPB reduction vs. training tokens** chart shows all seven
+recorded runs. Dots use distinct colors and small tokenizer labels. Click a dot
+or its legend name to inspect **(initial BPB − final BPB) per million processed
+training tokens**, total tokens and total BPB reduction. Keyboard users can select
+the legend buttons; Escape clears selection. The green area is above the straight
+least-squares line fitted to the six original-byte runs. Qwen3 stays visible but
+is excluded from the fit because its scoring text is NFC-normalized.
+The fit has **R² ≈ 0.076** and is descriptive; it is not a training trajectory or
+a causal estimate of learning from more tokens. Starting BPB and token units
+differ. The chart shows the complete study; table filters below it affect only
+the result tables. The chart and its interactions work offline with no chart CDN.
+
 All runs keep the Gemma3_270M transformer with **100,326,016 backbone
 parameters** and width **640**. Tokenizer vocabularies resize the tied input/output
 table, changing total parameters. These results describe this training setup;

@@ -1,5 +1,6 @@
 import {summarizeCodeRows, codeStudyCSV} from './code-study.js?v=20261022.1';
 import {trainingRunsForProfile, selectTrainingRuns} from './model-training.js?v=20261023.1';
+import {mountTrainingChart} from './training-chart.js?v=20261023.1';
 function replace(target,...children){target.replaceChildren(...children.filter(child=>child!==null&&child!==undefined&&child!==false));}
 const REPO = 'https://github.com/godkdf/Shinning-Tokens';
 const main = document.querySelector('#main');
@@ -11,6 +12,7 @@ let fieldSequence = 0;
 let routeVersion = 0;
 let codeStudyPromise;
 let trainingStudyPromise;
+let destroyTrainingChart;
 
 // All dataset strings are inserted as text nodes, including token surfaces.
 function el(tag, attrs = {}, ...children) {
@@ -603,13 +605,17 @@ async function modelTraining(params,version) {
   const basis=['original','NFC'].includes(params.get('basis'))?params.get('basis'):'all';
   const sort=['bpb','bytes','tokens','name'].includes(params.get('sort'))?params.get('sort'):'bpb';
   const change=(key,value)=>location.hash=routeHref('training',{tokenizer,basis,sort,[key]:value});
+  const trainingChart=el('div');
   replace(output,el('div',{class:'stats-grid'},stat('Completed tokenizer runs',fmt(study.runs.length),'One supplied run per tokenizer'),stat('Training window','20 minutes',study.hardware),stat('Held-out evaluation','16 languages','FineWiki macro BPB · 1,024-token context'),stat('Backbone parameters',fmt(study.backbone_parameters),'Vocabulary table size changes total parameters')),
+    section('BPB reduction vs. training tokens',trainingChart),
+    el('p',{class:'note'},'The chart shows all recorded runs. Select a dot or tokenizer label for BPB reduction per million training tokens. Green means above the original-byte linear fit; the fit is descriptive, not a learning curve. The filters below apply to the result tables.'),
     callout('Qwen3 uses NFC-normalized text. Its BPB and bytes/s appear in a separate table and cannot be ranked directly against original-byte results.','warning'),
     el('div',{class:'filter-bar'},el('div',{class:'control-row'},
       select('Tokenizer',[{value:'',label:'All tokenizers'},...tokenizerOptions()],tokenizer,value=>change('tokenizer',value)),
       select('Scoring text',[{value:'all',label:'Both · separate tables'},{value:'original',label:'Original bytes'},{value:'NFC',label:'NFC-normalized text'}],basis,value=>change('basis',value)),
       select('Order within each scoring group',[{value:'bpb',label:'FineWiki BPB · lowest first'},{value:'bytes',label:'Scoring bytes/s · highest first'},{value:'tokens',label:'Training tokens · highest first'},{value:'name',label:'Tokenizer name'}],sort,value=>change('sort',value)))),
     el('div',{class:'button-row'},link('All results · CSV ↓','./data/model-training/comparison.csv',{download:'model-training.csv'}),link('Results & provenance · JSON ↓','./data/model-training/results.json',{download:'model-training.json'}),link('Method & limits ↓','./data/model-training/guide.md',{download:'model-training-guide.md'})));
+  destroyTrainingChart=mountTrainingChart(trainingChart,study.runs);
   const runs=selectTrainingRuns(study,{tokenizer,basis,sort});
   if(!runs.length)output.append(empty('No training result supplied',tokenizer?`No result is available for ${name(tokenizer)} with this scoring-text filter. Missing results do not mean zero performance.`:'No supplied run matches this scoring-text filter.'));
   for(const group of ['original','NFC']) {
@@ -701,6 +707,7 @@ function reproduce() {
 
 function renderRoute() {
   if(!state.hub)return;
+  destroyTrainingChart?.();destroyTrainingChart=null;
   routeVersion++;
   const [rawRoute,rawParams='']=(location.hash.slice(1)||'overview').split('?');
   const route=labels[rawRoute]?rawRoute:'overview';

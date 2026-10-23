@@ -110,3 +110,43 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'tokens'})[0].profile_id,'llama3');
     """
     subprocess.run([node, "--input-type=module", "-e", script, json.dumps(study)], cwd=tmp_path, check=True)
+
+
+def test_training_chart_uses_real_token_units_and_excludes_nfc_from_fit(tmp_path):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node is unavailable; chart arithmetic needs a JS runtime")
+    shutil.copyfile(ROOT / "site/training-chart.js", tmp_path / "training-chart.mjs")
+    study = read_json(ROOT / "site/data/model-training/results.json")
+    script = """
+      import assert from 'node:assert/strict';
+      import {trainingEfficiencyPoints,trainingLinearFit} from './training-chart.mjs';
+      const study=JSON.parse(process.argv[1]);
+      const before=JSON.stringify(study);
+      const points=trainingEfficiencyPoints(study.runs);
+      assert.equal(points.length,7);
+      const llama=points.find(row=>row.id==='llama3');
+      assert.equal(llama.tokens,80307432);
+      assert.equal(llama.x,80.307432);
+      assert.ok(Math.abs(llama.reduction-3.486281)<1e-10);
+      assert.ok(Math.abs(llama.ratio-0.0434116856589313)<1e-9);
+      assert.ok(points.find(row=>row.id==='gemma3_parent').related);
+      assert.equal(JSON.stringify(study),before);
+      const fit=trainingLinearFit(points);
+      assert.equal(fit.count,6);
+      assert.ok(Math.abs(fit.slope-0.004960442629864031)<1e-12);
+      assert.ok(Math.abs(fit.intercept-2.9290214172938813)<1e-10);
+      assert.ok(Math.abs(fit.r2-0.0756328394624054)<1e-10);
+      const exact=[{x:1,reduction:2,basis:'original'},
+        {x:2,reduction:4,basis:'original'},
+        {x:3,reduction:999,basis:'NFC'}];
+      assert.deepEqual(trainingLinearFit(exact),{slope:2,intercept:0,r2:1,count:2});
+      assert.equal(trainingLinearFit(exact.filter(row=>row.basis==='NFC')),null);
+      assert.equal(trainingLinearFit([{x:1,reduction:2,basis:'original'},
+        {x:1,reduction:3,basis:'original'}]),null);
+      assert.throws(()=>trainingEfficiencyPoints([{status:'completed',tokenizer:'bad',
+        scored_tokens:0,initial_finewiki_macro_bpb:4,final_finewiki_macro_bpb:2}]),/Invalid saved/);
+    """
+    subprocess.run([node, "--input-type=module", "-e", script, json.dumps(study)], cwd=tmp_path, check=True)
+    selected = {path.relative_to(ROOT).as_posix() for path in publication.source_paths(ROOT)}
+    assert "site/training-chart.js" in selected

@@ -1,24 +1,24 @@
 # Model training in Tokenizer Lab
 
 Open **Model training** in the sidebar, or open the training section when
-comparing tokenizers or inspecting a vocabulary. Seven completed 20-minute
+comparing tokenizers or inspecting a vocabulary. Eight completed 20-minute
 TPU v5e-1 runs are available. Other tokenizers show “No training result supplied”.
 Reading these saved results starts no training and requires no tokenizer assets.
 
-Filter by tokenizer and scoring text. Original-byte results and Qwen3's official
-NFC-normalized result appear in separate tables. Lower FineWiki macro BPB is
+Filter by tokenizer and scoring text. Original-byte results and the official
+NFC-normalized Qwen3/MiniMax-M3 results appear in separate tables. Lower FineWiki macro BPB is
 better. Each score averages 16 languages at 1,024-token evaluation context.
 Compare processed training tokens, tokens/s, scoring bytes/s, model parameters,
 sampled active device memory, selected short/long batches, timing and estimated CU.
 Expand a run for per-language BPB, operation timings, memory estimates and sources.
 
-The interactive **BPB reduction vs. training tokens** chart shows all seven
+The interactive **BPB reduction vs. training tokens** chart shows all eight
 recorded runs. Dots use distinct colors and small tokenizer labels. Click a dot
 or its legend name to inspect **(initial BPB − final BPB) per million processed
 training tokens**, total tokens and total BPB reduction. Keyboard users can select
 the legend buttons; Escape clears selection. The green area is above the straight
-least-squares line fitted to the six original-byte runs. Qwen3 stays visible but
-is excluded from the fit because its scoring text is NFC-normalized.
+least-squares line fitted to the six original-byte runs. Qwen3 and MiniMax-M3 stay
+visible but are excluded from the fit because their scoring text is NFC-normalized.
 The fit has **R² ≈ 0.076** and is descriptive; it is not a training trajectory or
 a causal estimate of learning from more tokens. Starting BPB and token units
 differ. The chart shows the complete study; table filters below it affect only
@@ -33,7 +33,7 @@ timing, long batches, compilation and cache reuse differ. Small BPB differences
 do not establish a repeatable winner.
 
 Processed tokens and bytes include repeated corpus exposure. Tokenizers have
-different token units. Qwen3's NFC-normalized BPB/bytes/s cannot be directly
+different token units. NFC-normalized BPB/bytes/s cannot be directly
 ranked against original-byte measurements without a common-text rescore.
 The Gemma 3 result used the official 270M tokenizer; the lab's existing parent
 profile is reconstructed from a different reference artifact. The UI marks this
@@ -53,7 +53,7 @@ No checkpoint restoration checks were performed, as requested.
 
 ## Evidence and rebuilding
 
-Two runs have machine-readable reports; five use original supplied cell outputs
+Two runs have machine-readable reports; six use original supplied cell outputs
 and retain displayed precision. The source reports, parser, hashes, incomplete
 Gemma 4 attempt and full comparison are in the
 [training evidence directory](https://github.com/godkdf/Shinning-Tokens/tree/main/experiments/gemma-270m-colab/training-results).

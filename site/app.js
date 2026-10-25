@@ -1,6 +1,6 @@
 import {summarizeCodeRows, codeStudyCSV} from './code-study.js?v=20261022.1';
 import {trainingRunsForProfile, selectTrainingRuns} from './model-training.js?v=20261023.1';
-import {mountTrainingChart} from './training-chart.js?v=20261023.1';
+import {mountTrainingChart} from './training-chart.js?v=20261025.1';
 function replace(target,...children){target.replaceChildren(...children.filter(child=>child!==null&&child!==undefined&&child!==false));}
 const REPO = 'https://github.com/godkdf/Shinning-Tokens';
 const main = document.querySelector('#main');
@@ -564,7 +564,7 @@ async function appendProfileTraining(host,ids,version) {
           el('dt',{},'Training tokens'),el('dd',{},fmt(run.scored_tokens)),el('dt',{},'Tokens / second'),el('dd',{},fmt(run.tokens_per_second,1)),
           el('dt',{},'Model parameters'),el('dd',{},fmt(run.model_parameters)),el('dt',{},'Sampled active TPU memory'),el('dd',{},`${fmt(run.sampled_peak_active_gib,3)} GiB · ${fmt(run.sampled_peak_active_percent,3)}%`)),
         el('a',{class:'inline-link',href:routeHref('training',{tokenizer:id})},'Full training result & evidence →')]);
-    })),el('p',{class:'note'},'Same Gemma transformer; vocabulary size changes model parameters. One run per tokenizer. Qwen3 uses NFC-normalized scoring, which is separate from original-byte BPB. These saved results do not change with the intrinsic benchmark filters above.'));
+    })),el('p',{class:'note'},'Same Gemma transformer; vocabulary size changes model parameters. One run per tokenizer. Qwen3 and MiniMax-M3 use NFC-normalized scoring, which is separate from original-byte BPB. These saved results do not change with the intrinsic benchmark filters above.'));
   }catch(error){if(version===routeVersion&&host.isConnected)replace(host,callout(`Saved training results are unavailable: ${error.message}`,'warning'),docsLink('docs/MODEL_TRAINING.md','Training results guide ↗'));}
 }
 function trainingRunDetails(run) {
@@ -609,7 +609,7 @@ async function modelTraining(params,version) {
   replace(output,el('div',{class:'stats-grid'},stat('Completed tokenizer runs',fmt(study.runs.length),'One supplied run per tokenizer'),stat('Training window','20 minutes',study.hardware),stat('Held-out evaluation','16 languages','FineWiki macro BPB · 1,024-token context'),stat('Backbone parameters',fmt(study.backbone_parameters),'Vocabulary table size changes total parameters')),
     section('BPB reduction vs. training tokens',trainingChart),
     el('p',{class:'note'},'The chart shows all recorded runs. Select a dot or tokenizer label for BPB reduction per million training tokens. Green means above the original-byte linear fit; the fit is descriptive, not a learning curve. The filters below apply to the result tables.'),
-    callout('Qwen3 uses NFC-normalized text. Its BPB and bytes/s appear in a separate table and cannot be ranked directly against original-byte results.','warning'),
+    callout('Qwen3 and MiniMax-M3 use NFC-normalized text. Their BPB and bytes/s appear in a separate table and cannot be ranked directly against original-byte results.','warning'),
     el('div',{class:'filter-bar'},el('div',{class:'control-row'},
       select('Tokenizer',[{value:'',label:'All tokenizers'},...tokenizerOptions()],tokenizer,value=>change('tokenizer',value)),
       select('Scoring text',[{value:'all',label:'Both · separate tables'},{value:'original',label:'Original bytes'},{value:'NFC',label:'NFC-normalized text'}],basis,value=>change('basis',value)),

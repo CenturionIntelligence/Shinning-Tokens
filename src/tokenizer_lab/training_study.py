@@ -11,7 +11,7 @@ from .io import ROOT, file_hash, read_json, write_json
 PROFILES = {
     "V4": "gemma3_parent", "V4.1.1": "gemma4", "V4.2.2": "o200k",
     "V4.3.1": "bloom", "V4.4.1": "llama3", "V4.5.1": "qwen3",
-    "V4.6.1": "deepseek_v3_base",
+    "V4.6.1": "deepseek_v3_base", "V4.7.1": "minimax_m3",
 }
 REPO = "https://github.com/godkdf/Shinning-Tokens/blob/main/"
 
@@ -72,7 +72,7 @@ def build(root: Path = ROOT):
         raise ValueError("Duplicate profile training result")
     manifest = read_json(source / "evidence-manifest.json")
     payload = {
-        "schema_version": "1.0", "study_id": "gemma-v4-tokenizer-training", "updated": "2026-10-23",
+        "schema_version": "1.0", "study_id": "gemma-v4-tokenizer-training", "updated": "2026-10-25",
         "hardware": "1 × TPU v5e-1", "training_budget_seconds": 1200,
         "backbone": "Gemma3_270M", "backbone_parameters": 100326016, "hidden_size": 640,
         "corpus_target_mib": 256, "evaluation_context_tokens": 1024, "evaluation_languages": 16,
@@ -81,7 +81,7 @@ def build(root: Path = ROOT):
             "One completed run per tokenizer; no independent replay or uncertainty interval.",
             "Vocabulary size changes total model parameters. Discovery timing, batches, compilation and cache reuse also differ.",
             "FineWiki BPB at 1,024-token context is the primary score; lower is better. This is a 20-minute pilot, not the proposed 30-minute competition.",
-            "Qwen3 scores official NFC-normalized text. Keep it separate from original-byte BPB and byte-throughput rankings.",
+            "Qwen3 and MiniMax-M3 score official NFC-normalized text. Keep them separate from original-byte BPB and byte-throughput rankings.",
             "Processed tokens and attributed bytes include repeated corpus exposure; token units differ across tokenizers.",
             "Sampled active memory can miss transient peaks. Compiler memory and compute/HBM percentages are estimates.",
             "Measured MXU utilization, memory-bandwidth utilization and host CPU idle were unavailable. Device idle and operation timings are post-save diagnostics.",

@@ -26,39 +26,57 @@ def training_root(tmp_path):
 
 def test_training_export_matches_evidence_and_preserves_scoring_identity(training_root):
     result = training_study.build(training_root)
-    assert result["runs"] == 7 and result["related_profiles"] == 1
+    assert result["runs"] == 8 and result["related_profiles"] == 1
     payload = read_json(training_root / "site/data/model-training/results.json")
     rows = {row["profile_id"]: row for row in payload["runs"]}
-    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base"}
+    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base", "minimax_m3"}
     assert rows["llama3"]["scored_tokens"] == 80307432
     assert rows["deepseek_v3_base"]["final_finewiki_macro_bpb"] == 1.786081
     assert rows["o200k"]["scored_tokens"] == 66591013
     assert rows["qwen3"]["scoring_basis"] == "NFC"
-    assert all(row["scoring_basis"] == "original" for key, row in rows.items() if key != "qwen3")
+    mini = rows["minimax_m3"]
+    assert mini["scoring_basis"] == "NFC"
+    assert mini["training_tokenizer_reference"] == "MiniMaxAI/MiniMax-M3"
+    assert mini["scored_tokens"] == 66584124
+    assert mini["tokens_by_context"] == {"long": 15875320, "short": 50708804}
+    assert mini["final_finewiki_macro_bpb"] == 1.841950
+    assert mini["scoring_bytes_per_second"] == 241418.8
+    assert mini["native_ids"] == 200061 and mini["model_rows"] == 200064
+    assert mini["model_parameters"] == 228366976
+    assert mini["final_short_batch"] == 3 and mini["final_long_batch"] == 2
+    assert mini["sampled_peak_active_gib"] == 5.537
+    assert mini["sampled_peak_active_percent"] == 35.161
+    assert mini["estimated_hbm_percent_of_peak"] == 59.95
+    assert mini["finewiki_languages"]["ibo_Latn"]["final"] == 2.214610
+    assert mini["evidence_precision"] == "displayed rounded values"
+    assert all(row["scoring_basis"] == "original" for key, row in rows.items() if key not in {"qwen3", "minimax_m3"})
     assert rows["gemma3_parent"]["profile_match"] == "related_unverified"
     assert rows["gemma3_parent"]["training_tokenizer_reference"] == "google/gemma-3-270m"
     assert "reconstructed" in rows["gemma3_parent"]["profile_match_note"]
     assert all(row["matrix_unit_utilization_percent"] is None and
                row["memory_bandwidth_utilization_percent"] is None for row in rows.values())
-    assert len(payload["provenance"]["evidence_files"]) == 16
+    assert len(payload["provenance"]["evidence_files"]) == 17
     assert file_hash(training_root / "site/data/model-training/comparison.csv") == file_hash(
         training_root / "experiments/gemma-270m-colab/training-results/comparison.csv")
 
 
-@pytest.mark.parametrize("mutation", ["evidence", "aggregate", "reference", "revision"])
+@pytest.mark.parametrize("mutation", ["evidence", "aggregate", "reference", "revision", "minimax_evidence", "minimax_revision"])
 def test_training_export_rejects_changed_sources_before_publishing(training_root, mutation):
     source = training_root / "experiments/gemma-270m-colab/training-results"
-    if mutation == "evidence":
-        with (source / "evidence/V4.2.2/cell-output.txt").open("a") as stream:
+    if mutation in {"evidence", "minimax_evidence"}:
+        version = "V4.7.1" if mutation == "minimax_evidence" else "V4.2.2"
+        with (source / f"evidence/{version}/cell-output.txt").open("a") as stream:
             stream.write("changed evidence\n")
     elif mutation == "aggregate":
         records = read_json(source / "comparison.json")
         records[0]["final_finewiki_macro_bpb"] = 0.1
         write_json(source / "comparison.json", records)
     else:
-        path = source.parent / "gemma_270m_colab_v5e1_V4_5_1.ipynb"
+        version = "V4_7_1" if mutation == "minimax_revision" else "V4_5_1"
+        path = source.parent / f"gemma_270m_colab_v5e1_{version}.ipynb"
         text = path.read_text()
-        old = "Qwen/Qwen3-0.6B" if mutation == "reference" else "c1899de289a04d12100db370d81485cdf75e47ca"
+        old = ("f0e1c1e04d40177e4673a22097036854f536e9c0" if mutation == "minimax_revision" else
+               "Qwen/Qwen3-0.6B" if mutation == "reference" else "c1899de289a04d12100db370d81485cdf75e47ca")
         path.write_text(text.replace(old, "different-tokenizer"))
     with pytest.raises((AssertionError, ValueError)):
         training_study.build(training_root)
@@ -105,6 +123,10 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(original[0].profile_id,'llama3');
       assert.equal(original[1].profile_id,'deepseek_v3_base');
       assert.equal(selectTrainingRuns(study,{basis:'NFC'})[0].profile_id,'qwen3');
+      assert.deepEqual(selectTrainingRuns(study,{basis:'NFC'}).map(row=>row.profile_id),['qwen3','minimax_m3']);
+      assert.equal(selectTrainingRuns(study,{tokenizer:'minimax_m3',basis:'original'}).length,0);
+      assert.equal(trainingRunsForProfile(study,'minimax_m3')[0].version,'V4.7.1');
+      assert.equal(trainingRunsForProfile(study,'minimax_m2').length,0);
       assert.equal(selectTrainingRuns(study,{tokenizer:'qwen3',basis:'original'}).length,0);
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'bytes'})[0].profile_id,'deepseek_v3_base');
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'tokens'})[0].profile_id,'llama3');
@@ -124,7 +146,12 @@ def test_training_chart_uses_real_token_units_and_excludes_nfc_from_fit(tmp_path
       const study=JSON.parse(process.argv[1]);
       const before=JSON.stringify(study);
       const points=trainingEfficiencyPoints(study.runs);
-      assert.equal(points.length,7);
+      assert.equal(points.length,8);
+      const mini=points.find(row=>row.id==='minimax_m3');
+      assert.equal(mini.tokens,66584124);
+      assert.equal(mini.basis,'NFC');
+      assert.ok(Math.abs(mini.reduction-3.274128)<1e-10);
+      assert.ok(Math.abs(mini.ratio-0.04917280281407622)<1e-12);
       const llama=points.find(row=>row.id==='llama3');
       assert.equal(llama.tokens,80307432);
       assert.equal(llama.x,80.307432);

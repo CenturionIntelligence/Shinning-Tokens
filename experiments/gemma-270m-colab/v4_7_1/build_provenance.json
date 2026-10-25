@@ -1,0 +1,19 @@
+{
+  "base_notebook": "gemma_270m_colab_v5e1_V4_5_1.ipynb",
+  "base_sha256": "e7de5eee4bf98e40e715429a8d0d2cab20889b337e24e50071811c65c956b383",
+  "notebook_sha256": "13ed64080f5909a78e20e7b89343ea31de81fe7212e0303299581bd2b9a74970",
+  "runner_sha256": "a9d39901290504689ea4ecde143ed06258e9354f42fd5274adaf341c68ca05f9",
+  "tokenizer": {
+    "reference": "MiniMaxAI/MiniMax-M3",
+    "revision": "f0e1c1e04d40177e4673a22097036854f536e9c0",
+    "sha256": "bb1f1626cf01448f1e3b6036d0a061ffc66c91d9046aada14ea23a5441b5ad6e",
+    "vocabulary_ids": 200061,
+    "model_rows": 200064,
+    "expected_parameters": 228366976
+  },
+  "scoring_text_form": "official MiniMax-M3 NFC-normalized UTF-8",
+  "source_corpus_modified": false,
+  "discovery_start_after_updates": 1000,
+  "training_seconds": 1200,
+  "device_tests_executed": false
+}

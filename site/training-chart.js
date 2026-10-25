@@ -30,7 +30,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const COLORS = {
   gemma3_parent: 'var(--blue)', gemma4: 'var(--green)', o200k: 'var(--training-purple)',
   bloom: 'var(--orange)', llama3: 'var(--training-pink)', qwen3: 'var(--training-gold)',
-  deepseek_v3_base: 'var(--training-teal)',
+  deepseek_v3_base: 'var(--training-teal)', minimax_m3: 'var(--training-red)',
 };
 let chartSequence = 0;
 
@@ -75,8 +75,9 @@ export function mountTrainingChart(container, runs) {
   host.append(svg);
   const tooltip = node('div', {class: 'training-chart-tooltip', role: 'tooltip', hidden: ''});
   const live = node('div', {class: 'sr-only', 'aria-live': 'polite'});
+  const nfcNames = points.filter(point => point.basis === 'NFC').map(point => point.name + '*').join(', ');
   const note = node('p', {class: 'note training-chart-note'}, fit
-    ? `20-minute runs · ${fit.count} original-byte runs in fit · R² ${fit.r2.toFixed(3)} · Qwen3*: NFC text, excluded from fit`
+    ? `20-minute runs · ${fit.count} original-byte runs in fit · R² ${fit.r2.toFixed(3)}` + (nfcNames ? ` · ${nfcNames}: NFC text, excluded from fit` : '')
     : 'At least two original-byte observations at different token counts are needed for a fitted line.');
   root.append(key, legend, host, tooltip, note, live); container.append(root);
   const clipId = `training-scatter-clip-${++chartSequence}`;
@@ -128,7 +129,7 @@ export function mountTrainingChart(container, runs) {
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`); svg.setAttribute('width', width); svg.setAttribute('height', height);
     svg.replaceChildren(); circles.clear();
     svg.append(mark('title', {}, 'Tokenizer training efficiency'), mark('desc', {},
-      'Each dot is one saved 20-minute run. X is processed tokens in millions; Y is initial minus final FineWiki BPB. Click a dot or its legend label for reduction per million tokens. Green is above a linear fit of original-byte runs. Qwen3 uses NFC scoring and is excluded from the fit.'));
+      'Each dot is one saved 20-minute run. X is processed tokens in millions; Y is initial minus final FineWiki BPB. Click a dot or its legend label for reduction per million tokens. Green is above a linear fit of original-byte runs. Asterisks mark NFC-scored runs excluded from the fit.'));
     const xs = points.map(point => point.x), ys = points.map(point => point.reduction);
     const minX = Math.min(...xs), maxX = Math.max(...xs), xPad = (maxX - minX || maxX * .2) * .22;
     const xTicks = ticks(Math.max(0, minX - xPad), maxX + xPad, narrow ? 3 : 6);
@@ -163,7 +164,8 @@ export function mountTrainingChart(container, runs) {
       circles.set(point.id, ring); marks.append(ring, mark('circle', {class: 'training-observation', 'data-training-dot': point.id, cx: x(point.x), cy: y(point.reduction), r: 6.5, fill: color(point)}));
     }
     const preferred = {gemma4: [-10, -17, 'end'], gemma3_parent: [10, -19, 'start'], bloom: [10, 23, 'start'],
-      o200k: [0, 25, 'middle'], llama3: [-12, -15, 'end'], qwen3: [-10, -18, 'end'], deepseek_v3_base: [-12, 29, 'end']};
+      o200k: [0, 25, 'middle'], llama3: [-12, -15, 'end'], qwen3: [-10, -18, 'end'], deepseek_v3_base: [-12, 29, 'end'],
+      minimax_m3: [10, -18, 'start']};
     const labels = mark('g'); svg.append(labels);
     const svgBox = svg.getBoundingClientRect();
     const box = element => { const b = element.getBoundingClientRect(); return {x: b.x - svgBox.x, y: b.y - svgBox.y, w: b.width, h: b.height}; };

@@ -1,5 +1,5 @@
 {
-  "import_date": "2026-10-23",
+  "import_date": "2026-10-25",
   "files": [
     {
       "path": "V4/cell-output.txt",
@@ -112,6 +112,13 @@
       "kind": "cell_output",
       "bytes": 25921,
       "sha256": "46c2755b36a2f97f44d07584d9b0481b2dcb3912417b12b0f231e87d6359ef1c"
+    },
+    {
+      "path": "V4.7.1/cell-output.txt",
+      "source": "user-supplied V4.7.1 cell output",
+      "kind": "cell_output",
+      "bytes": 27283,
+      "sha256": "532468a31c7aa8079b361719f5be683cd6d1378a3dc209c0f454cd4d87da2bb4"
     }
   ],
   "note": "Original selected reports and cell outputs, copied byte-for-byte. No weights, corpus text, tokenizer assets or raw profile archives included."

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "study_id": "gemma-v4-tokenizer-training",
-  "updated": "2026-10-23",
+  "updated": "2026-10-25",
   "hardware": "1 × TPU v5e-1",
   "training_budget_seconds": 1200,
   "backbone": "Gemma3_270M",
@@ -945,13 +945,146 @@
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.6.1/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_6_1.ipynb",
       "evidence_precision": "displayed rounded values"
+    },
+    {
+      "version": "V4.7.1",
+      "model_parameters": 228366976,
+      "training_seconds": 1200.035,
+      "updates": 20401,
+      "scored_tokens": 66584124,
+      "tokens_per_second": 55485.1,
+      "scoring_bytes_per_second": 241418.8,
+      "final_short_batch": 3,
+      "final_long_batch": 2,
+      "initial_finewiki_macro_bpb": 5.116078,
+      "final_finewiki_macro_bpb": 1.84195,
+      "initial_in_mix_pooled_bpb": 4.008779,
+      "final_in_mix_pooled_bpb": 1.468182,
+      "sampled_peak_active_gib": 5.537,
+      "sampled_peak_active_percent": 35.161,
+      "device_capacity_gib": 15.748,
+      "compiler_plus_other_resident_estimate_percent": 77.296,
+      "training_occupancy_percent": 99.98,
+      "adaptive_compilation_seconds_inside_training": 108.724,
+      "initial_compilation_seconds": 85.68,
+      "notebook_elapsed_seconds": 2171.884,
+      "training_cu_estimate": 0.97336,
+      "total_cu_estimate": 1.76164,
+      "device_idle_percent": 1.3,
+      "estimated_compute_tflops_per_second": 104.0,
+      "estimated_compute_percent_of_peak": 51.31,
+      "estimated_hbm_gib_per_second": 457.32,
+      "estimated_hbm_percent_of_peak": 59.95,
+      "engineering_status": "PASS",
+      "learning_status": "PASS",
+      "performance_goal_status": "FAIL",
+      "profiling_status": "FAIL",
+      "telemetry_status": "PARTIAL",
+      "operation_ms_per_update": {
+        "attention": 13.401,
+        "cross_entropy": 1.956,
+        "mlp": 9.424,
+        "optimizer_updates": 8.674,
+        "other_or_fused": 8.507,
+        "vocabulary_projection": 17.363
+      },
+      "tokens_by_context": {
+        "long": 15875320,
+        "short": 50708804
+      },
+      "finewiki_languages": {
+        "arb_Arab": {
+          "initial": 3.913736,
+          "final": 1.49403
+        },
+        "cmn_Hani": {
+          "initial": 4.687,
+          "final": 2.266688
+        },
+        "deu_Latn": {
+          "initial": 6.560407,
+          "final": 1.897286
+        },
+        "eng_Latn": {
+          "initial": 3.849797,
+          "final": 1.507677
+        },
+        "fra_Latn": {
+          "initial": 4.782611,
+          "final": 1.919981
+        },
+        "hin_Deva": {
+          "initial": 4.361538,
+          "final": 1.048724
+        },
+        "ibo_Latn": {
+          "initial": 6.222841,
+          "final": 2.21461
+        },
+        "jpn_Jpan": {
+          "initial": 3.902711,
+          "final": 1.688672
+        },
+        "por_Latn": {
+          "initial": 4.25675,
+          "final": 1.830237
+        },
+        "rus_Cyrl": {
+          "initial": 3.854653,
+          "final": 1.685314
+        },
+        "sot_Latn": {
+          "initial": 5.860408,
+          "final": 2.026099
+        },
+        "spa_Latn": {
+          "initial": 4.174973,
+          "final": 1.760952
+        },
+        "swh_Latn": {
+          "initial": 6.269497,
+          "final": 1.828656
+        },
+        "tsn_Latn": {
+          "initial": 6.065038,
+          "final": 1.888881
+        },
+        "xho_Latn": {
+          "initial": 6.53093,
+          "final": 2.282027
+        },
+        "zul_Latn": {
+          "initial": 6.564353,
+          "final": 2.131367
+        }
+      },
+      "tokenizer": "MiniMax-M3",
+      "native_ids": 200061,
+      "model_rows": 200064,
+      "scoring_basis": "NFC",
+      "evidence_kind": "cell_output",
+      "status": "completed",
+      "evidence_path": "evidence/V4.7.1/cell-output.txt",
+      "notebook": "../gemma_270m_colab_v5e1_V4_7_1.ipynb",
+      "host_idle_percent": null,
+      "matrix_unit_utilization_percent": null,
+      "memory_bandwidth_utilization_percent": null,
+      "profile_id": "minimax_m3",
+      "profile_match": "recorded_tokenizer",
+      "profile_match_note": "Mapped to this registry entry's recorded tokenizer, not to every model or family alias.",
+      "training_tokenizer_reference": "MiniMaxAI/MiniMax-M3",
+      "training_tokenizer_revision_requested": "f0e1c1e04d40177e4673a22097036854f536e9c0",
+      "training_budget_seconds": 1200.0,
+      "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.7.1/cell-output.txt",
+      "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_7_1.ipynb",
+      "evidence_precision": "displayed rounded values"
     }
   ],
   "limitations": [
     "One completed run per tokenizer; no independent replay or uncertainty interval.",
     "Vocabulary size changes total model parameters. Discovery timing, batches, compilation and cache reuse also differ.",
     "FineWiki BPB at 1,024-token context is the primary score; lower is better. This is a 20-minute pilot, not the proposed 30-minute competition.",
-    "Qwen3 scores official NFC-normalized text. Keep it separate from original-byte BPB and byte-throughput rankings.",
+    "Qwen3 and MiniMax-M3 score official NFC-normalized text. Keep them separate from original-byte BPB and byte-throughput rankings.",
     "Processed tokens and attributed bytes include repeated corpus exposure; token units differ across tokenizers.",
     "Sampled active memory can miss transient peaks. Compiler memory and compute/HBM percentages are estimates.",
     "Measured MXU utilization, memory-bandwidth utilization and host CPU idle were unavailable. Device idle and operation timings are post-save diagnostics.",
@@ -959,9 +1092,9 @@
     "Family aliases do not inherit a training result. The result describes the recorded tokenizer and Gemma backbone, not upstream pretrained model quality."
   ],
   "provenance": {
-    "comparison_sha256": "50c918929e517cb0166055e452389637abbbdb5d14d85ce694d9a5a3b0e13c0d",
-    "parser_sha256": "2f35a8a25f970f1383b39113b0e63a7b6527ad10aed47c1238d8f81131090fde",
-    "evidence_manifest_sha256": "d865cb28097673c342709633f471549b50974d74a33ebb5444f39cc4dd9c976f",
+    "comparison_sha256": "98fabe235fc2dfe20e22b49f59ead680af3cf9d2c4b0169938957429a260e80d",
+    "parser_sha256": "bb3b113c3fdae9bdfc17334e05bd34478f097d5d39079ac3416c38820f2c41f4",
+    "evidence_manifest_sha256": "9609663ffea31de620c6af1301d4397779917be3ab028e924baf4939cc49ea5a",
     "evidence_files": [
       {
         "path": "V4/cell-output.txt",
@@ -1074,6 +1207,13 @@
         "kind": "cell_output",
         "bytes": 25921,
         "sha256": "46c2755b36a2f97f44d07584d9b0481b2dcb3912417b12b0f231e87d6359ef1c"
+      },
+      {
+        "path": "V4.7.1/cell-output.txt",
+        "source": "user-supplied V4.7.1 cell output",
+        "kind": "cell_output",
+        "bytes": 27283,
+        "sha256": "532468a31c7aa8079b361719f5be683cd6d1378a3dc209c0f454cd4d87da2bb4"
       }
     ]
   }

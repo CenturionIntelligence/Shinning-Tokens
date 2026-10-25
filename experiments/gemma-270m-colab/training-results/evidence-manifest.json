@@ -119,6 +119,13 @@
       "kind": "cell_output",
       "bytes": 27283,
       "sha256": "532468a31c7aa8079b361719f5be683cd6d1378a3dc209c0f454cd4d87da2bb4"
+    },
+    {
+      "path": "V4.8.1/cell-output.txt",
+      "source": "user-supplied V4.8.1 cell output",
+      "kind": "cell_output",
+      "bytes": 27042,
+      "sha256": "16cfde2ad64807816c1e24033d26c3beb49f30549f50d5c4a747eedfc65e79a6"
     }
   ],
   "note": "Original selected reports and cell outputs, copied byte-for-byte. No weights, corpus text, tokenizer assets or raw profile archives included."

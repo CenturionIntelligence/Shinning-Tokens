@@ -1,6 +1,6 @@
 import {summarizeCodeRows, codeStudyCSV} from './code-study.js?v=20261022.1';
 import {trainingRunsForProfile, selectTrainingRuns} from './model-training.js?v=20261023.1';
-import {mountTrainingChart} from './training-chart.js?v=20261025.1';
+import {mountTrainingChart} from './training-chart.js?v=20261025.2';
 function replace(target,...children){target.replaceChildren(...children.filter(child=>child!==null&&child!==undefined&&child!==false));}
 const REPO = 'https://github.com/godkdf/Shinning-Tokens';
 const main = document.querySelector('#main');
@@ -570,6 +570,7 @@ async function appendProfileTraining(host,ids,version) {
 function trainingRunDetails(run) {
   const metrics=[
     ['Scoring text',trainingBasis(run)],['Recorded tokenizer',run.training_tokenizer_reference],['Evidence',`${titleCase(run.evidence_kind)} · ${run.evidence_precision}`],
+    ...(run.training_tokenizer_sha256?[['Tokenizer artifact SHA256',el('code',{},run.training_tokenizer_sha256)],['Lab profile identity',run.profile_match_note]]:[]),
     ['Native IDs / model rows',`${fmt(run.native_ids)} / ${fmt(run.model_rows)}`],
     ['Final short / long batch',`${run.final_short_batch}×1,024 / ${run.final_long_batch}×2,048`],
     ['Initial → final FineWiki BPB',`${fmt(run.initial_finewiki_macro_bpb,6)} → ${fmt(run.final_finewiki_macro_bpb,6)}`],

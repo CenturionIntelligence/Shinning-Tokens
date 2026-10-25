@@ -6,7 +6,7 @@ tokenizers, then compare learning and throughput within a **1,200-second /
 size; all variants keep **100,326,016 backbone parameters** and width **640**.
 
 **[Training statistics: BPB, throughput, memory, timings, cost and evidence](training-results/README.md)**
-contains **8 completed tokenizer runs** and an earlier incomplete attempt.
+contains **9 completed tokenizer runs** and an earlier incomplete attempt.
 [CSV](training-results/comparison.csv) and
 [JSON](training-results/comparison.json) are available for reuse.
 
@@ -28,6 +28,7 @@ evaluation, saving and profiling add time outside the timed training window.
 | Qwen3, official NFC | [V4.5.1](gemma_270m_colab_v5e1_V4_5_1.ipynb) | 151,669 | 151,672 | 197,396,096 | Discover after 1,000 updates, then lock |
 | DeepSeek-V3-Base | [V4.6.1](gemma_270m_colab_v5e1_V4_6_1.ipynb) | 128,815 | 128,818 | 182,769,536 | Discover after 1,000 updates, then lock |
 | MiniMax-M3, official NFC | [V4.7.1](gemma_270m_colab_v5e1_V4_7_1.ipynb) | 200,061 | 200,064 | 228,366,976 | Discover after 1,000 updates, then lock |
+| GLM-5.3 | [V4.8.1](gemma_270m_colab_v5e1_V4_8_1.ipynb) | 154,856 | 154,859 | 199,435,776 | Discover after 1,000 updates, then lock |
 
 Three additional vocabulary rows are reserved for packing PAD/BOS/EOS. Native
 IDs are mapped away from PAD=0, including tokenizers whose original ID 0 is

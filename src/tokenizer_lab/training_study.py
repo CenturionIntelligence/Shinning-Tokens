@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import runpy
 import shutil
 from pathlib import Path
@@ -12,6 +13,7 @@ PROFILES = {
     "V4": "gemma3_parent", "V4.1.1": "gemma4", "V4.2.2": "o200k",
     "V4.3.1": "bloom", "V4.4.1": "llama3", "V4.5.1": "qwen3",
     "V4.6.1": "deepseek_v3_base", "V4.7.1": "minimax_m3",
+    "V4.8.1": "glm47_flash",
 }
 REPO = "https://github.com/godkdf/Shinning-Tokens/blob/main/"
 
@@ -48,11 +50,26 @@ def build(root: Path = ROOT):
         notebook = (source / row["notebook"]).resolve()
         config = notebook_config(notebook)
         related = row["version"] == "V4"
+        alias_sha256 = None
         if not related:
             expected_reference = spec.get("repo") or spec.get("encoding")
             if config["tokenizer_reference"] != expected_reference:
-                raise ValueError("Training result belongs to a different tokenizer: " + identifier)
-            if spec.get("revision") and config["tokenizer_revision"] != spec["revision"]:
+                alias = next((entry for entry in spec.get("aliases", [])
+                    if entry["repo"] == config["tokenizer_reference"] and
+                    entry["revision"] == config["tokenizer_revision"]), None)
+                if not alias or alias.get("file_sha256") != spec.get("sha256"):
+                    raise ValueError("Training result belongs to a different tokenizer: " + identifier)
+                # An alias name is insufficient: require its exact pinned revision and
+                # the matching artifact hash in the supplied encoding evidence.
+                text = (source / row["evidence_path"]).read_text()
+                marker = "Encoding preparation: "
+                if row["evidence_kind"] != "cell_output" or marker not in text:
+                    raise ValueError("Training alias lacks tokenizer artifact evidence: " + identifier)
+                encoding, _ = json.JSONDecoder().raw_decode(text.split(marker, 1)[1].lstrip())
+                alias_sha256 = encoding["encoding_manifest"]["tokenizer_sha256"]
+                if alias_sha256 != spec["sha256"]:
+                    raise ValueError("Training alias tokenizer artifact differs: " + identifier)
+            elif spec.get("revision") and config["tokenizer_revision"] != spec["revision"]:
                 raise ValueError("Training tokenizer revision differs: " + identifier)
         if row["model_parameters"] != 100326016 + row["model_rows"] * 640:
             raise ValueError("Training vocabulary/model size differs: " + identifier)
@@ -68,6 +85,10 @@ def build(root: Path = ROOT):
             "evidence_url": REPO + (source / row["evidence_path"]).relative_to(root).as_posix(),
             "notebook_url": REPO + notebook.relative_to(root).as_posix(),
             "evidence_precision": "displayed rounded values" if row["evidence_kind"] == "cell_output" else "machine-readable report values"})
+        if alias_sha256:
+            published[-1].update(training_tokenizer_sha256=alias_sha256,
+                profile_match_note="Recorded " + config["tokenizer_reference"] + " tokenizer.json matches the lab's " +
+                expected_reference + " artifact by SHA256. Plain-text tokenizer identity only; upstream model quality and chat wrappers are not equated.")
     if len({row["profile_id"] for row in published}) != len(published):
         raise ValueError("Duplicate profile training result")
     manifest = read_json(source / "evidence-manifest.json")
@@ -86,7 +107,7 @@ def build(root: Path = ROOT):
             "Sampled active memory can miss transient peaks. Compiler memory and compute/HBM percentages are estimates.",
             "Measured MXU utilization, memory-bandwidth utilization and host CPU idle were unavailable. Device idle and operation timings are post-save diagnostics.",
             "Gemma 3 is a related run; parity with the lab's reconstructed parent artifact is not verified.",
-            "Family aliases do not inherit a training result. The result describes the recorded tokenizer and Gemma backbone, not upstream pretrained model quality.",
+            "Unrelated family profiles do not inherit a training result. Recorded artifact aliases require matching pinned revision and tokenizer hash. Results describe the tokenizer and Gemma backbone, not upstream pretrained model quality.",
         ],
         "provenance": {"comparison_sha256": file_hash(source / "comparison.json"),
             "parser_sha256": file_hash(builder), "evidence_manifest_sha256": file_hash(source / "evidence-manifest.json"),

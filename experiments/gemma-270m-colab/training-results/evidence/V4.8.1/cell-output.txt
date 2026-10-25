@@ -1,0 +1,1184 @@
+ 
+
+
+Measurement
+Result
+
+
+
+Version / model parameters
+V4.8.1 / 199,435,776
+
+
+Tokenizer / native vocabulary IDs
+zai-org/GLM-5.3 / 154,856
+
+
+Tied embedding/head rows × width
+154,859 × 640
+
+
+Parameter change from V4
+-68664960
+
+
+Final batches: short / long
+3 × 1,024 / 2 × 2,048
+
+
+Discovery trigger / actual start update
+1,000, or memory failure / 1000
+
+
+Discovery updates / maximum
+64 / 256
+
+
+Short / long scored tokens
+{'long': 17898704, 'short': 57126958}
+
+
+Compilation seconds inside training
+107.526
+
+
+Training / learning / performance
+PASS / PASS / FAIL
+
+
+Profiling requirements / telemetry
+FAIL / PARTIAL
+
+
+Actual training seconds
+1,200.047
+
+
+Updates / useful tokens
+22,985 / 75,025,662
+
+
+Useful tokens/s
+62,518.9
+
+
+Attributed original bytes/s
+254,400.4
+
+
+Useful occupancy
+99.98%
+
+
+Initial → final FineWiki macro BPB
+5.461298 → 1.831796
+
+
+Initial → final in-mixture pooled BPB
+4.202795 → 1.462520
+
+
+Compilation / initial eval / final eval seconds
+198.05 / 2.66 / 2.53
+
+
+Weights save and file-check seconds
+14.791
+
+
+Checkpoint restoration check
+Disabled as requested
+
+
+Whole notebook through report seconds
+2,279.257
+
+
+Estimated training / total CU at 2.92/hour
+0.97337 / 1.84873
+
+
+
+
+Measurement
+Result
+
+
+
+Reported device capacity GiB
+15.748
+
+
+Sampled maximum active GiB / % capacity
+5.476 / 34.773%
+
+
+Training allocator peak % / scope
+34.773% / isolated_new_high_water_mark
+
+
+Compiler + inactive context/evaluation estimate % capacity
+69.188% (estimate)
+
+
+Memory sampling overhead ms
+5.825
+
+Memory limits: Synchronized samples can miss temporary peaks. Lifetime counters include earlier phases unless a new peak was reached during training. Allocator counters may not expose every runtime-owned buffer. Reserved pool bytes are not active tensor bytes; compiler estimates are separate.
+
+
+
+Measurement
+Result
+
+
+
+device_idle_time
+1.100%
+
+
+host_idle_time
+UNAVAILABLE: XProf host-op idle accounting does not establish Python/CPU idle or blocked dispatch time. See separately measured host wait and dispatch gaps.
+
+
+matrix_unit_utilization
+UNAVAILABLE: No supported TPU utilization-counter message was exported. Default zeros are not measurements; inspect raw-counter audit. Runtime cause is not established.
+
+
+memory_bandwidth_utilization
+UNAVAILABLE: No supported TPU utilization-counter message was exported. Default zeros are not measurements; inspect raw-counter audit. Runtime cause is not established.
+
+
+
+
+Operation category
+ms/update
+Accounted operation time %
+
+
+
+attention
+13.429
+25.390
+
+
+cross_entropy
+1.605
+3.035
+
+
+mlp
+9.437
+17.842
+
+
+optimizer_updates
+6.850
+12.951
+
+
+other_or_fused
+8.195
+15.494
+
+
+vocabulary_projection
+13.376
+25.289
+
+Operation timing scope: Summed HLO self-time over profiled device cores; includes forward/backward; excludes idle. Not elapsed wall time.
+Host enqueue/wait/gaps: {
+  "between_dispatch_wall_ms": 3.7018390003140667,
+  "enqueue_wall_ms": 12.42792900029599,
+  "note": "Host wall-clock durations around enqueue and synchronous completion APIs, including API overhead. These are not OS CPU-idle percentages; synchronization can overlap TPU execution.",
+  "synchronization_call_percent_of_window": 99.01155107735842,
+  "synchronization_call_wall_ms": 1699.3220429999383
+}
+
+
+
+Measurement
+Result
+
+
+
+ESTIMATED compute TFLOP/s / % peak
+105.16 / 51.88%
+
+
+ESTIMATED HBM GiB/s / % peak
+453.88 / 59.49%
+
+
+Diagnostic updates / total diagnostic seconds
+32 / 40.25
+
+Compiler FLOP/byte costs divided by observed duration. Not hardware-counter measurements or MXU busy time. Estimates may exceed physical peak; never clamp them.
+
+
+
+FineWiki language
+Initial BPB
+Final BPB
+Change
+
+
+
+arb_Arab
+4.685112
+1.502966
+-3.182146
+
+
+cmn_Hani
+5.114270
+2.235220
+-2.879050
+
+
+deu_Latn
+6.632661
+1.859746
+-4.772915
+
+
+eng_Latn
+3.914248
+1.511974
+-2.402274
+
+
+fra_Latn
+5.340383
+1.926191
+-3.414192
+
+
+hin_Deva
+6.002255
+1.061695
+-4.940560
+
+
+ibo_Latn
+6.088552
+2.230412
+-3.858140
+
+
+jpn_Jpan
+4.933695
+1.605372
+-3.328323
+
+
+por_Latn
+4.745249
+1.848501
+-2.896748
+
+
+rus_Cyrl
+3.533854
+1.683996
+-1.849858
+
+
+sot_Latn
+5.884721
+2.004102
+-3.880620
+
+
+spa_Latn
+4.681979
+1.770045
+-2.911934
+
+
+swh_Latn
+6.422143
+1.819725
+-4.602418
+
+
+tsn_Latn
+6.177989
+1.912688
+-4.265301
+
+
+xho_Latn
+6.593359
+2.230972
+-4.362388
+
+
+zul_Latn
+6.630301
+2.105134
+-4.525166
+
+Historical comparison: {
+  "bpb_difference_from_reference": null,
+  "controlled_same_budget_comparison": false,
+  "current_batch": 3,
+  "current_budget_seconds": 1200.0,
+  "current_corpus": "expanded 256 MiB",
+  "current_sequence_length": 1024,
+  "current_training_contexts": [
+    1024,
+    2048
+  ],
+  "note": "Descriptive historical comparison only. Corpus, language coverage, batch schedule, training context and duration differ. BPB and throughput do not isolate implementation efficiency.",
+  "reference_batch": 2,
+  "reference_finewiki_macro_bpb": 2.9347027242183685,
+  "reference_sequence_length": 1024,
+  "reference_tokens_per_second": 45734.29605429257,
+  "reference_training_seconds": 60.014611282999795,
+  "reference_version": "V3.5",
+  "same_evaluation_context_length": true,
+  "same_tokenizer_and_corpus": false,
+  "throughput_ratio_to_reference": null
+}
+Required measurements: {
+  "host_and_device_idle_time": "FAIL",
+  "matrix_unit_utilization": "FAIL",
+  "memory_bandwidth_utilization": "FAIL",
+  "operation_timings": "PASS",
+  "training_memory": "PASS"
+}
+Training requirements: {
+  "V4.8.1-001_ONE_ATTEMPT": "PASS",
+  "V4.8.1-002_ONE_V5E": "PASS",
+  "V4.8.1-003_SOURCE_PINS": "PASS",
+  "V4.8.1-004_FROZEN_CORPUS": "PASS",
+  "V4.8.1-005_SPLIT_SEPARATION": "PASS",
+  "V4.8.1-006_LOSSLESS_TOKENIZATION": "PASS",
+  "V4.8.1-007_INTACT_PACKING": "PASS",
+  "V4.8.1-008_NATIVE_ATTENTION_MASK": "PASS",
+  "V4.8.1-009_RESIDENT_INPUTS": "PASS",
+  "V4.8.1-010_GEMMA_BACKBONE": "PASS",
+  "V4.8.1-011_OPTIMIZER_ROUTING": "PASS",
+  "V4.8.1-012_TIMED_DISPATCH": "PASS",
+  "V4.8.1-013_DISPATCH_BOUND": "PASS",
+  "V4.8.1-014_FINITE_UPDATES": "PASS",
+  "V4.8.1-015_ZERO_EXTRA_UPDATES": "PASS",
+  "V4.8.1-016_FIXED_EVALUATION": "PASS",
+  "V4.8.1-017_WEIGHTS_ARTIFACT": "PASS",
+  "V4.8.1-018_CHANGED_WEIGHTS": "PASS",
+  "V4.8.1-019_MINIMUM_UPDATES": "PASS",
+  "V4.8.1-020_BYTE_ACCOUNTING": "PASS",
+  "V4.8.1-021_DOWNLOAD_BOUND": "PASS",
+  "V4.8.1-022_PREFIX_CACHE": "PASS",
+  "V4.8.1-023_MERGE_ORDER": "PASS",
+  "V4.8.1-024_SOURCE_COMPLETE": "PASS",
+  "V4.8.1-025_NATIVE_TRAINING": "PASS",
+  "V4.8.1-026_COMBINED_EVALUATOR": "PASS",
+  "V4.8.1-027_CPU_ACCOUNTING": "PASS",
+  "V4.8.1-028_WEIGHTS_ONLY": "PASS",
+  "V4.8.1-029_NO_RESTORE_CHECK": "PASS",
+  "V4.8.1-030_INITIAL_BATCHES": "PASS",
+  "V4.8.1-031_TOKEN_SCHEDULE": "PASS",
+  "V4.8.1-032_CONTEXT_CURSORS": "PASS",
+  "V4.8.1-033_DELAYED_BOUNDED_DISCOVERY": "PASS",
+  "V4.8.1-034_LOCKED_BATCHES": "PASS",
+  "V4.8.1-035_COMPILE_TRIGGER": "PASS"
+}
+Performance targets: {
+  "notebook_seconds_at_most_1800": false,
+  "occupancy_at_least_95_percent": true,
+  "pretraining_compilation_seconds_at_most_180": false,
+  "throughput_at_least_v35_reference": true
+}
+Timed source byte shares: {
+  "code_cpp": 0.020376750088995827,
+  "code_html": 0.005320944720658509,
+  "code_java": 0.020064131762885695,
+  "code_javascript": 0.01544324376784443,
+  "code_python": 0.02989593553692196,
+  "code_rust": 0.010116652001982506,
+  "dclm": 0.15052156407573627,
+  "math": 0.04973456217972119,
+  "multilingual_web": 0.2997210939441556,
+  "pdf_edu": 0.24804000445435256,
+  "translations": 0.05111864182221396,
+  "web_edu": 0.09964647564453151,
+  "wiki_holdout": 0.0
+}
+Timed language byte shares: {
+  "arb_Arab": 0.04258426961249999,
+  "cmn_Hani": 0.03497548217732755,
+  "deu_Latn": 0.017051233338420152,
+  "eng_Latn": 0.6725808142693941,
+  "fra_Latn": 0.03178650665604673,
+  "hin_Deva": 0.04372275192186816,
+  "ibo_Latn": 0.010085891328255554,
+  "jpn_Jpan": 0.02509590453189233,
+  "por_Latn": 0.014567100118767122,
+  "rus_Cyrl": 0.02472779841822661,
+  "sot_Latn": 0.007934396585689032,
+  "spa_Latn": 0.020595969431967818,
+  "swh_Latn": 0.02428852774302412,
+  "tsn_Latn": 0.010088377469386293,
+  "xho_Latn": 0.009778854536383599,
+  "zul_Latn": 0.01013612186085089
+}
+Artifacts: /content/drive/MyDrive/ShiningGem/colab-v5e1/V4.8.1/20261025T193421Z-4f5e4ef3
+Batch decisions: [
+  {
+    "action": "increase",
+    "additional_observed_resident_bytes": 673184516,
+    "allocator_snapshot": {
+      "active_percent": 31.51479194588441,
+      "bytes_in_use": 5328942080,
+      "bytes_limit": 16909336064,
+      "bytes_reserved": 4911465472,
+      "peak_bytes_in_use": 5328947712,
+      "peak_bytes_reserved": 4911465472,
+      "reserved_percent": 29.045880059457314,
+      "training_elapsed_seconds": 44.87592213900007
+    },
+    "at_update": 1016,
+    "batch": 3,
+    "candidate_compiler_peak_plus_other_resident_bytes": 11808321536,
+    "decision_complete_seconds": 83.80905056900019,
+    "device_capacity_bytes": 16909336064,
+    "discovery_updates": 16,
+    "dispatch_seconds": 0.6990173579997645,
+    "elapsed_seconds": 44.87592213900007,
+    "mode": "short",
+    "next_candidate_batch": 4,
+    "previous_selected_tokens_per_second": null,
+    "projected_next_peak_bytes": 12107268898,
+    "reason": "Measure the next admitted batch using real training updates.",
+    "selected_batch": 3,
+    "tokens_per_second": 70315.85043989217,
+    "window_tokens": 49152,
+    "window_updates": 16
+  },
+  {
+    "action": "increase",
+    "additional_observed_resident_bytes": 673271556,
+    "allocator_snapshot": {
+      "active_percent": 31.51479194588441,
+      "bytes_in_use": 5328942080,
+      "bytes_limit": 16909336064,
+      "bytes_reserved": 4911465472,
+      "peak_bytes_in_use": 5328948224,
+      "peak_bytes_reserved": 4911465472,
+      "reserved_percent": 29.045880059457314,
+      "training_elapsed_seconds": 84.83174119600017
+    },
+    "at_update": 1032,
+    "batch": 1,
+    "candidate_compiler_peak_plus_other_resident_bytes": 12372463104,
+    "decision_complete_seconds": 122.0329551320001,
+    "device_capacity_bytes": 16909336064,
+    "discovery_updates": 32,
+    "dispatch_seconds": 1.013562068000283,
+    "elapsed_seconds": 84.83174119600017,
+    "mode": "long",
+    "next_candidate_batch": 2,
+    "previous_selected_tokens_per_second": null,
+    "projected_next_peak_bytes": 17270549555,
+    "reason": "Measure the next admitted batch using real training updates.",
+    "selected_batch": 1,
+    "tokens_per_second": 32328.557899417017,
+    "window_tokens": 32767,
+    "window_updates": 16
+  },
+  {
+    "action": "lock",
+    "at_update": 1048,
+    "batch": 4,
+    "decision_complete_seconds": 122.99172256700012,
+    "discovery_updates": 48,
+    "dispatch_seconds": 0.9491585060000034,
+    "elapsed_seconds": 122.98992331699992,
+    "mode": "short",
+    "previous_selected_tokens_per_second": 70315.85043989217,
+    "reason": "Larger batch did not improve useful dispatch tokens/s by at least 2%.",
+    "selected_batch": 3,
+    "tokens_per_second": 69041.15549273681,
+    "window_tokens": 65531,
+    "window_updates": 16
+  },
+  {
+    "action": "lock",
+    "additional_observed_resident_bytes": 1224267524,
+    "allocator_snapshot": {
+      "active_percent": 34.77332300774598,
+      "bytes_in_use": 5879938048,
+      "bytes_limit": 16909336064,
+      "bytes_reserved": 6921782272,
+      "peak_bytes_in_use": 5879943680,
+      "peak_bytes_reserved": 6921782272,
+      "reserved_percent": 40.93467801338743,
+      "training_elapsed_seconds": 124.031028891
+    },
+    "at_update": 1064,
+    "batch": 2,
+    "candidate_compiler_peak_plus_other_resident_bytes": 16223270400,
+    "decision_complete_seconds": 155.49321880800017,
+    "device_capacity_bytes": 16909336064,
+    "discovery_updates": 64,
+    "dispatch_seconds": 1.0298576850000245,
+    "elapsed_seconds": 124.031028891,
+    "mode": "long",
+    "previous_selected_tokens_per_second": 32328.557899417017,
+    "projected_next_peak_bytes": 16797392819,
+    "reason": "Candidate executable exceeds the memory budget or has no estimate; never executed.",
+    "selected_batch": 2,
+    "tokens_per_second": 63635.97704278766,
+    "window_tokens": 65536,
+    "window_updates": 16
+  }
+]
+Context transitions: [
+  {
+    "batch": 3,
+    "cycle": 0,
+    "elapsed_seconds": 1.90000264410628e-07,
+    "long_batch": 1,
+    "mode": "short",
+    "phase": "initial_batches",
+    "short_batch": 3,
+    "tokens": 0,
+    "update": 0
+  },
+  {
+    "batch": 1,
+    "cycle": 0,
+    "elapsed_seconds": 42.77426322500014,
+    "long_batch": 1,
+    "mode": "long",
+    "phase": "initial_batches",
+    "short_batch": 3,
+    "tokens": 3000502,
+    "update": 977
+  },
+  {
+    "batch": 3,
+    "cycle": 0,
+    "elapsed_seconds": 44.16771344400013,
+    "long_batch": 1,
+    "mode": "short",
+    "phase": "discovery",
+    "short_batch": 3,
+    "tokens": 3047603,
+    "update": 1000
+  },
+  {
+    "batch": 1,
+    "cycle": 0,
+    "elapsed_seconds": 83.81815872800007,
+    "long_batch": 1,
+    "mode": "long",
+    "phase": "discovery",
+    "short_batch": 3,
+    "tokens": 3096755,
+    "update": 1016
+  },
+  {
+    "batch": 4,
+    "cycle": 0,
+    "elapsed_seconds": 122.04074696099997,
+    "long_batch": 1,
+    "mode": "short",
+    "phase": "discovery",
+    "short_batch": 3,
+    "tokens": 3129522,
+    "update": 1032
+  },
+  {
+    "batch": 2,
+    "cycle": 0,
+    "elapsed_seconds": 123.00115523600016,
+    "long_batch": 1,
+    "mode": "long",
+    "phase": "discovery",
+    "short_batch": 3,
+    "tokens": 3195053,
+    "update": 1048
+  },
+  {
+    "batch": 2,
+    "cycle": 0,
+    "elapsed_seconds": 155.50983607600028,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 3260589,
+    "update": 1064
+  },
+  {
+    "batch": 3,
+    "cycle": 1,
+    "elapsed_seconds": 166.9626587390003,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 4001867,
+    "update": 1245
+  },
+  {
+    "batch": 2,
+    "cycle": 1,
+    "elapsed_seconds": 209.82250464000026,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 7002321,
+    "update": 2222
+  },
+  {
+    "batch": 3,
+    "cycle": 2,
+    "elapsed_seconds": 225.16060690599988,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 8001599,
+    "update": 2466
+  },
+  {
+    "batch": 2,
+    "cycle": 2,
+    "elapsed_seconds": 267.999952226,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 11002579,
+    "update": 3443
+  },
+  {
+    "batch": 3,
+    "cycle": 3,
+    "elapsed_seconds": 283.3429421740002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 12001976,
+    "update": 3687
+  },
+  {
+    "batch": 2,
+    "cycle": 3,
+    "elapsed_seconds": 326.1906047289999,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 15002597,
+    "update": 4664
+  },
+  {
+    "batch": 3,
+    "cycle": 4,
+    "elapsed_seconds": 341.53411750800024,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 16001907,
+    "update": 4908
+  },
+  {
+    "batch": 2,
+    "cycle": 4,
+    "elapsed_seconds": 384.39057187100025,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 19002746,
+    "update": 5885
+  },
+  {
+    "batch": 3,
+    "cycle": 5,
+    "elapsed_seconds": 399.7442963120002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 20002065,
+    "update": 6129
+  },
+  {
+    "batch": 2,
+    "cycle": 5,
+    "elapsed_seconds": 442.6010456170002,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 23002901,
+    "update": 7106
+  },
+  {
+    "batch": 3,
+    "cycle": 6,
+    "elapsed_seconds": 457.9580339580002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 24002099,
+    "update": 7350
+  },
+  {
+    "batch": 2,
+    "cycle": 6,
+    "elapsed_seconds": 500.853680788,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 27002682,
+    "update": 8327
+  },
+  {
+    "batch": 3,
+    "cycle": 7,
+    "elapsed_seconds": 516.2007663499999,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 28001890,
+    "update": 8571
+  },
+  {
+    "batch": 2,
+    "cycle": 7,
+    "elapsed_seconds": 559.0708215570003,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 31002461,
+    "update": 9548
+  },
+  {
+    "batch": 3,
+    "cycle": 8,
+    "elapsed_seconds": 574.413552639,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 32001804,
+    "update": 9792
+  },
+  {
+    "batch": 2,
+    "cycle": 8,
+    "elapsed_seconds": 617.2652378960001,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 35002541,
+    "update": 10769
+  },
+  {
+    "batch": 3,
+    "cycle": 9,
+    "elapsed_seconds": 632.6148808980001,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 36001838,
+    "update": 11013
+  },
+  {
+    "batch": 2,
+    "cycle": 9,
+    "elapsed_seconds": 675.4702132370003,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 39002279,
+    "update": 11990
+  },
+  {
+    "batch": 3,
+    "cycle": 10,
+    "elapsed_seconds": 690.8144221779999,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 40001487,
+    "update": 12234
+  },
+  {
+    "batch": 2,
+    "cycle": 10,
+    "elapsed_seconds": 733.6730261060002,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 43002078,
+    "update": 13211
+  },
+  {
+    "batch": 3,
+    "cycle": 11,
+    "elapsed_seconds": 749.017877367,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 44001297,
+    "update": 13455
+  },
+  {
+    "batch": 2,
+    "cycle": 11,
+    "elapsed_seconds": 791.869209207,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 47001884,
+    "update": 14432
+  },
+  {
+    "batch": 3,
+    "cycle": 12,
+    "elapsed_seconds": 807.2107248950001,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 48001070,
+    "update": 14676
+  },
+  {
+    "batch": 2,
+    "cycle": 12,
+    "elapsed_seconds": 850.068959538,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 51001704,
+    "update": 15653
+  },
+  {
+    "batch": 3,
+    "cycle": 13,
+    "elapsed_seconds": 865.410612437,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 52000930,
+    "update": 15897
+  },
+  {
+    "batch": 2,
+    "cycle": 13,
+    "elapsed_seconds": 908.27332905,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 55001773,
+    "update": 16874
+  },
+  {
+    "batch": 3,
+    "cycle": 14,
+    "elapsed_seconds": 923.620074808,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 56001013,
+    "update": 17118
+  },
+  {
+    "batch": 2,
+    "cycle": 14,
+    "elapsed_seconds": 966.5268012659999,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 59001327,
+    "update": 18095
+  },
+  {
+    "batch": 3,
+    "cycle": 15,
+    "elapsed_seconds": 981.8861073000003,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 60000543,
+    "update": 18339
+  },
+  {
+    "batch": 2,
+    "cycle": 15,
+    "elapsed_seconds": 1024.819792313,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 63001257,
+    "update": 19316
+  },
+  {
+    "batch": 3,
+    "cycle": 16,
+    "elapsed_seconds": 1040.1770126790002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 64000502,
+    "update": 19560
+  },
+  {
+    "batch": 2,
+    "cycle": 16,
+    "elapsed_seconds": 1083.0349346110002,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 67001309,
+    "update": 20537
+  },
+  {
+    "batch": 3,
+    "cycle": 17,
+    "elapsed_seconds": 1098.384341471,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 68000559,
+    "update": 20781
+  },
+  {
+    "batch": 2,
+    "cycle": 17,
+    "elapsed_seconds": 1141.2352468570002,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 71001287,
+    "update": 21758
+  },
+  {
+    "batch": 3,
+    "cycle": 18,
+    "elapsed_seconds": 1156.5774222690002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 72000593,
+    "update": 22002
+  },
+  {
+    "batch": 2,
+    "cycle": 18,
+    "elapsed_seconds": 1199.632238454,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 75001086,
+    "update": 22979
+  }
+]
+Mixed diagnostic: 16 updates at 3x1024, then 16 at 2x2048. Category ms/update average these shapes; not per-context timings.
+Delayed batch discovery policy: {
+  "context_schedule": "3M short / 1M long cumulative tokens; discovery temporarily measures both contexts.",
+  "discovery": {
+    "both_locked": true,
+    "contexts": {
+      "long": {
+        "current_batch": 2,
+        "lock_reason": "Candidate executable exceeds the memory budget or has no estimate; never executed.",
+        "locked": true,
+        "observations": [
+          {
+            "accepted": true,
+            "batch": 1,
+            "dispatch_seconds": 1.013562068000283,
+            "tokens": 32767,
+            "tokens_per_second": 32328.557899417017,
+            "updates": 16
+          },
+          {
+            "accepted": true,
+            "batch": 2,
+            "dispatch_seconds": 1.0298576850000245,
+            "tokens": 65536,
+            "tokens_per_second": 63635.97704278766,
+            "updates": 16
+          }
+        ],
+        "selected_batch": 2,
+        "selected_tps": 63635.97704278766,
+        "window_seconds": 0.0,
+        "window_tokens": 0,
+        "window_updates": 0
+      },
+      "short": {
+        "current_batch": 4,
+        "lock_reason": "Larger batch did not improve useful dispatch tokens/s by at least 2%.",
+        "locked": true,
+        "observations": [
+          {
+            "accepted": true,
+            "batch": 3,
+            "dispatch_seconds": 0.6990173579997645,
+            "tokens": 49152,
+            "tokens_per_second": 70315.85043989217,
+            "updates": 16
+          },
+          {
+            "accepted": false,
+            "batch": 4,
+            "dispatch_seconds": 0.9491585060000034,
+            "tokens": 65531,
+            "tokens_per_second": 69041.15549273681,
+            "updates": 16
+          }
+        ],
+        "selected_batch": 3,
+        "selected_tps": 70315.85043989217,
+        "window_seconds": 0.0,
+        "window_tokens": 0,
+        "window_updates": 0
+      }
+    },
+    "discovery_updates": 64,
+    "finished_at_update": 1064,
+    "maximum_discovery_updates": 256,
+    "scope": "Largest measured reasonable batch within a bounded real-training search; not a proof of the physical OOM limit.",
+    "selected_batches": {
+      "long": 2,
+      "short": 3
+    },
+    "window_updates": 16
+  },
+  "discovery_enabled": true,
+  "discovery_start_after_updates": 1000,
+  "discovery_started": true,
+  "early_memory_trigger": false,
+  "initial_batches": {
+    "long": 1,
+    "short": 3
+  },
+  "memory_events": [],
+  "mode": "delayed_discovery",
+  "selected_batches": {
+    "long": 2,
+    "short": 3
+  },
+  "started_at_update": 1000
+}
+Encoding preparation: {
+  "cache_reused": false,
+  "encode_passes_this_run": 1,
+  "encoding_manifest": {
+    "byte_accounting": "Exact original UTF-8 token-byte lengths, including added-token spellings and partial UTF-8 pieces",
+    "cache_key": "6f9029c11461a75e0953acd4",
+    "domains": [
+      "pdf_edu",
+      "dclm",
+      "web_edu",
+      "multilingual_web",
+      "math",
+      "code_python",
+      "code_java",
+      "code_cpp",
+      "code_javascript",
+      "code_rust",
+      "code_html",
+      "translations",
+      "wiki_holdout"
+    ],
+    "encoding_seconds": 133.03468304400008,
+    "files": {
+      "in_mix/byte_weights.bin": "91c2ee3bc528ce70f1510c6eb5757872e573bd9b04ab719a7801d2dbeba45b65",
+      "in_mix/documents.jsonl": "66ecca6a9f7034434f7af5968343c59424110c3ed4cc9ad67bcf4e9cd60413ad",
+      "in_mix/ids.bin": "46ef16b302783d11bd7456aabd18dab96b34d515192c3413c7f47486ab37d5e3",
+      "train/byte_weights.bin": "618677e8f6f48c41f9f5fb961df6c8e6987c377a095d7b268094b9ec0d23ad98",
+      "train/documents.jsonl": "c8e3b8acbcf14ecc96eb80760bb4daa81f62ea3e26e471308a4b6e2786a62281",
+      "train/ids.bin": "c7908d5bfd29897048ede580b58a858b0f3dab5516c6cf690e38dde0154f6ce1",
+      "wiki/byte_weights.bin": "8ad98bfa4f6176b608349a40a2325028dc7bd886e7c78ac56e4016a0065ad0c1",
+      "wiki/documents.jsonl": "3959f73589c090c448973733db4897a4fe074aabe20592815dabce644d50ad36",
+      "wiki/ids.bin": "951dece4299591ac63d4aa7a7535669aa3e85a0fe857242509816c782061eecb"
+    },
+    "languages": [
+      "eng_Latn",
+      "fra_Latn",
+      "spa_Latn",
+      "por_Latn",
+      "cmn_Hani",
+      "arb_Arab",
+      "hin_Deva",
+      "swh_Latn",
+      "zul_Latn",
+      "xho_Latn",
+      "tsn_Latn",
+      "sot_Latn",
+      "rus_Cyrl",
+      "jpn_Jpan",
+      "deu_Latn",
+      "ibo_Latn"
+    ],
+    "raw_manifest_sha256": "fccf214d574ef8a33d34068efeeb6db4d9d813b4cd39ef4210133f7ce94be8f7",
+    "schema": "v481-glm53-byte-document-encoding-1",
+    "splits": {
+      "in_mix": {
+        "documents": 299,
+        "encode_passes": 1,
+        "original_bytes": 1048569,
+        "roundtrip_verification_passes": 1,
+        "text_tokens": 254801
+      },
+      "train": {
+        "documents": 51131,
+        "encode_passes": 1,
+        "original_bytes": 268435449,
+        "roundtrip_verification_passes": 1,
+        "text_tokens": 65945650
+      },
+      "wiki": {
+        "documents": 820,
+        "encode_passes": 1,
+        "original_bytes": 1048572,
+        "roundtrip_verification_passes": 1,
+        "text_tokens": 331421
+      }
+    },
+    "text_encoding_policy": "Official added-token matching; add_special_tokens=False; no chat template or normalization",
+    "tokenizer_sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d"
+  },
+  "schema": "v481-glm53-byte-document-encoding-1",
+  "status": "available"
+}
+

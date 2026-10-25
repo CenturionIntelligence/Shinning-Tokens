@@ -1,5 +1,6 @@
 """Saved training results must retain identity, scoring and evidence boundaries."""
 import json
+import runpy
 import shutil
 import subprocess
 
@@ -26,10 +27,10 @@ def training_root(tmp_path):
 
 def test_training_export_matches_evidence_and_preserves_scoring_identity(training_root):
     result = training_study.build(training_root)
-    assert result["runs"] == 8 and result["related_profiles"] == 1
+    assert result["runs"] == 9 and result["related_profiles"] == 1
     payload = read_json(training_root / "site/data/model-training/results.json")
     rows = {row["profile_id"]: row for row in payload["runs"]}
-    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base", "minimax_m3"}
+    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base", "minimax_m3", "glm47_flash"}
     assert rows["llama3"]["scored_tokens"] == 80307432
     assert rows["deepseek_v3_base"]["final_finewiki_macro_bpb"] == 1.786081
     assert rows["o200k"]["scored_tokens"] == 66591013
@@ -49,18 +50,30 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
     assert mini["estimated_hbm_percent_of_peak"] == 59.95
     assert mini["finewiki_languages"]["ibo_Latn"]["final"] == 2.214610
     assert mini["evidence_precision"] == "displayed rounded values"
+    glm = rows["glm47_flash"]
+    assert glm["training_tokenizer_reference"] == "zai-org/GLM-5.3"
+    assert glm["training_tokenizer_revision_requested"] == "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+    assert glm["training_tokenizer_sha256"] == "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d"
+    assert "by SHA256" in glm["profile_match_note"]
+    assert glm["scored_tokens"] == 75025662
+    assert glm["tokens_by_context"] == {"long": 17898704, "short": 57126958}
+    assert glm["final_finewiki_macro_bpb"] == 1.831796
+    assert glm["scoring_bytes_per_second"] == 254400.4
+    assert glm["model_parameters"] == 199435776
+    assert glm["native_ids"] == 154856 and glm["model_rows"] == 154859
+    assert glm["sampled_peak_active_percent"] == 34.773
     assert all(row["scoring_basis"] == "original" for key, row in rows.items() if key not in {"qwen3", "minimax_m3"})
     assert rows["gemma3_parent"]["profile_match"] == "related_unverified"
     assert rows["gemma3_parent"]["training_tokenizer_reference"] == "google/gemma-3-270m"
     assert "reconstructed" in rows["gemma3_parent"]["profile_match_note"]
     assert all(row["matrix_unit_utilization_percent"] is None and
                row["memory_bandwidth_utilization_percent"] is None for row in rows.values())
-    assert len(payload["provenance"]["evidence_files"]) == 17
+    assert len(payload["provenance"]["evidence_files"]) == 18
     assert file_hash(training_root / "site/data/model-training/comparison.csv") == file_hash(
         training_root / "experiments/gemma-270m-colab/training-results/comparison.csv")
 
 
-@pytest.mark.parametrize("mutation", ["evidence", "aggregate", "reference", "revision", "minimax_evidence", "minimax_revision"])
+@pytest.mark.parametrize("mutation", ["evidence", "aggregate", "reference", "revision", "minimax_evidence", "minimax_revision", "glm_revision"])
 def test_training_export_rejects_changed_sources_before_publishing(training_root, mutation):
     source = training_root / "experiments/gemma-270m-colab/training-results"
     if mutation in {"evidence", "minimax_evidence"}:
@@ -72,13 +85,32 @@ def test_training_export_rejects_changed_sources_before_publishing(training_root
         records[0]["final_finewiki_macro_bpb"] = 0.1
         write_json(source / "comparison.json", records)
     else:
-        version = "V4_7_1" if mutation == "minimax_revision" else "V4_5_1"
+        version = "V4_8_1" if mutation == "glm_revision" else "V4_7_1" if mutation == "minimax_revision" else "V4_5_1"
         path = source.parent / f"gemma_270m_colab_v5e1_{version}.ipynb"
         text = path.read_text()
-        old = ("f0e1c1e04d40177e4673a22097036854f536e9c0" if mutation == "minimax_revision" else
+        old = ("ba32f8c19c8738e2c57c71798c601d477a7bf844" if mutation == "glm_revision" else
+               "f0e1c1e04d40177e4673a22097036854f536e9c0" if mutation == "minimax_revision" else
                "Qwen/Qwen3-0.6B" if mutation == "reference" else "c1899de289a04d12100db370d81485cdf75e47ca")
         path.write_text(text.replace(old, "different-tokenizer"))
     with pytest.raises((AssertionError, ValueError)):
+        training_study.build(training_root)
+    assert not (training_root / "site/data/model-training/results.json").exists()
+
+
+def test_training_artifact_alias_rejects_hash_mismatch_even_with_valid_manifest(training_root):
+    source = training_root / "experiments/gemma-270m-colab/training-results"
+    evidence = source / "evidence/V4.8.1/cell-output.txt"
+    original_hash = "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d"
+    text = evidence.read_text()
+    assert text.count(original_hash) == 1
+    evidence.write_text(text.replace(original_hash, "0" * 64))
+    manifest = read_json(source / "evidence-manifest.json")
+    entry = next(entry for entry in manifest["files"] if entry["path"] == "V4.8.1/cell-output.txt")
+    entry["sha256"] = file_hash(evidence)
+    write_json(source / "evidence-manifest.json", manifest)
+    for name, content in runpy.run_path(str(source / "build_comparison.py"))["build"]().items():
+        (source / name).write_text(content)
+    with pytest.raises(ValueError, match="alias tokenizer artifact differs"):
         training_study.build(training_root)
     assert not (training_root / "site/data/model-training/results.json").exists()
 
@@ -119,7 +151,7 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(trainingRunsForProfile(study,'deepseek_v31_base').length,0);
       assert.equal(trainingRunsForProfile(study,'llama3')[0].tokenizer,'Llama 3');
       const original=selectTrainingRuns(study,{basis:'original'});
-      assert.equal(original.length,6);
+      assert.equal(original.length,7);
       assert.equal(original[0].profile_id,'llama3');
       assert.equal(original[1].profile_id,'deepseek_v3_base');
       assert.equal(selectTrainingRuns(study,{basis:'NFC'})[0].profile_id,'qwen3');
@@ -127,6 +159,9 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(selectTrainingRuns(study,{tokenizer:'minimax_m3',basis:'original'}).length,0);
       assert.equal(trainingRunsForProfile(study,'minimax_m3')[0].version,'V4.7.1');
       assert.equal(trainingRunsForProfile(study,'minimax_m2').length,0);
+      assert.equal(trainingRunsForProfile(study,'glm47_flash')[0].tokenizer,'GLM-5.3');
+      assert.equal(trainingRunsForProfile(study,'glm45').length,0);
+      assert.equal(selectTrainingRuns(study,{tokenizer:'glm47_flash',basis:'NFC'}).length,0);
       assert.equal(selectTrainingRuns(study,{tokenizer:'qwen3',basis:'original'}).length,0);
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'bytes'})[0].profile_id,'deepseek_v3_base');
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'tokens'})[0].profile_id,'llama3');
@@ -146,12 +181,17 @@ def test_training_chart_uses_real_token_units_and_excludes_nfc_from_fit(tmp_path
       const study=JSON.parse(process.argv[1]);
       const before=JSON.stringify(study);
       const points=trainingEfficiencyPoints(study.runs);
-      assert.equal(points.length,8);
+      assert.equal(points.length,9);
       const mini=points.find(row=>row.id==='minimax_m3');
       assert.equal(mini.tokens,66584124);
       assert.equal(mini.basis,'NFC');
       assert.ok(Math.abs(mini.reduction-3.274128)<1e-10);
       assert.ok(Math.abs(mini.ratio-0.04917280281407622)<1e-12);
+      const glm=points.find(row=>row.id==='glm47_flash');
+      assert.equal(glm.tokens,75025662);
+      assert.equal(glm.basis,'original');
+      assert.ok(Math.abs(glm.reduction-3.629502)<1e-10);
+      assert.ok(Math.abs(glm.ratio-0.048376807391582906)<1e-12);
       const llama=points.find(row=>row.id==='llama3');
       assert.equal(llama.tokens,80307432);
       assert.equal(llama.x,80.307432);
@@ -160,10 +200,10 @@ def test_training_chart_uses_real_token_units_and_excludes_nfc_from_fit(tmp_path
       assert.ok(points.find(row=>row.id==='gemma3_parent').related);
       assert.equal(JSON.stringify(study),before);
       const fit=trainingLinearFit(points);
-      assert.equal(fit.count,6);
-      assert.ok(Math.abs(fit.slope-0.004960442629864031)<1e-12);
-      assert.ok(Math.abs(fit.intercept-2.9290214172938813)<1e-10);
-      assert.ok(Math.abs(fit.r2-0.0756328394624054)<1e-10);
+      assert.equal(fit.count,7);
+      assert.ok(Math.abs(fit.slope-0.007320017936804778)<1e-12);
+      assert.ok(Math.abs(fit.intercept-2.8290590803312323)<1e-10);
+      assert.ok(Math.abs(fit.r2-0.1454254123449048)<1e-10);
       const exact=[{x:1,reduction:2,basis:'original'},
         {x:2,reduction:4,basis:'original'},
         {x:3,reduction:999,basis:'NFC'}];

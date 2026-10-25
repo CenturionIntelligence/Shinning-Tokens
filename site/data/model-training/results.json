@@ -1078,6 +1078,140 @@
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.7.1/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_7_1.ipynb",
       "evidence_precision": "displayed rounded values"
+    },
+    {
+      "version": "V4.8.1",
+      "model_parameters": 199435776,
+      "training_seconds": 1200.047,
+      "updates": 22985,
+      "scored_tokens": 75025662,
+      "tokens_per_second": 62518.9,
+      "scoring_bytes_per_second": 254400.4,
+      "final_short_batch": 3,
+      "final_long_batch": 2,
+      "initial_finewiki_macro_bpb": 5.461298,
+      "final_finewiki_macro_bpb": 1.831796,
+      "initial_in_mix_pooled_bpb": 4.202795,
+      "final_in_mix_pooled_bpb": 1.46252,
+      "sampled_peak_active_gib": 5.476,
+      "sampled_peak_active_percent": 34.773,
+      "device_capacity_gib": 15.748,
+      "compiler_plus_other_resident_estimate_percent": 69.188,
+      "training_occupancy_percent": 99.98,
+      "adaptive_compilation_seconds_inside_training": 107.526,
+      "initial_compilation_seconds": 198.05,
+      "notebook_elapsed_seconds": 2279.257,
+      "training_cu_estimate": 0.97337,
+      "total_cu_estimate": 1.84873,
+      "device_idle_percent": 1.1,
+      "estimated_compute_tflops_per_second": 105.16,
+      "estimated_compute_percent_of_peak": 51.88,
+      "estimated_hbm_gib_per_second": 453.88,
+      "estimated_hbm_percent_of_peak": 59.49,
+      "engineering_status": "PASS",
+      "learning_status": "PASS",
+      "performance_goal_status": "FAIL",
+      "profiling_status": "FAIL",
+      "telemetry_status": "PARTIAL",
+      "operation_ms_per_update": {
+        "attention": 13.429,
+        "cross_entropy": 1.605,
+        "mlp": 9.437,
+        "optimizer_updates": 6.85,
+        "other_or_fused": 8.195,
+        "vocabulary_projection": 13.376
+      },
+      "tokens_by_context": {
+        "long": 17898704,
+        "short": 57126958
+      },
+      "finewiki_languages": {
+        "arb_Arab": {
+          "initial": 4.685112,
+          "final": 1.502966
+        },
+        "cmn_Hani": {
+          "initial": 5.11427,
+          "final": 2.23522
+        },
+        "deu_Latn": {
+          "initial": 6.632661,
+          "final": 1.859746
+        },
+        "eng_Latn": {
+          "initial": 3.914248,
+          "final": 1.511974
+        },
+        "fra_Latn": {
+          "initial": 5.340383,
+          "final": 1.926191
+        },
+        "hin_Deva": {
+          "initial": 6.002255,
+          "final": 1.061695
+        },
+        "ibo_Latn": {
+          "initial": 6.088552,
+          "final": 2.230412
+        },
+        "jpn_Jpan": {
+          "initial": 4.933695,
+          "final": 1.605372
+        },
+        "por_Latn": {
+          "initial": 4.745249,
+          "final": 1.848501
+        },
+        "rus_Cyrl": {
+          "initial": 3.533854,
+          "final": 1.683996
+        },
+        "sot_Latn": {
+          "initial": 5.884721,
+          "final": 2.004102
+        },
+        "spa_Latn": {
+          "initial": 4.681979,
+          "final": 1.770045
+        },
+        "swh_Latn": {
+          "initial": 6.422143,
+          "final": 1.819725
+        },
+        "tsn_Latn": {
+          "initial": 6.177989,
+          "final": 1.912688
+        },
+        "xho_Latn": {
+          "initial": 6.593359,
+          "final": 2.230972
+        },
+        "zul_Latn": {
+          "initial": 6.630301,
+          "final": 2.105134
+        }
+      },
+      "tokenizer": "GLM-5.3",
+      "native_ids": 154856,
+      "model_rows": 154859,
+      "scoring_basis": "original",
+      "evidence_kind": "cell_output",
+      "status": "completed",
+      "evidence_path": "evidence/V4.8.1/cell-output.txt",
+      "notebook": "../gemma_270m_colab_v5e1_V4_8_1.ipynb",
+      "host_idle_percent": null,
+      "matrix_unit_utilization_percent": null,
+      "memory_bandwidth_utilization_percent": null,
+      "profile_id": "glm47_flash",
+      "profile_match": "recorded_tokenizer",
+      "profile_match_note": "Recorded zai-org/GLM-5.3 tokenizer.json matches the lab's zai-org/GLM-4.7-Flash artifact by SHA256. Plain-text tokenizer identity only; upstream model quality and chat wrappers are not equated.",
+      "training_tokenizer_reference": "zai-org/GLM-5.3",
+      "training_tokenizer_revision_requested": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+      "training_budget_seconds": 1200.0,
+      "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.8.1/cell-output.txt",
+      "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_8_1.ipynb",
+      "evidence_precision": "displayed rounded values",
+      "training_tokenizer_sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d"
     }
   ],
   "limitations": [
@@ -1089,12 +1223,12 @@
     "Sampled active memory can miss transient peaks. Compiler memory and compute/HBM percentages are estimates.",
     "Measured MXU utilization, memory-bandwidth utilization and host CPU idle were unavailable. Device idle and operation timings are post-save diagnostics.",
     "Gemma 3 is a related run; parity with the lab's reconstructed parent artifact is not verified.",
-    "Family aliases do not inherit a training result. The result describes the recorded tokenizer and Gemma backbone, not upstream pretrained model quality."
+    "Unrelated family profiles do not inherit a training result. Recorded artifact aliases require matching pinned revision and tokenizer hash. Results describe the tokenizer and Gemma backbone, not upstream pretrained model quality."
   ],
   "provenance": {
-    "comparison_sha256": "98fabe235fc2dfe20e22b49f59ead680af3cf9d2c4b0169938957429a260e80d",
-    "parser_sha256": "bb3b113c3fdae9bdfc17334e05bd34478f097d5d39079ac3416c38820f2c41f4",
-    "evidence_manifest_sha256": "9609663ffea31de620c6af1301d4397779917be3ab028e924baf4939cc49ea5a",
+    "comparison_sha256": "c04a7c13e56966921bd85dfe76517f4d20f1815663ee08f2954be249c3c9fb07",
+    "parser_sha256": "47891981ddbccf12a3921ceb07523fc7ba43004f5185996147a30c1be8c00452",
+    "evidence_manifest_sha256": "af09d15c65a72b321666fbb9502bbcec1a96558e12c73f3a0fa4708cb3cb43ae",
     "evidence_files": [
       {
         "path": "V4/cell-output.txt",
@@ -1214,6 +1348,13 @@
         "kind": "cell_output",
         "bytes": 27283,
         "sha256": "532468a31c7aa8079b361719f5be683cd6d1378a3dc209c0f454cd4d87da2bb4"
+      },
+      {
+        "path": "V4.8.1/cell-output.txt",
+        "source": "user-supplied V4.8.1 cell output",
+        "kind": "cell_output",
+        "bytes": 27042,
+        "sha256": "16cfde2ad64807816c1e24033d26c3beb49f30549f50d5c4a747eedfc65e79a6"
       }
     ]
   }

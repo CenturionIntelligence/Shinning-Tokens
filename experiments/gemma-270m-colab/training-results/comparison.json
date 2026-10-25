@@ -1118,5 +1118,129 @@
     "host_idle_percent": null,
     "matrix_unit_utilization_percent": null,
     "memory_bandwidth_utilization_percent": null
+  },
+  {
+    "version": "V4.9.1",
+    "model_parameters": 205185536,
+    "training_seconds": 1200.031,
+    "updates": 22419,
+    "scored_tokens": 73282161,
+    "tokens_per_second": 61066.9,
+    "scoring_bytes_per_second": 246741.3,
+    "final_short_batch": 3,
+    "final_long_batch": 2,
+    "initial_finewiki_macro_bpb": 5.512373,
+    "final_finewiki_macro_bpb": 1.828441,
+    "initial_in_mix_pooled_bpb": 4.246329,
+    "final_in_mix_pooled_bpb": 1.470891,
+    "sampled_peak_active_gib": 5.55,
+    "sampled_peak_active_percent": 35.241,
+    "device_capacity_gib": 15.748,
+    "compiler_plus_other_resident_estimate_percent": 71.067,
+    "training_occupancy_percent": 99.98,
+    "adaptive_compilation_seconds_inside_training": 109.654,
+    "initial_compilation_seconds": 192.14,
+    "notebook_elapsed_seconds": 2242.826,
+    "training_cu_estimate": 0.97336,
+    "total_cu_estimate": 1.81918,
+    "device_idle_percent": 1.3,
+    "estimated_compute_tflops_per_second": 105.04,
+    "estimated_compute_percent_of_peak": 51.82,
+    "estimated_hbm_gib_per_second": 455.02,
+    "estimated_hbm_percent_of_peak": 59.64,
+    "engineering_status": "PASS",
+    "learning_status": "PASS",
+    "performance_goal_status": "FAIL",
+    "profiling_status": "FAIL",
+    "telemetry_status": "PARTIAL",
+    "operation_ms_per_update": {
+      "attention": 13.438,
+      "cross_entropy": 1.611,
+      "mlp": 9.331,
+      "optimizer_updates": 7.208,
+      "other_or_fused": 8.279,
+      "vocabulary_projection": 14.165
+    },
+    "tokens_by_context": {
+      "long": 17874162,
+      "short": 55407999
+    },
+    "finewiki_languages": {
+      "arb_Arab": {
+        "initial": 5.006745,
+        "final": 1.483904
+      },
+      "cmn_Hani": {
+        "initial": 4.953053,
+        "final": 2.228706
+      },
+      "deu_Latn": {
+        "initial": 6.905451,
+        "final": 1.75571
+      },
+      "eng_Latn": {
+        "initial": 3.925466,
+        "final": 1.519707
+      },
+      "fra_Latn": {
+        "initial": 5.772315,
+        "final": 1.911507
+      },
+      "hin_Deva": {
+        "initial": 4.062385,
+        "final": 1.042415
+      },
+      "ibo_Latn": {
+        "initial": 6.231168,
+        "final": 2.186012
+      },
+      "jpn_Jpan": {
+        "initial": 5.080489,
+        "final": 1.589959
+      },
+      "por_Latn": {
+        "initial": 5.09335,
+        "final": 1.862974
+      },
+      "rus_Cyrl": {
+        "initial": 4.243759,
+        "final": 1.73548
+      },
+      "sot_Latn": {
+        "initial": 5.956584,
+        "final": 2.037594
+      },
+      "spa_Latn": {
+        "initial": 5.055991,
+        "final": 1.78618
+      },
+      "swh_Latn": {
+        "initial": 6.373363,
+        "final": 1.823967
+      },
+      "tsn_Latn": {
+        "initial": 6.158433,
+        "final": 1.888707
+      },
+      "xho_Latn": {
+        "initial": 6.638958,
+        "final": 2.267467
+      },
+      "zul_Latn": {
+        "initial": 6.740462,
+        "final": 2.134764
+      }
+    },
+    "tokenizer": "Kimi-K3",
+    "native_ids": 163840,
+    "model_rows": 163843,
+    "scoring_basis": "original",
+    "evidence_kind": "cell_output",
+    "status": "completed",
+    "evidence_path": "evidence/V4.9.1/cell-output.txt",
+    "notebook": "../gemma_270m_colab_v5e1_V4_9_1.ipynb",
+    "host_idle_percent": null,
+    "matrix_unit_utilization_percent": null,
+    "memory_bandwidth_utilization_percent": null
   }
 ]

@@ -27,10 +27,10 @@ def training_root(tmp_path):
 
 def test_training_export_matches_evidence_and_preserves_scoring_identity(training_root):
     result = training_study.build(training_root)
-    assert result["runs"] == 9 and result["related_profiles"] == 1
+    assert result["runs"] == 10 and result["related_profiles"] == 1
     payload = read_json(training_root / "site/data/model-training/results.json")
     rows = {row["profile_id"]: row for row in payload["runs"]}
-    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base", "minimax_m3", "glm47_flash"}
+    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base", "minimax_m3", "glm47_flash", "kimi_k3"}
     assert rows["llama3"]["scored_tokens"] == 80307432
     assert rows["deepseek_v3_base"]["final_finewiki_macro_bpb"] == 1.786081
     assert rows["o200k"]["scored_tokens"] == 66591013
@@ -62,22 +62,34 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
     assert glm["model_parameters"] == 199435776
     assert glm["native_ids"] == 154856 and glm["model_rows"] == 154859
     assert glm["sampled_peak_active_percent"] == 34.773
+    kimi = rows["kimi_k3"]
+    assert kimi["training_tokenizer_reference"] == "moonshotai/Kimi-K3"
+    assert kimi["training_tokenizer_revision_requested"] == "f831ab66814297da540d832a5235f8e904f29d06"
+    assert kimi["scored_tokens"] == 73282161
+    assert kimi["tokens_by_context"] == {"long": 17874162, "short": 55407999}
+    assert kimi["final_finewiki_macro_bpb"] == 1.828441
+    assert kimi["scoring_bytes_per_second"] == 246741.3
+    assert kimi["native_ids"] == 163840 and kimi["model_rows"] == 163843
+    assert kimi["model_parameters"] == 205185536
+    assert kimi["final_short_batch"] == 3 and kimi["final_long_batch"] == 2
+    assert kimi["sampled_peak_active_percent"] == 35.241
+    assert kimi["finewiki_languages"]["jpn_Jpan"]["final"] == 1.589959
     assert all(row["scoring_basis"] == "original" for key, row in rows.items() if key not in {"qwen3", "minimax_m3"})
     assert rows["gemma3_parent"]["profile_match"] == "related_unverified"
     assert rows["gemma3_parent"]["training_tokenizer_reference"] == "google/gemma-3-270m"
     assert "reconstructed" in rows["gemma3_parent"]["profile_match_note"]
     assert all(row["matrix_unit_utilization_percent"] is None and
                row["memory_bandwidth_utilization_percent"] is None for row in rows.values())
-    assert len(payload["provenance"]["evidence_files"]) == 18
+    assert len(payload["provenance"]["evidence_files"]) == 19
     assert file_hash(training_root / "site/data/model-training/comparison.csv") == file_hash(
         training_root / "experiments/gemma-270m-colab/training-results/comparison.csv")
 
 
-@pytest.mark.parametrize("mutation", ["evidence", "aggregate", "reference", "revision", "minimax_evidence", "minimax_revision", "glm_revision"])
+@pytest.mark.parametrize("mutation", ["evidence", "aggregate", "reference", "revision", "minimax_evidence", "minimax_revision", "glm_revision", "kimi_evidence", "kimi_revision"])
 def test_training_export_rejects_changed_sources_before_publishing(training_root, mutation):
     source = training_root / "experiments/gemma-270m-colab/training-results"
-    if mutation in {"evidence", "minimax_evidence"}:
-        version = "V4.7.1" if mutation == "minimax_evidence" else "V4.2.2"
+    if mutation in {"evidence", "minimax_evidence", "kimi_evidence"}:
+        version = "V4.9.1" if mutation == "kimi_evidence" else "V4.7.1" if mutation == "minimax_evidence" else "V4.2.2"
         with (source / f"evidence/{version}/cell-output.txt").open("a") as stream:
             stream.write("changed evidence\n")
     elif mutation == "aggregate":
@@ -85,10 +97,11 @@ def test_training_export_rejects_changed_sources_before_publishing(training_root
         records[0]["final_finewiki_macro_bpb"] = 0.1
         write_json(source / "comparison.json", records)
     else:
-        version = "V4_8_1" if mutation == "glm_revision" else "V4_7_1" if mutation == "minimax_revision" else "V4_5_1"
+        version = {"kimi_revision": "V4_9_1", "glm_revision": "V4_8_1", "minimax_revision": "V4_7_1"}.get(mutation, "V4_5_1")
         path = source.parent / f"gemma_270m_colab_v5e1_{version}.ipynb"
         text = path.read_text()
-        old = ("ba32f8c19c8738e2c57c71798c601d477a7bf844" if mutation == "glm_revision" else
+        old = ("f831ab66814297da540d832a5235f8e904f29d06" if mutation == "kimi_revision" else
+               "ba32f8c19c8738e2c57c71798c601d477a7bf844" if mutation == "glm_revision" else
                "f0e1c1e04d40177e4673a22097036854f536e9c0" if mutation == "minimax_revision" else
                "Qwen/Qwen3-0.6B" if mutation == "reference" else "c1899de289a04d12100db370d81485cdf75e47ca")
         path.write_text(text.replace(old, "different-tokenizer"))
@@ -151,7 +164,7 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(trainingRunsForProfile(study,'deepseek_v31_base').length,0);
       assert.equal(trainingRunsForProfile(study,'llama3')[0].tokenizer,'Llama 3');
       const original=selectTrainingRuns(study,{basis:'original'});
-      assert.equal(original.length,7);
+      assert.equal(original.length,8);
       assert.equal(original[0].profile_id,'llama3');
       assert.equal(original[1].profile_id,'deepseek_v3_base');
       assert.equal(selectTrainingRuns(study,{basis:'NFC'})[0].profile_id,'qwen3');
@@ -162,6 +175,9 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(trainingRunsForProfile(study,'glm47_flash')[0].tokenizer,'GLM-5.3');
       assert.equal(trainingRunsForProfile(study,'glm45').length,0);
       assert.equal(selectTrainingRuns(study,{tokenizer:'glm47_flash',basis:'NFC'}).length,0);
+      assert.equal(trainingRunsForProfile(study,'kimi_k3')[0].tokenizer,'Kimi-K3');
+      assert.equal(trainingRunsForProfile(study,'kimi_k2').length,0);
+      assert.equal(selectTrainingRuns(study,{tokenizer:'kimi_k3',basis:'NFC'}).length,0);
       assert.equal(selectTrainingRuns(study,{tokenizer:'qwen3',basis:'original'}).length,0);
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'bytes'})[0].profile_id,'deepseek_v3_base');
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'tokens'})[0].profile_id,'llama3');
@@ -181,7 +197,7 @@ def test_training_chart_uses_real_token_units_and_excludes_nfc_from_fit(tmp_path
       const study=JSON.parse(process.argv[1]);
       const before=JSON.stringify(study);
       const points=trainingEfficiencyPoints(study.runs);
-      assert.equal(points.length,9);
+      assert.equal(points.length,10);
       const mini=points.find(row=>row.id==='minimax_m3');
       assert.equal(mini.tokens,66584124);
       assert.equal(mini.basis,'NFC');
@@ -192,6 +208,11 @@ def test_training_chart_uses_real_token_units_and_excludes_nfc_from_fit(tmp_path
       assert.equal(glm.basis,'original');
       assert.ok(Math.abs(glm.reduction-3.629502)<1e-10);
       assert.ok(Math.abs(glm.ratio-0.048376807391582906)<1e-12);
+      const kimi=points.find(row=>row.id==='kimi_k3');
+      assert.equal(kimi.tokens,73282161);
+      assert.equal(kimi.basis,'original');
+      assert.ok(Math.abs(kimi.reduction-3.683932)<1e-10);
+      assert.ok(Math.abs(kimi.ratio-0.050270515357755355)<1e-12);
       const llama=points.find(row=>row.id==='llama3');
       assert.equal(llama.tokens,80307432);
       assert.equal(llama.x,80.307432);
@@ -200,10 +221,10 @@ def test_training_chart_uses_real_token_units_and_excludes_nfc_from_fit(tmp_path
       assert.ok(points.find(row=>row.id==='gemma3_parent').related);
       assert.equal(JSON.stringify(study),before);
       const fit=trainingLinearFit(points);
-      assert.equal(fit.count,7);
-      assert.ok(Math.abs(fit.slope-0.007320017936804778)<1e-12);
-      assert.ok(Math.abs(fit.intercept-2.8290590803312323)<1e-10);
-      assert.ok(Math.abs(fit.r2-0.1454254123449048)<1e-10);
+      assert.equal(fit.count,8);
+      assert.ok(Math.abs(fit.slope-0.008951610582717076)<1e-12);
+      assert.ok(Math.abs(fit.intercept-2.7650593184134875)<1e-10);
+      assert.ok(Math.abs(fit.r2-0.19006761285614882)<1e-10);
       const exact=[{x:1,reduction:2,basis:'original'},
         {x:2,reduction:4,basis:'original'},
         {x:3,reduction:999,basis:'NFC'}];

@@ -1,7 +1,7 @@
 # Model training in Tokenizer Lab
 
 Open **Model training** in the sidebar, or open the training section when
-comparing tokenizers or inspecting a vocabulary. Nine completed 20-minute
+comparing tokenizers or inspecting a vocabulary. Ten completed 20-minute
 TPU v5e-1 runs are available. Other tokenizers show “No training result supplied”.
 Reading these saved results starts no training and requires no tokenizer assets.
 
@@ -12,14 +12,14 @@ Compare processed training tokens, tokens/s, scoring bytes/s, model parameters,
 sampled active device memory, selected short/long batches, timing and estimated CU.
 Expand a run for per-language BPB, operation timings, memory estimates and sources.
 
-The interactive **BPB reduction vs. training tokens** chart shows all nine
+The interactive **BPB reduction vs. training tokens** chart shows all ten
 recorded runs. Dots use distinct colors and small tokenizer labels. Click a dot
 or its legend name to inspect **(initial BPB − final BPB) per million processed
 training tokens**, total tokens and total BPB reduction. Keyboard users can select
 the legend buttons; Escape clears selection. The green area is above the straight
-least-squares line fitted to the seven original-byte runs. Qwen3 and MiniMax-M3 stay
+least-squares line fitted to the eight original-byte runs. Qwen3 and MiniMax-M3 stay
 visible but are excluded from the fit because their scoring text is NFC-normalized.
-The fit has **R² ≈ 0.145** and is descriptive; it is not a training trajectory or
+The fit has **R² ≈ 0.190** and is descriptive; it is not a training trajectory or
 a causal estimate of learning from more tokens. Starting BPB and token units
 differ. The chart shows the complete study; table filters below it affect only
 the result tables. The chart and its interactions work offline with no chart CDN.
@@ -57,7 +57,7 @@ No checkpoint restoration checks were performed, as requested.
 
 ## Evidence and rebuilding
 
-Two runs have machine-readable reports; seven use original supplied cell outputs
+Two runs have machine-readable reports; eight use original supplied cell outputs
 and retain displayed precision. The source reports, parser, hashes, incomplete
 Gemma 4 attempt and full comparison are in the
 [training evidence directory](https://github.com/godkdf/Shinning-Tokens/tree/main/experiments/gemma-270m-colab/training-results).

@@ -13,7 +13,7 @@ PROFILES = {
     "V4": "gemma3_parent", "V4.1.1": "gemma4", "V4.2.2": "o200k",
     "V4.3.1": "bloom", "V4.4.1": "llama3", "V4.5.1": "qwen3",
     "V4.6.1": "deepseek_v3_base", "V4.7.1": "minimax_m3",
-    "V4.8.1": "glm47_flash",
+    "V4.8.1": "glm47_flash", "V4.9.1": "kimi_k3",
 }
 REPO = "https://github.com/godkdf/Shinning-Tokens/blob/main/"
 

@@ -18,6 +18,7 @@ CATALOG = [
     ("DeepSeek-V3-Base", "V4.6.1", 128815, 182769536, "original", "cell_output"),
     ("MiniMax-M3", "V4.7.1", 200061, 228366976, "NFC", "cell_output"),
     ("GLM-5.3", "V4.8.1", 154856, 199435776, "original", "cell_output"),
+    ("Kimi-K3", "V4.9.1", 163840, 205185536, "original", "cell_output"),
 ]
 
 
@@ -163,10 +164,10 @@ def render(rows):
     done = [r for r in rows if r["status"] == "completed"]
     text = """# Tokenizer training comparison — V4 series
 
-Updated **25 October 2026**. **9 completed runs, 9 tokenizer variants, 0 missing results**.
+Updated **25 October 2026**. **10 completed runs, 10 tokenizer variants, 0 missing results**.
 Each completed run used approximately **1,200 seconds / 20 minutes on one TPU v5e-1**.
 These are exploratory training results from one run per completed tokenizer, without independent replay.
-Machine reports exist for Gemma 4 and BLOOM; the other seven completed rows come from user-supplied cell outputs and retain their displayed precision.
+Machine reports exist for Gemma 4 and BLOOM; the other eight completed rows come from user-supplied cell outputs and retain their displayed precision.
 
 All variants keep the Gemma3_270M transformer: **100,326,016 backbone parameters**, width **640**, fresh random initialization and AdamW.
 The tied vocabulary table changes size, so total parameters differ. This measures tokenizer plus vocabulary cost under a time budget; it does not isolate segmentation at fixed parameter count.
@@ -212,12 +213,12 @@ Sampled active memory is **measured**, but synchronized samples can miss tempora
         [[r["tokenizer"],fmt(r["device_capacity_gib"],3),fmt(r["sampled_peak_active_gib"],3),fmt(r["sampled_peak_active_percent"],3),
           fmt(r["compiler_plus_other_resident_estimate_percent"],3),fmt(r["device_idle_percent"],3),
           fmt(r["estimated_compute_percent_of_peak"],2),fmt(r["estimated_hbm_percent_of_peak"],2)] for r in done])
-    text += """**Measured matrix-unit utilization, measured memory-bandwidth utilization and host CPU idle are unavailable in all nine supplied outputs.** The runtime did not export supported TPU utilization-counter messages. The two EST. columns use compiler FLOP/byte costs divided by observed diagnostic durations; they are not hardware-counter measurements.
-All nine report training/learning **PASS**, performance goal **FAIL**, profiling requirements **FAIL**, and telemetry **PARTIAL**. Successful training does not mean every requested hardware measurement was obtained.
+    text += """**Measured matrix-unit utilization, measured memory-bandwidth utilization and host CPU idle are unavailable in all ten supplied outputs.** The runtime did not export supported TPU utilization-counter messages. The two EST. columns use compiler FLOP/byte costs divided by observed diagnostic durations; they are not hardware-counter measurements.
+All ten report training/learning **PASS**, performance goal **FAIL**, profiling requirements **FAIL**, and telemetry **PARTIAL**. Successful training does not mean every requested hardware measurement was obtained.
 
 ## Operation timings
 
-Milliseconds per optimizer update from the **post-save diagnostic**, using 16 short-context and 16 long-context updates at the final batches. Values sum HLO self-time, include forward/backward, exclude idle, and are not elapsed update wall time. The long batch is 1 for Gemma 3, Gemma 4 and BLOOM, and 2 for o200k, Llama 3, Qwen3, DeepSeek, MiniMax-M3 and GLM-5.3. Operation timings are not comparisons at identical work per update.
+Milliseconds per optimizer update from the **post-save diagnostic**, using 16 short-context and 16 long-context updates at the final batches. Values sum HLO self-time, include forward/backward, exclude idle, and are not elapsed update wall time. The long batch is 1 for Gemma 3, Gemma 4 and BLOOM, and 2 for o200k, Llama 3, Qwen3, DeepSeek, MiniMax-M3, GLM-5.3 and Kimi-K3. Operation timings are not comparisons at identical work per update.
 
 """
     ops = ("attention", "cross_entropy", "mlp", "optimizer_updates", "other_or_fused", "vocabulary_projection")
@@ -229,9 +230,9 @@ Milliseconds per optimizer update from the **post-save diagnostic**, using 16 sh
           for language in sorted(gemma["finewiki_languages"])])
     text += """## Evidence and remaining files
 
-- **All nine tokenizer variants now have supplied completed results.** GLM-5.3 V4.8.1 adds 75,025,662 scored tokens, 62,518.9 tokens/s, and 1.831796 original-byte FineWiki BPB. Its BPB reduction is 3.629502, or 0.048377 BPB per million processed training tokens. Its final batches are 3×1,024 /2×2,048.
+- **All ten tokenizer variants now have supplied completed results.** Kimi-K3 V4.9.1 adds 73,282,161 scored tokens, 61,066.9 tokens/s, and 1.828441 original-byte FineWiki BPB. Its BPB reduction is 3.683932, or 0.050271 BPB per million processed training tokens. Its final batches are 3×1,024 /2×2,048.
 - GLM-5.3's pinned tokenizer.json SHA256 matches the existing GLM 4.7 /5.x lab profile. The training result retains its exact GLM-5.3 reference/revision; this establishes plain-text tokenizer identity, not equivalent upstream model quality or chat behavior.
-- Full report ZIPs for **Gemma 3 V4, o200k V4.2.2, Llama 3 V4.4.1, Qwen3 V4.5.1, DeepSeek V4.6.1, MiniMax-M3 V4.7.1 and GLM-5.3 V4.8.1** would replace the cell-output evidence with exact machine-readable metrics, full logs and identities. The supplied cell outputs are enough to record the displayed results now.
+- Full report ZIPs for **Gemma 3 V4, o200k V4.2.2, Llama 3 V4.4.1, Qwen3 V4.5.1, DeepSeek V4.6.1, MiniMax-M3 V4.7.1, GLM-5.3 V4.8.1 and Kimi-K3 V4.9.1** would replace the cell-output evidence with exact machine-readable metrics, full logs and identities. The supplied cell outputs are enough to record the displayed results now.
 - The [earlier incomplete Gemma 4 attempt](evidence/V4.1.1-incomplete/training.jsonl) ends at **48 successful updates / 81,918 scored tokens**. It has no final evaluation or completed result; the supplied files do not establish the termination cause. The completed Gemma 4 rerun is a separate attempt and is the table row above.
 - [Evidence manifest](evidence-manifest.json) hashes every imported file. Original selected machine reports, training logs and pasted cell outputs are checked in unchanged. Weights, corpus text, tokenizer assets and raw profile archives are not included. No independent training replay was performed.
 - [JSON](comparison.json) retains parsed values and evidence labels; [CSV](comparison.csv) provides flat training metrics. Rebuild using `python3 experiments/gemma-270m-colab/training-results/build_comparison.py` from the repository root. The builder validates evidence hashes and uses no accelerator libraries.

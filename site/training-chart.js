@@ -31,7 +31,7 @@ const COLORS = {
   gemma3_parent: 'var(--blue)', gemma4: 'var(--green)', o200k: 'var(--training-purple)',
   bloom: 'var(--orange)', llama3: 'var(--training-pink)', qwen3: 'var(--training-gold)',
   deepseek_v3_base: 'var(--training-teal)', minimax_m3: 'var(--training-red)',
-  glm47_flash: 'var(--training-indigo)',
+  glm47_flash: 'var(--training-indigo)', kimi_k3: 'var(--training-lime)',
 };
 let chartSequence = 0;
 
@@ -166,7 +166,7 @@ export function mountTrainingChart(container, runs) {
     }
     const preferred = {gemma4: [-10, -17, 'end'], gemma3_parent: [10, -19, 'start'], bloom: [10, 23, 'start'],
       o200k: [0, 25, 'middle'], llama3: [-12, -15, 'end'], qwen3: [-10, -18, 'end'], deepseek_v3_base: [-12, 29, 'end'],
-      minimax_m3: [10, -18, 'start'], glm47_flash: [10, -18, 'start']};
+      minimax_m3: [10, -18, 'start'], glm47_flash: [10, -18, 'start'], kimi_k3: [-10, -18, 'end']};
     const labels = mark('g'); svg.append(labels);
     const svgBox = svg.getBoundingClientRect();
     const box = element => { const b = element.getBoundingClientRect(); return {x: b.x - svgBox.x, y: b.y - svgBox.y, w: b.width, h: b.height}; };

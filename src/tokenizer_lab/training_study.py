@@ -2,18 +2,21 @@
 from __future__ import annotations
 
 import ast
+import csv
+import io
 import json
 import runpy
 import shutil
 from pathlib import Path
 
 from .io import ROOT, file_hash, read_json, write_json
+from .learning_scores import SCORE_FIELDS, add_learning_scores
 
 PROFILES = {
     "V4": "gemma3_parent", "V4.1.1": "gemma4", "V4.2.2": "o200k",
     "V4.3.1": "bloom", "V4.4.1": "llama3", "V4.5.1": "qwen3",
     "V4.6.1": "deepseek_v3_base", "V4.7.1": "minimax_m3",
-    "V4.8.1": "glm47_flash", "V4.9.1": "kimi_k3",
+    "V4.8.1": "glm47_flash", "V4.9.1": "kimi_k3", "V4.10.1": "qwen25",
 }
 REPO = "https://github.com/godkdf/Shinning-Tokens/blob/main/"
 
@@ -91,13 +94,15 @@ def build(root: Path = ROOT):
                 expected_reference + " artifact by SHA256. Plain-text tokenizer identity only; upstream model quality and chat wrappers are not equated.")
     if len({row["profile_id"] for row in published}) != len(published):
         raise ValueError("Duplicate profile training result")
+    learning_scores = add_learning_scores(published, root)
     manifest = read_json(source / "evidence-manifest.json")
     payload = {
-        "schema_version": "1.0", "study_id": "gemma-v4-tokenizer-training", "updated": "2026-10-25",
+        "schema_version": "1.0", "study_id": "gemma-v4-tokenizer-training", "updated": "2026-11-27",
         "hardware": "1 × TPU v5e-1", "training_budget_seconds": 1200,
         "backbone": "Gemma3_270M", "backbone_parameters": 100326016, "hidden_size": 640,
         "corpus_target_mib": 256, "evaluation_context_tokens": 1024, "evaluation_languages": 16,
         "runs": published,
+        "learning_scores": learning_scores,
         "limitations": [
             "One completed run per tokenizer; no independent replay or uncertainty interval.",
             "Vocabulary size changes total model parameters. Discovery timing, batches, compilation and cache reuse also differ.",
@@ -116,7 +121,18 @@ def build(root: Path = ROOT):
     destination = root / "site/data/model-training"
     destination.mkdir(parents=True, exist_ok=True)
     write_json(destination / "results.json", payload)
-    shutil.copyfile(source / "comparison.csv", destination / "comparison.csv")
+    # Preserve the evidence-derived columns and append the derived metrics only to
+    # the website download; the original evidence comparison remains unchanged.
+    with (source / "comparison.csv").open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields, csv_rows = reader.fieldnames, list(reader)
+    scores = {run["version"]: run for run in published}
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=[*fields, *SCORE_FIELDS], lineterminator="\n")
+    writer.writeheader()
+    for row in csv_rows:
+        writer.writerow({**row, **{key: scores.get(row["version"], {}).get(key, "") for key in SCORE_FIELDS}})
+    (destination / "comparison.csv").write_text(buffer.getvalue())
     shutil.copyfile(root / "docs/MODEL_TRAINING.md", destination / "guide.md")
     return {"status": "completed", "runs": len(published), "related_profiles": sum(r["profile_match"] == "related_unverified" for r in published),
         "path": str(destination)}

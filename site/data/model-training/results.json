@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "study_id": "gemma-v4-tokenizer-training",
-  "updated": "2026-10-25",
+  "updated": "2026-11-27",
   "hardware": "1 × TPU v5e-1",
   "training_budget_seconds": 1200,
   "backbone": "Gemma3_270M",
@@ -142,7 +142,33 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4.ipynb",
-      "evidence_precision": "displayed rounded values"
+      "evidence_precision": "displayed rounded values",
+      "learning_score_human": 0.3693281042507025,
+      "learning_score_code": 0.28024660476062707,
+      "learning_score_avg": 0.32478735450566476,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6376284665419508,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 5681387,
+          "bytes_per_token": 4.1252474087753574,
+          "relative_compression_mean": 0.8855654191921517,
+          "compression_cv": 0.09412651304501424,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 112575375,
+          "bytes_per_token": 3.1085861805923365,
+          "relative_compression_mean": 0.8317757975145817,
+          "compression_cv": 0.043359473728449886,
+          "nonexact_documents": 17
+        }
+      }
     },
     {
       "version": "V4.1.1",
@@ -277,7 +303,33 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.1.1-complete/result.json",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_1_1.ipynb",
-      "evidence_precision": "machine-readable report values"
+      "evidence_precision": "machine-readable report values",
+      "learning_score_human": 0.3466671704593904,
+      "learning_score_code": 0.2629565831071369,
+      "learning_score_avg": 0.3048118767832636,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6342030994812836,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 5681395,
+          "bytes_per_token": 4.125241599994368,
+          "relative_compression_mean": 0.8855640655194517,
+          "compression_cv": 0.09412860605411616,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 112618060,
+          "bytes_per_token": 3.107407950376698,
+          "relative_compression_mean": 0.8313569318228174,
+          "compression_cv": 0.043167849286182135,
+          "nonexact_documents": 17
+        }
+      }
     },
     {
       "version": "V4.2.2",
@@ -410,7 +462,33 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.2.2/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_2_2.ipynb",
-      "evidence_precision": "displayed rounded values"
+      "evidence_precision": "displayed rounded values",
+      "learning_score_human": 0.675241492104066,
+      "learning_score_code": 0.6452503022426737,
+      "learning_score_avg": 0.6602458971733698,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6240149660292635,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 5816843,
+          "bytes_per_token": 4.029183355988807,
+          "relative_compression_mean": 0.8799510982764405,
+          "compression_cv": 0.18195950155977367,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 93879802,
+          "bytes_per_token": 3.727641596431999,
+          "relative_compression_mean": 0.9891367078515038,
+          "compression_cv": 0.014734434051032827,
+          "nonexact_documents": 0
+        }
+      }
     },
     {
       "version": "V4.3.1",
@@ -545,7 +623,33 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.3.1/result.json",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_3_1.ipynb",
-      "evidence_precision": "machine-readable report values"
+      "evidence_precision": "machine-readable report values",
+      "learning_score_human": 0.32694941180762555,
+      "learning_score_code": 0.32594754322986885,
+      "learning_score_avg": 0.32644847751874717,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.5761603804066333,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 6160012,
+          "bytes_per_token": 3.8047209972967586,
+          "relative_compression_mean": 0.8627423759198208,
+          "compression_cv": 0.22063851695096676,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 96634449,
+          "bytes_per_token": 3.62138200839744,
+          "relative_compression_mean": 0.9575979238345386,
+          "compression_cv": 0.03487575988285366,
+          "nonexact_documents": 1
+        }
+      }
     },
     {
       "version": "V4.4.1",
@@ -678,7 +782,33 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.4.1/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_4_1.ipynb",
-      "evidence_precision": "displayed rounded values"
+      "evidence_precision": "displayed rounded values",
+      "learning_score_human": 0.8772829481296218,
+      "learning_score_code": 1.2917491168744049,
+      "learning_score_avg": 1.0845160325020133,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6616795436411382,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 8241358,
+          "bytes_per_token": 2.8438428472589106,
+          "relative_compression_mean": 0.678288599350994,
+          "compression_cv": 0.34524040614786333,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 93510896,
+          "bytes_per_token": 3.742347362386518,
+          "relative_compression_mean": 0.9943343281517051,
+          "compression_cv": 0.015490763750601353,
+          "nonexact_documents": 0
+        }
+      }
     },
     {
       "version": "V4.5.1",
@@ -811,7 +941,33 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.5.1/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_5_1.ipynb",
-      "evidence_precision": "displayed rounded values"
+      "evidence_precision": "displayed rounded values",
+      "learning_score_human": 0.7724914744183016,
+      "learning_score_code": 1.0042186847317596,
+      "learning_score_avg": 0.8883550795750306,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6848984719194496,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 7812064,
+          "bytes_per_token": 3.0001196866794744,
+          "relative_compression_mean": 0.6738617587134454,
+          "compression_cv": 0.3228010490467189,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 98768002,
+          "bytes_per_token": 3.5431541381185374,
+          "relative_compression_mean": 0.9541595414482607,
+          "compression_cv": 0.05610286314202859,
+          "nonexact_documents": 17
+        }
+      }
     },
     {
       "version": "V4.6.1",
@@ -944,7 +1100,33 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.6.1/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_6_1.ipynb",
-      "evidence_precision": "displayed rounded values"
+      "evidence_precision": "displayed rounded values",
+      "learning_score_human": 1.0556618380650904,
+      "learning_score_code": 1.1832318583323729,
+      "learning_score_avg": 1.1194468481987316,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6531130526317833,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 7112667,
+          "bytes_per_token": 3.2951250213176015,
+          "relative_compression_mean": 0.7225476078812015,
+          "compression_cv": 0.23758183735040136,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 100060661,
+          "bytes_per_token": 3.49738100370934,
+          "relative_compression_mean": 0.928946997855764,
+          "compression_cv": 0.019958479738906274,
+          "nonexact_documents": 0
+        }
+      }
     },
     {
       "version": "V4.7.1",
@@ -1077,7 +1259,33 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.7.1/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_7_1.ipynb",
-      "evidence_precision": "displayed rounded values"
+      "evidence_precision": "displayed rounded values",
+      "learning_score_human": 0.502878952331586,
+      "learning_score_code": 0.6528532244545697,
+      "learning_score_avg": 0.5778660883930778,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6399683507561847,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 7435619,
+          "bytes_per_token": 3.1520075194815655,
+          "relative_compression_mean": 0.7272786794441755,
+          "compression_cv": 0.3353956889215671,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 95112382,
+          "bytes_per_token": 3.6793343583803844,
+          "relative_compression_mean": 0.9759779465940878,
+          "compression_cv": 0.01704358014411372,
+          "nonexact_documents": 17
+        }
+      }
     },
     {
       "version": "V4.8.1",
@@ -1211,7 +1419,33 @@
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.8.1/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_8_1.ipynb",
       "evidence_precision": "displayed rounded values",
-      "training_tokenizer_sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d"
+      "training_tokenizer_sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+      "learning_score_human": 0.6575820543205582,
+      "learning_score_code": 0.9955287446721118,
+      "learning_score_avg": 0.826555399496335,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6645859647285316,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 8347514,
+          "bytes_per_token": 2.807677471400467,
+          "relative_compression_mean": 0.6729103353982023,
+          "compression_cv": 0.38157124245716034,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 94277878,
+          "bytes_per_token": 3.711902117695097,
+          "relative_compression_mean": 0.9874273364450229,
+          "compression_cv": 0.020199664714322704,
+          "nonexact_documents": 0
+        }
+      }
     },
     {
       "version": "V4.9.1",
@@ -1344,9 +1578,468 @@
       "training_budget_seconds": 1200.0,
       "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.9.1/cell-output.txt",
       "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/gemma_270m_colab_v5e1_V4_9_1.ipynb",
-      "evidence_precision": "displayed rounded values"
+      "evidence_precision": "displayed rounded values",
+      "learning_score_human": 0.7330403352413988,
+      "learning_score_code": 0.9299737004507272,
+      "learning_score_avg": 0.8315070178460631,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6683023808439669,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 7438432,
+          "bytes_per_token": 3.150815521335679,
+          "relative_compression_mean": 0.6690927955876336,
+          "compression_cv": 0.26583093832195637,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 93709240,
+          "bytes_per_token": 3.734426348991839,
+          "relative_compression_mean": 0.9896545648426062,
+          "compression_cv": 0.016072499978557264,
+          "nonexact_documents": 0
+        }
+      }
+    },
+    {
+      "version": "V4.10.1",
+      "model_parameters": 197393536,
+      "training_seconds": 1200.063,
+      "updates": 17604,
+      "scored_tokens": 83012293,
+      "tokens_per_second": 69173.3,
+      "scoring_bytes_per_second": 275025.9,
+      "final_short_batch": 5,
+      "final_long_batch": 2,
+      "initial_finewiki_macro_bpb": 5.793479,
+      "final_finewiki_macro_bpb": 1.8085,
+      "initial_in_mix_pooled_bpb": 4.296829,
+      "final_in_mix_pooled_bpb": 1.44831,
+      "sampled_peak_active_gib": 5.695,
+      "sampled_peak_active_percent": 36.166,
+      "device_capacity_gib": 15.748,
+      "compiler_plus_other_resident_estimate_percent": 74.092,
+      "training_occupancy_percent": 99.98,
+      "adaptive_compilation_seconds_inside_training": 88.795,
+      "initial_compilation_seconds": 11.68,
+      "notebook_elapsed_seconds": 1683.375,
+      "training_cu_estimate": 0.97338,
+      "total_cu_estimate": 1.3654,
+      "device_idle_percent": 0.9,
+      "estimated_compute_tflops_per_second": 110.27,
+      "estimated_compute_percent_of_peak": 54.4,
+      "estimated_hbm_gib_per_second": 450.29,
+      "estimated_hbm_percent_of_peak": 59.02,
+      "engineering_status": "PASS",
+      "learning_status": "PASS",
+      "performance_goal_status": "PASS",
+      "profiling_status": "FAIL",
+      "telemetry_status": "PARTIAL",
+      "operation_ms_per_update": {
+        "attention": 16.567,
+        "cross_entropy": 2.049,
+        "mlp": 12.0,
+        "optimizer_updates": 6.833,
+        "other_or_fused": 9.044,
+        "vocabulary_projection": 16.769
+      },
+      "tokens_by_context": {
+        "long": 19802619,
+        "short": 63209674
+      },
+      "finewiki_languages": {
+        "arb_Arab": {
+          "initial": 4.783636,
+          "final": 1.466751
+        },
+        "cmn_Hani": {
+          "initial": 5.295294,
+          "final": 2.139456
+        },
+        "deu_Latn": {
+          "initial": 7.475161,
+          "final": 1.787779
+        },
+        "eng_Latn": {
+          "initial": 4.194159,
+          "final": 1.496905
+        },
+        "fra_Latn": {
+          "initial": 5.892864,
+          "final": 1.881764
+        },
+        "hin_Deva": {
+          "initial": 6.272002,
+          "final": 1.048562
+        },
+        "ibo_Latn": {
+          "initial": 6.226733,
+          "final": 2.214672
+        },
+        "jpn_Jpan": {
+          "initial": 5.060021,
+          "final": 1.607463
+        },
+        "por_Latn": {
+          "initial": 5.201538,
+          "final": 1.840282
+        },
+        "rus_Cyrl": {
+          "initial": 4.287136,
+          "final": 1.663059
+        },
+        "sot_Latn": {
+          "initial": 6.199648,
+          "final": 2.025179
+        },
+        "spa_Latn": {
+          "initial": 5.090927,
+          "final": 1.763132
+        },
+        "swh_Latn": {
+          "initial": 6.651114,
+          "final": 1.810528
+        },
+        "tsn_Latn": {
+          "initial": 6.378945,
+          "final": 1.8934
+        },
+        "xho_Latn": {
+          "initial": 6.879645,
+          "final": 2.232921
+        },
+        "zul_Latn": {
+          "initial": 6.806839,
+          "final": 2.064145
+        }
+      },
+      "tokenizer": "Qwen2.5-0.5B",
+      "native_ids": 151665,
+      "model_rows": 151668,
+      "scoring_basis": "NFC",
+      "evidence_kind": "cell_output",
+      "status": "completed",
+      "evidence_path": "evidence/V4.10.1/cell-output.txt",
+      "notebook": "../v4_10_1/Tokenizer_Lab_V4_10_1_notebooks/notebooks/gemma_270m_colab_v5e1_V4_10_1__qwen25.ipynb",
+      "host_idle_percent": null,
+      "matrix_unit_utilization_percent": null,
+      "memory_bandwidth_utilization_percent": null,
+      "profile_id": "qwen25",
+      "profile_match": "recorded_tokenizer",
+      "profile_match_note": "Mapped to this registry entry's recorded tokenizer, not to every model or family alias.",
+      "training_tokenizer_reference": "Qwen/Qwen2.5-0.5B",
+      "training_tokenizer_revision_requested": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "training_budget_seconds": 1200.0,
+      "evidence_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/training-results/evidence/V4.10.1/cell-output.txt",
+      "notebook_url": "https://github.com/godkdf/Shinning-Tokens/blob/main/experiments/gemma-270m-colab/v4_10_1/Tokenizer_Lab_V4_10_1_notebooks/notebooks/gemma_270m_colab_v5e1_V4_10_1__qwen25.ipynb",
+      "evidence_precision": "displayed rounded values",
+      "learning_score_human": 0.852374325626911,
+      "learning_score_code": 1.10805929325699,
+      "learning_score_avg": 0.9802168094419504,
+      "learning_score_inputs": {
+        "relative_bpb_reduction": 0.6878386889811804,
+        "human": {
+          "languages": 24,
+          "documents": 5941,
+          "utf8_bytes": 23437127,
+          "tokens": 7812064,
+          "bytes_per_token": 3.0001196866794744,
+          "relative_compression_mean": 0.6738617587134454,
+          "compression_cv": 0.3228010490467189,
+          "nonexact_documents": 0
+        },
+        "code": {
+          "languages": 32,
+          "documents": 25600,
+          "utf8_bytes": 349950255,
+          "tokens": 98768462,
+          "bytes_per_token": 3.5431376363843756,
+          "relative_compression_mean": 0.9541567830897131,
+          "compression_cv": 0.05610161426533277,
+          "nonexact_documents": 17
+        }
+      }
     }
   ],
+  "learning_scores": {
+    "version": "human-code-v1",
+    "higher_is_better": true,
+    "domain_formula": "((initial_bpb-final_bpb)/initial_bpb) * tokens_per_second * bytes_per_token / (native_ids * (1 + compression_cv**2))",
+    "average_formula": "(learning_score_human + learning_score_code) / 2",
+    "compression": "Pooled original UTF-8 bytes / total tokens within each frozen domain corpus.",
+    "variance": "Population standard deviation / mean of per-language compression ratios; each language has equal weight within its domain. Ratio = candidate bytes/token / reference bytes/token.",
+    "learning_basis": "Both domains use relative FineWiki macro BPB reduction. No code-only learning improvement was measured.",
+    "reference_policy": "Best compression per language among exact-roundtrip rows in the frozen ten-profile panel; filters and future runs do not change the reference.",
+    "reference_profiles": [
+      "gemma3_parent",
+      "gemma4",
+      "o200k",
+      "bloom",
+      "llama3",
+      "qwen3",
+      "deepseek_v3_base",
+      "minimax_m3",
+      "glm47_flash",
+      "kimi_k3"
+    ],
+    "domains": {
+      "human": {
+        "dataset": "fineweb-mixture-v0.1",
+        "languages": 24,
+        "weight": 0.5,
+        "language_references": {
+          "afr_Latn": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.6572831292853714
+          },
+          "amh_Ethi": {
+            "profile_id": "gemma3_parent",
+            "bytes_per_token": 4.117104469156784
+          },
+          "arb_Arab": {
+            "profile_id": "bloom",
+            "bytes_per_token": 6.695707416893478
+          },
+          "ben_Beng": {
+            "profile_id": "bloom",
+            "bytes_per_token": 10.633822717035653
+          },
+          "cmn_Hani": {
+            "profile_id": "minimax_m3",
+            "bytes_per_token": 4.921600408648415
+          },
+          "eng_Latn": {
+            "profile_id": "minimax_m3",
+            "bytes_per_token": 4.723948519634055
+          },
+          "fin_Latn": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.476065373241174
+          },
+          "fra_Latn": {
+            "profile_id": "bloom",
+            "bytes_per_token": 4.710609928813685
+          },
+          "hin_Deva": {
+            "profile_id": "bloom",
+            "bytes_per_token": 9.674364539622824
+          },
+          "ibo_Latn": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.7551176477107737
+          },
+          "jpn_Jpan": {
+            "profile_id": "minimax_m3",
+            "bytes_per_token": 5.812095107421366
+          },
+          "por_Latn": {
+            "profile_id": "bloom",
+            "bytes_per_token": 4.594955475993758
+          },
+          "rus_Cyrl": {
+            "profile_id": "o200k",
+            "bytes_per_token": 6.656254716547783
+          },
+          "sot_Latn": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.263736658171839
+          },
+          "spa_Latn": {
+            "profile_id": "minimax_m3",
+            "bytes_per_token": 4.738830606010373
+          },
+          "swh_Latn": {
+            "profile_id": "bloom",
+            "bytes_per_token": 4.014050393387113
+          },
+          "tam_Taml": {
+            "profile_id": "bloom",
+            "bytes_per_token": 11.524709518630875
+          },
+          "tel_Telu": {
+            "profile_id": "bloom",
+            "bytes_per_token": 9.48640872264708
+          },
+          "tha_Thai": {
+            "profile_id": "gemma3_parent",
+            "bytes_per_token": 8.052998757841612
+          },
+          "tsn_Latn": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.164296075429124
+          },
+          "tur_Latn": {
+            "profile_id": "gemma3_parent",
+            "bytes_per_token": 3.786281994646006
+          },
+          "xho_Latn": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.18447683299389
+          },
+          "yor_Latn": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.5922534051949353
+          },
+          "zul_Latn": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.2677849015417393
+          }
+        }
+      },
+      "code": {
+        "dataset": "code-realistic-v0.1",
+        "split": "evaluation",
+        "languages": 32,
+        "weight": 0.5,
+        "language_references": {
+          "assembly": {
+            "profile_id": "bloom",
+            "bytes_per_token": 2.8753182936744692
+          },
+          "bash": {
+            "profile_id": "kimi_k3",
+            "bytes_per_token": 3.597172656810363
+          },
+          "c": {
+            "profile_id": "llama3",
+            "bytes_per_token": 3.525400234471095
+          },
+          "cobol": {
+            "profile_id": "kimi_k3",
+            "bytes_per_token": 3.980134293618975
+          },
+          "cpp": {
+            "profile_id": "llama3",
+            "bytes_per_token": 3.948231844983343
+          },
+          "csharp": {
+            "profile_id": "llama3",
+            "bytes_per_token": 4.9246447306608205
+          },
+          "dart": {
+            "profile_id": "llama3",
+            "bytes_per_token": 4.234985939910588
+          },
+          "elixir": {
+            "profile_id": "kimi_k3",
+            "bytes_per_token": 3.616384172439648
+          },
+          "erlang": {
+            "profile_id": "kimi_k3",
+            "bytes_per_token": 3.7492210326127253
+          },
+          "fortran": {
+            "profile_id": "llama3",
+            "bytes_per_token": 3.399370968629011
+          },
+          "go": {
+            "profile_id": "llama3",
+            "bytes_per_token": 3.623512180106834
+          },
+          "haskell": {
+            "profile_id": "o200k",
+            "bytes_per_token": 3.7857541876646486
+          },
+          "java": {
+            "profile_id": "glm47_flash",
+            "bytes_per_token": 4.226044838295287
+          },
+          "javascript": {
+            "profile_id": "llama3",
+            "bytes_per_token": 3.94474477153141
+          },
+          "julia": {
+            "profile_id": "kimi_k3",
+            "bytes_per_token": 3.4870538116149556
+          },
+          "kotlin": {
+            "profile_id": "llama3",
+            "bytes_per_token": 4.984261236241957
+          },
+          "lua": {
+            "profile_id": "glm47_flash",
+            "bytes_per_token": 3.770543173599779
+          },
+          "matlab": {
+            "profile_id": "glm47_flash",
+            "bytes_per_token": 4.210863392411383
+          },
+          "ocaml": {
+            "profile_id": "llama3",
+            "bytes_per_token": 3.568811066948146
+          },
+          "perl": {
+            "profile_id": "glm47_flash",
+            "bytes_per_token": 3.490309912358092
+          },
+          "php": {
+            "profile_id": "bloom",
+            "bytes_per_token": 4.481310672764894
+          },
+          "powershell": {
+            "profile_id": "kimi_k3",
+            "bytes_per_token": 3.0813038379976794
+          },
+          "python": {
+            "profile_id": "llama3",
+            "bytes_per_token": 4.357706821043765
+          },
+          "r": {
+            "profile_id": "kimi_k3",
+            "bytes_per_token": 3.616619544923257
+          },
+          "ruby": {
+            "profile_id": "llama3",
+            "bytes_per_token": 3.8394686124547346
+          },
+          "rust": {
+            "profile_id": "llama3",
+            "bytes_per_token": 4.356856705504292
+          },
+          "scala": {
+            "profile_id": "llama3",
+            "bytes_per_token": 3.8175340679330283
+          },
+          "solidity": {
+            "profile_id": "o200k",
+            "bytes_per_token": 4.082006694835675
+          },
+          "sql": {
+            "profile_id": "bloom",
+            "bytes_per_token": 2.9644439570342627
+          },
+          "swift": {
+            "profile_id": "llama3",
+            "bytes_per_token": 4.581025402491057
+          },
+          "typescript": {
+            "profile_id": "glm47_flash",
+            "bytes_per_token": 4.172304076760638
+          },
+          "zig": {
+            "profile_id": "llama3",
+            "bytes_per_token": 4.047342122008755
+          }
+        }
+      }
+    },
+    "limitations": [
+      "Composite heuristic, not a validated model-quality or 10B scaling metric. Vocabulary size adds a penalty beyond its effect on throughput.",
+      "Training throughput is from a mixed corpus; domain text throughput is estimated using separate compression benchmarks.",
+      "Low compression variance alone does not imply strong compression. Average domain compression also contributes to each score.",
+      "Compression includes all source documents, including any nonexact round trips; nonexact counts are recorded separately and do not receive an additional score penalty.",
+      "Gemma 3 compression uses a related profile with unverified training-tokenizer parity. Each run retains its original or NFC scoring basis."
+    ],
+    "sources": {
+      "site/data/hub.json.gz": "2e82c1a73ae3fab73c8b832fea59d755915373c29ad7d0ca61316264682c656a",
+      "site/data/code-study/study.json.gz": "6fcda7f581a34d12b353a80d1e90563275dbcc049dde76bcebf43f83b74b81a5"
+    }
+  },
   "limitations": [
     "One completed run per tokenizer; no independent replay or uncertainty interval.",
     "Vocabulary size changes total model parameters. Discovery timing, batches, compilation and cache reuse also differ.",
@@ -1359,9 +2052,9 @@
     "Unrelated family profiles do not inherit a training result. Recorded artifact aliases require matching pinned revision and tokenizer hash. Results describe the tokenizer and Gemma backbone, not upstream pretrained model quality."
   ],
   "provenance": {
-    "comparison_sha256": "47d400bef95aeab4d9e52a4f6f9f862bf0bea561719ed73de7d1811334e274ee",
-    "parser_sha256": "cd9ac1856fe61bfb389cc446e4701fc36f2d21a14c4f574976c1a081be4638c7",
-    "evidence_manifest_sha256": "ef4e9cd30ca299ec54e26e7d6d28f0b4bfe3628d1acad8443d7b479566ec4cfb",
+    "comparison_sha256": "4722f93ed4dd3556e80cdb9f0fde14ce464fe79894298f17427b7c1a5292c682",
+    "parser_sha256": "2933da925d5453ff4ad3b32b07b542bea89ee34252e9196affe406f4ce98a6b6",
+    "evidence_manifest_sha256": "7a6eacaa37549833002e0067fedccf2cae2190e9206944443e9dbdaf9592d3a1",
     "evidence_files": [
       {
         "path": "V4/cell-output.txt",
@@ -1495,6 +2188,20 @@
         "kind": "cell_output",
         "bytes": 26847,
         "sha256": "bd558a1e8bfaa833ba8de0cfc527b7520a3d6fdfc8197e4d3998c79a0951df56"
+      },
+      {
+        "path": "V4.10.1/cell-output.txt",
+        "source": "user-supplied V4.10.1 cell output (27 November 2026 run)",
+        "kind": "cell_output",
+        "bytes": 34716,
+        "sha256": "6b6ba4e38ce49bc14fc4e2614fe783d68892d80950253b0ec179c3a314f45aea"
+      },
+      {
+        "path": "V4.10.1/cell-output-20261030.md",
+        "source": "user-supplied V4.10.1 cell output (30 October 2026 run, superseded)",
+        "kind": "cell_output",
+        "bytes": 32673,
+        "sha256": "8ca4a7e6a9bd9e9ccd5b53e9c2b7553d98a1dfdb7f4712174fd0837597f4b748"
       }
     ]
   }

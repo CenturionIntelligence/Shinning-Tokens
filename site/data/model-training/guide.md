@@ -12,6 +12,51 @@ Compare processed training tokens, tokens/s, scoring bytes/s, model parameters,
 sampled active device memory, selected short/long batches, timing and estimated CU.
 Expand a run for per-language BPB, operation timings, memory estimates and sources.
 
+## Human and code learning scores
+
+The training view, tokenizer comparison cards and CSV/JSON downloads include
+`learning_score_human`, `learning_score_code` and `learning_score_avg`.
+Each is higher-is-better. Sort by any of them within the existing scoring-text
+groups, or select a tokenizer to inspect its compression and variance inputs.
+
+```text
+L = (initial FineWiki macro BPB - final FineWiki macro BPB) / initial FineWiki macro BPB
+learning_score_human = L * tokens/s * human bytes/token / (native_ids * (1 + human CV^2))
+learning_score_code  = L * tokens/s * code bytes/token  / (native_ids * (1 + code CV^2))
+learning_score_avg   = (learning_score_human + learning_score_code) / 2
+```
+
+Human compression uses all 24 languages in `fineweb-mixture-v0.1` (5,941
+documents, 23,437,127 original UTF-8 bytes). Code compression uses all 32
+programming languages in the `code-realistic-v0.1` **evaluation** split
+(25,600 files, 349,950,255 original UTF-8 bytes), excluding training and derived
+code views. Each domain's bytes/token is total original bytes divided by total
+tokens, rather than an average of language-level ratios.
+
+For each language, normalize compression by the best exact-roundtrip bytes/token
+in the fixed ten-profile training panel. CV is the **population** standard
+deviation divided by the mean of those relative compression ratios. Languages
+have equal weight within each domain's variance term. A CV of zero applies no
+penalty; CV 0.5 multiplies the domain score by 0.8. The panel remains fixed when
+filters change or future training runs are added; changing the panel requires an
+explicit scoring-protocol revision.
+
+Both domains use the same **FineWiki** learning improvement and mixed-corpus
+training throughput. The code score does **not** measure code-only learning.
+The scores estimate text flow using separate compression corpora and explicitly
+penalize vocabulary size beyond its effect on throughput. They are descriptive
+heuristics, not validated predictors of model capability or 10B training cost.
+The 50/50 average weights the human and code domains equally; it does not imply
+that the actual training mixture was 50% code.
+
+Candidate compression includes all original source documents, even those with
+nonexact round trips. Per-domain nonexact-document counts remain visible in run
+details and JSON; scores add no separate fidelity penalty. Gemma 3 retains its
+related-profile warning. The JSON records corpus hashes, the frozen reference
+panel, per-language references, input counts, CVs and unrounded scores. The CSV
+preserves the original comparison columns and appends the three derived scores;
+the evidence comparison itself is unchanged.
+
 The interactive **BPB reduction vs. training tokens** chart shows all ten
 recorded runs. Dots use distinct colors and small tokenizer labels. Click a dot
 or its legend name to inspect **(initial BPB − final BPB) per million processed

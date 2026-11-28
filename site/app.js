@@ -1,5 +1,5 @@
 import {summarizeCodeRows, codeStudyCSV} from './code-study.js?v=20261022.1';
-import {trainingRunsForProfile, selectTrainingRuns} from './model-training.js?v=20261023.1';
+import {trainingRunsForProfile, selectTrainingRuns} from './model-training.js?v=20261026.1';
 import {mountTrainingChart} from './training-chart.js?v=20261025.3';
 function replace(target,...children){target.replaceChildren(...children.filter(child=>child!==null&&child!==undefined&&child!==false));}
 const REPO = 'https://github.com/godkdf/Shinning-Tokens';
@@ -562,9 +562,12 @@ async function appendProfileTraining(host,ids,version) {
       return card(name(id),[badge(trainingBasis(run),'neutral'),el('p',{class:'note'},`${run.tokenizer} · ${run.version} · ${study.hardware} · 20-minute run`),trainingMatchNotice(run),
         el('dl',{class:'identity-grid'},el('dt',{},'FineWiki BPB ↓'),el('dd',{},fmt(run.final_finewiki_macro_bpb,6)),
           el('dt',{},'Training tokens'),el('dd',{},fmt(run.scored_tokens)),el('dt',{},'Tokens / second'),el('dd',{},fmt(run.tokens_per_second,1)),
+          el('dt',{},'Learning score · human ↑'),el('dd',{},fmt(run.learning_score_human,4)),
+          el('dt',{},'Learning score · code ↑'),el('dd',{},fmt(run.learning_score_code,4)),
+          el('dt',{},'Learning score · average ↑'),el('dd',{},fmt(run.learning_score_avg,4)),
           el('dt',{},'Model parameters'),el('dd',{},fmt(run.model_parameters)),el('dt',{},'Sampled active TPU memory'),el('dd',{},`${fmt(run.sampled_peak_active_gib,3)} GiB · ${fmt(run.sampled_peak_active_percent,3)}%`)),
         el('a',{class:'inline-link',href:routeHref('training',{tokenizer:id})},'Full training result & evidence →')]);
-    })),el('p',{class:'note'},'Same Gemma transformer; vocabulary size changes model parameters. One run per tokenizer. Qwen3 and MiniMax-M3 use NFC-normalized scoring, which is separate from original-byte BPB. These saved results do not change with the intrinsic benchmark filters above.'));
+    })),el('p',{class:'note'},'Same Gemma transformer; vocabulary size changes model parameters. One run per tokenizer. Both learning scores use FineWiki improvement; code-only learning was not measured. Qwen3 and MiniMax-M3 use NFC-normalized scoring, which is separate from original-byte BPB. These saved results do not change with the intrinsic benchmark filters above.'));
   }catch(error){if(version===routeVersion&&host.isConnected)replace(host,callout(`Saved training results are unavailable: ${error.message}`,'warning'),docsLink('docs/MODEL_TRAINING.md','Training results guide ↗'));}
 }
 function trainingRunDetails(run) {
@@ -574,6 +577,15 @@ function trainingRunDetails(run) {
     ['Native IDs / model rows',`${fmt(run.native_ids)} / ${fmt(run.model_rows)}`],
     ['Final short / long batch',`${run.final_short_batch}×1,024 / ${run.final_long_batch}×2,048`],
     ['Initial → final FineWiki BPB',`${fmt(run.initial_finewiki_macro_bpb,6)} → ${fmt(run.final_finewiki_macro_bpb,6)}`],
+    ['learning_score_human ↑',fmt(run.learning_score_human,4)],
+    ['learning_score_code ↑',fmt(run.learning_score_code,4)],
+    ['learning_score_avg ↑',fmt(run.learning_score_avg,4)],
+    ...(run.learning_score_inputs?[
+      ['Initial FineWiki BPB removed',ratio(run.learning_score_inputs.relative_bpb_reduction,2)],
+      ['Human / code compression · bytes/token',`${fmt(run.learning_score_inputs.human.bytes_per_token,4)} / ${fmt(run.learning_score_inputs.code.bytes_per_token,4)}`],
+      ['Human / code compression CV',`${ratio(run.learning_score_inputs.human.compression_cv,2)} / ${ratio(run.learning_score_inputs.code.compression_cv,2)}`],
+      ['Human / code nonexact documents',`${fmt(run.learning_score_inputs.human.nonexact_documents)} / ${fmt(run.learning_score_inputs.code.nonexact_documents)}`],
+    ]:[]),
     ['Initial → final in-mixture BPB',`${fmt(run.initial_in_mix_pooled_bpb,6)} → ${fmt(run.final_in_mix_pooled_bpb,6)}`],
     ['Updates / training seconds',`${fmt(run.updates)} / ${fmt(run.training_seconds,3)} s`],
     ['Whole notebook',`${fmt(run.notebook_elapsed_seconds,3)} s`],['Initial compilation',`${fmt(run.initial_compilation_seconds,2)} s`],
@@ -589,12 +601,22 @@ function trainingRunDetails(run) {
   ];
   const languages=Object.entries(run.finewiki_languages).sort(([a],[b])=>languageName(a).localeCompare(languageName(b)));
   return el('details',{class:'details-section','data-training-run':run.profile_id},el('summary',{},`${run.tokenizer} · ${run.version} · full result and sources`),
-    el('div',{},trainingMatchNotice(run),table(['Measurement','Recorded result'],metrics.map(([key,value])=>el('tr',{},cell(key),cell(value)))),
+    el('div',{},trainingMatchNotice(run),table(['Measurement','Result'],metrics.map(([key,value])=>el('tr',{},cell(key),cell(value)))),
       el('h3',{},'Post-save operation timings'),el('p',{class:'note'},`Milliseconds per update, summed HLO self-time including forward/backward and excluding idle. Diagnostic: 16 updates at ${run.final_short_batch}×1,024 and 16 at ${run.final_long_batch}×2,048. This is not elapsed update wall time.`),
       table(['Operation','ms / update'],Object.entries(run.operation_ms_per_update).map(([key,value])=>el('tr',{},cell(titleCase(key)),ncell(fmt(value,3))))),
       el('h3',{},'FineWiki by language'),table(['Language','Initial BPB','Final BPB'],languages.map(([key,value])=>el('tr',{},cell(languageCell(key)),ncell(fmt(value.initial,6)),ncell(fmt(value.final,6))))),
       el('div',{class:'button-row'},link('Original source evidence ↗',run.evidence_url,{target:'_blank',rel:'noopener noreferrer'}),link('Training notebook ↗',run.notebook_url,{target:'_blank',rel:'noopener noreferrer'}),el('a',{href:routeHref('compare',{left:run.profile_id})},'Compare this tokenizer →')),
       el('p',{class:'note'},'Source links open GitHub and require internet access. Saved results and downloads remain available offline.')));
+}
+function learningScoreMethod(study) {
+  if(!study.learning_scores)return null;
+  return el('details',{class:'details-section'},el('summary',{},'How the learning scores are calculated'),
+    el('div',{},
+      el('p',{},'Higher scores reward relative FineWiki BPB improvement, training throughput, text compression and vocabulary economy, with a penalty for uneven language compression.'),
+      el('pre',{},'L = (initial BPB − final BPB) / initial BPB\nlearning_score_human = L × tokens/s × human bytes/token ÷ [native IDs × (1 + human CV²)]\nlearning_score_code  = L × tokens/s × code bytes/token  ÷ [native IDs × (1 + code CV²)]\nlearning_score_avg   = (learning_score_human + learning_score_code) / 2'),
+      el('p',{class:'note'},'Human compression: 24 FineWeb languages. Code compression: 32 programming languages, realistic-code evaluation split. Bytes/token = total original UTF-8 bytes ÷ total tokens in each corpus. Human and code scores have equal weight in the average.'),
+      el('p',{class:'note'},'For each language, divide its bytes/token by the best exact-roundtrip compression in the frozen ten-tokenizer panel. CV = population standard deviation ÷ mean of these ratios, with equal weight per language within each domain. The reference panel is fixed; selecting or sorting rows does not recalculate it.'),
+      el('ul',{class:'text-list'},study.learning_scores.limitations.map(item=>el('li',{},item)))));
 }
 async function modelTraining(params,version) {
   main.append(heading('Learning with different tokenizers','Model training','Recorded 20-minute Gemma training runs on one TPU v5e-1. Compare held-out quality, text processed, vocabulary cost and memory. Reading these results does not start training.'));
@@ -604,20 +626,23 @@ async function modelTraining(params,version) {
   if(version!==routeVersion)return;
   const tokenizer=params.get('tokenizer')||'';
   const basis=['original','NFC'].includes(params.get('basis'))?params.get('basis'):'all';
-  const sort=['bpb','bytes','tokens','name'].includes(params.get('sort'))?params.get('sort'):'bpb';
+  const sort=['bpb','bytes','tokens','name','learning_score_human','learning_score_code','learning_score_avg'].includes(params.get('sort'))?params.get('sort'):'bpb';
   const change=(key,value)=>location.hash=routeHref('training',{tokenizer,basis,sort,[key]:value});
   const trainingChart=el('div');
   replace(output,el('div',{class:'stats-grid'},stat('Completed tokenizer runs',fmt(study.runs.length),'One supplied run per tokenizer'),stat('Training window','20 minutes',study.hardware),stat('Held-out evaluation','16 languages','FineWiki macro BPB · 1,024-token context'),stat('Backbone parameters',fmt(study.backbone_parameters),'Vocabulary table size changes total parameters')),
     section('BPB reduction vs. training tokens',trainingChart),
     el('p',{class:'note'},'The chart shows all recorded runs. Select a dot or tokenizer label for BPB reduction per million training tokens. Green means above the original-byte linear fit; the fit is descriptive, not a learning curve. The filters below apply to the result tables.'),
-    callout('Qwen3 and MiniMax-M3 use NFC-normalized text. Their BPB and bytes/s appear in a separate table and cannot be ranked directly against original-byte results.','warning'),
+    callout('Qwen3, Qwen2.5-0.5B and MiniMax-M3 use NFC-normalized text. Their BPB and bytes/s appear in a separate table and cannot be ranked directly against original-byte results.','warning'),
     el('div',{class:'filter-bar'},el('div',{class:'control-row'},
       select('Tokenizer',[{value:'',label:'All tokenizers'},...tokenizerOptions()],tokenizer,value=>change('tokenizer',value)),
       select('Scoring text',[{value:'all',label:'Both · separate tables'},{value:'original',label:'Original bytes'},{value:'NFC',label:'NFC-normalized text'}],basis,value=>change('basis',value)),
-      select('Order within each scoring group',[{value:'bpb',label:'FineWiki BPB · lowest first'},{value:'bytes',label:'Scoring bytes/s · highest first'},{value:'tokens',label:'Training tokens · highest first'},{value:'name',label:'Tokenizer name'}],sort,value=>change('sort',value)))),
+      select('Order within each scoring group',[{value:'bpb',label:'FineWiki BPB · lowest first'},{value:'learning_score_avg',label:'learning_score_avg · highest first'},{value:'learning_score_human',label:'learning_score_human · highest first'},{value:'learning_score_code',label:'learning_score_code · highest first'},{value:'bytes',label:'Scoring bytes/s · highest first'},{value:'tokens',label:'Training tokens · highest first'},{value:'name',label:'Tokenizer name'}],sort,value=>change('sort',value)))),
     el('div',{class:'button-row'},link('All results · CSV ↓','./data/model-training/comparison.csv',{download:'model-training.csv'}),link('Results & provenance · JSON ↓','./data/model-training/results.json',{download:'model-training.json'}),link('Method & limits ↓','./data/model-training/guide.md',{download:'model-training-guide.md'})));
   destroyTrainingChart=mountTrainingChart(trainingChart,study.runs);
   const runs=selectTrainingRuns(study,{tokenizer,basis,sort});
+  output.append(section('Learning efficiency scores',el('div',{},
+    el('p',{class:'note'},'learning_score_human combines FineWiki learning improvement with human-language compression. learning_score_code uses that same FineWiki improvement with code compression; code-only learning improvement was not measured. learning_score_avg weights the two equally. Higher is better.'),
+    learningScoreMethod(study))));
   if(!runs.length)output.append(empty('No training result supplied',tokenizer?`No result is available for ${name(tokenizer)} with this scoring-text filter. Missing results do not mean zero performance.`:'No supplied run matches this scoring-text filter.'));
   for(const group of ['original','NFC']) {
     const selected=runs.filter(run=>run.scoring_basis===group);if(!selected.length)continue;
@@ -625,7 +650,13 @@ async function modelTraining(params,version) {
     const entries=selected.map(run=>el('tr',{'data-training-profile':run.profile_id},
       cell(el('div',{},el('a',{class:'row-name',href:routeHref('training',{tokenizer:run.profile_id})},run.tokenizer),el('div',{class:'row-subtitle'},`${run.version} · ${titleCase(run.evidence_kind)}`),run.profile_match==='related_unverified'?badge('Related run · parity unverified','warn'):null)),
       ncell(fmt(run.model_parameters)),ncell(fmt(run.final_finewiki_macro_bpb,6)),ncell(fmt(run.scored_tokens)),ncell(fmt(run.tokens_per_second,1)),ncell(fmt(run.scoring_bytes_per_second,1)),ncell(el('div',{},`${fmt(run.sampled_peak_active_gib,3)} GiB`,el('div',{class:'row-subtitle'},`${fmt(run.sampled_peak_active_percent,3)}% · sampled`)))));
-    output.append(section(group==='NFC'?'NFC-normalized text · separate scoring basis':'Original-byte scoring',table(headers,entries)));
+    const scoreEntries=selected.map(run=>el('tr',{'data-learning-score-profile':run.profile_id},
+      cell(el('div',{},el('a',{class:'row-name',href:routeHref('training',{tokenizer:run.profile_id})},run.tokenizer),
+        el('div',{class:'row-subtitle'},run.version),run.profile_match==='related_unverified'?badge('Parity unverified','warn'):null)),
+      ncell(fmt(run.learning_score_human,4)),ncell(fmt(run.learning_score_code,4)),ncell(fmt(run.learning_score_avg,4))));
+    output.append(section(group==='NFC'?'NFC-normalized text · separate scoring basis':'Original-byte scoring',el('div',{},
+      table(['Tokenizer / version','learning_score_human ↑','learning_score_code ↑','learning_score_avg ↑'],scoreEntries,'learning-score-table'),
+      el('h3',{},'Recorded training measurements'),table(headers,entries))));
   }
   output.append(el('p',{class:'note'},'Lower BPB is better. Each row is one completed run; this is not a verified ranking. Processed tokens and bytes include repeated corpus exposure. Memory samples can miss temporary peaks.'));
   if(runs.length)output.append(section('Inspect each run',el('div',{},runs.map(trainingRunDetails))));

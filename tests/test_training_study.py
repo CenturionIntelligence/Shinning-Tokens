@@ -1,4 +1,5 @@
 """Saved training results must retain identity, scoring and evidence boundaries."""
+import csv
 import json
 import runpy
 import shutil
@@ -17,8 +18,11 @@ def training_root(tmp_path):
     shutil.copytree(source, destination, ignore=shutil.ignore_patterns("__pycache__", ".~lock*"))
     for row in read_json(source / "comparison.json"):
         notebook = source / row["notebook"]
-        shutil.copyfile(notebook, destination.parent / notebook.name)
-    for name in ("configs/registry.json", "docs/MODEL_TRAINING.md"):
+        target = destination / row["notebook"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(notebook, target)
+    for name in ("configs/registry.json", "docs/MODEL_TRAINING.md",
+                 "site/data/hub.json.gz", "site/data/code-study/study.json.gz"):
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
@@ -27,10 +31,10 @@ def training_root(tmp_path):
 
 def test_training_export_matches_evidence_and_preserves_scoring_identity(training_root):
     result = training_study.build(training_root)
-    assert result["runs"] == 10 and result["related_profiles"] == 1
+    assert result["runs"] == 11 and result["related_profiles"] == 1
     payload = read_json(training_root / "site/data/model-training/results.json")
     rows = {row["profile_id"]: row for row in payload["runs"]}
-    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base", "minimax_m3", "glm47_flash", "kimi_k3"}
+    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base", "minimax_m3", "glm47_flash", "kimi_k3", "qwen25"}
     assert rows["llama3"]["scored_tokens"] == 80307432
     assert rows["deepseek_v3_base"]["final_finewiki_macro_bpb"] == 1.786081
     assert rows["o200k"]["scored_tokens"] == 66591013
@@ -81,8 +85,43 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
     assert all(row["matrix_unit_utilization_percent"] is None and
                row["memory_bandwidth_utilization_percent"] is None for row in rows.values())
     assert len(payload["provenance"]["evidence_files"]) == 19
-    assert file_hash(training_root / "site/data/model-training/comparison.csv") == file_hash(
-        training_root / "experiments/gemma-270m-colab/training-results/comparison.csv")
+    protocol = payload["learning_scores"]
+    assert protocol["domains"]["human"]["languages"] == 24
+    assert protocol["domains"]["code"]["languages"] == 32
+    assert protocol["domains"]["code"]["split"] == "evaluation"
+    assert len(protocol["reference_profiles"]) == 10
+    for path, digest in protocol["sources"].items():
+        assert file_hash(training_root / path) == digest
+    expected_scores = {
+        "deepseek_v3_base": (1.0556618380650906, 1.1832318583323733, 1.119446848198732),
+        "llama3": (0.8772829481296219, 1.291749116874405, 1.0845160325020136),
+        "qwen3": (0.7724914744183017, 1.0042186847317598, 0.8883550795750308),
+        "kimi_k3": (0.7330403352413987, 0.9299737004507271, 0.8315070178460628),
+    }
+    for identifier, expected in expected_scores.items():
+        assert tuple(rows[identifier][key] for key in training_study.SCORE_FIELDS) == pytest.approx(expected)
+    for row in rows.values():
+        inputs = row["learning_score_inputs"]
+        assert inputs["human"]["utf8_bytes"] == 23437127
+        assert inputs["code"]["utf8_bytes"] == 349950255
+        assert inputs["human"]["documents"] == 5941
+        assert inputs["code"]["documents"] == 25600
+        assert row["learning_score_avg"] == pytest.approx(
+            (row["learning_score_human"] + row["learning_score_code"]) / 2)
+    assert rows["qwen3"]["learning_score_inputs"]["code"]["nonexact_documents"] == 17
+    with (training_root / "experiments/gemma-270m-colab/training-results/comparison.csv").open() as stream:
+        original_csv = list(csv.DictReader(stream))
+    with (training_root / "site/data/model-training/comparison.csv").open() as stream:
+        exported_csv = list(csv.DictReader(stream))
+    assert len(original_csv) == len(exported_csv)
+    for original, exported in zip(original_csv, exported_csv):
+        assert {key: exported[key] for key in original} == original
+        run = next((row for row in rows.values() if row["version"] == original["version"]), None)
+        for key in training_study.SCORE_FIELDS:
+            if run:
+                assert float(exported[key]) == run[key]
+            else:
+                assert exported[key] == ""
 
 
 @pytest.mark.parametrize("mutation", ["evidence", "aggregate", "reference", "revision", "minimax_evidence", "minimax_revision", "glm_revision", "kimi_evidence", "kimi_revision"])
@@ -181,6 +220,15 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(selectTrainingRuns(study,{tokenizer:'qwen3',basis:'original'}).length,0);
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'bytes'})[0].profile_id,'deepseek_v3_base');
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'tokens'})[0].profile_id,'llama3');
+      assert.equal(selectTrainingRuns(study,{basis:'original',sort:'learning_score_human'})[0].profile_id,'deepseek_v3_base');
+      assert.equal(selectTrainingRuns(study,{basis:'original',sort:'learning_score_code'})[0].profile_id,'llama3');
+      assert.equal(selectTrainingRuns(study,{basis:'original',sort:'learning_score_avg'})[0].profile_id,'deepseek_v3_base');
+      assert.equal(selectTrainingRuns(study,{basis:'NFC',sort:'learning_score_avg'})[0].profile_id,'qwen3');
+      const before=study.runs.find(row=>row.profile_id==='kimi_k3').learning_score_avg;
+      assert.equal(selectTrainingRuns(study,{tokenizer:'kimi_k3',sort:'learning_score_avg'})[0].learning_score_avg,before);
+      const missing={runs:[{tokenizer:'Missing',version:'x',scoring_basis:'original'},
+        {tokenizer:'Measured',version:'y',scoring_basis:'original',learning_score_avg:0.5}]};
+      assert.equal(selectTrainingRuns(missing,{sort:'learning_score_avg'})[0].tokenizer,'Measured');
     """
     subprocess.run([node, "--input-type=module", "-e", script, json.dumps(study)], cwd=tmp_path, check=True)
 

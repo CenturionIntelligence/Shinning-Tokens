@@ -1242,5 +1242,129 @@
     "host_idle_percent": null,
     "matrix_unit_utilization_percent": null,
     "memory_bandwidth_utilization_percent": null
+  },
+  {
+    "version": "V4.10.1",
+    "model_parameters": 197393536,
+    "training_seconds": 1200.063,
+    "updates": 17604,
+    "scored_tokens": 83012293,
+    "tokens_per_second": 69173.3,
+    "scoring_bytes_per_second": 275025.9,
+    "final_short_batch": 5,
+    "final_long_batch": 2,
+    "initial_finewiki_macro_bpb": 5.793479,
+    "final_finewiki_macro_bpb": 1.8085,
+    "initial_in_mix_pooled_bpb": 4.296829,
+    "final_in_mix_pooled_bpb": 1.44831,
+    "sampled_peak_active_gib": 5.695,
+    "sampled_peak_active_percent": 36.166,
+    "device_capacity_gib": 15.748,
+    "compiler_plus_other_resident_estimate_percent": 74.092,
+    "training_occupancy_percent": 99.98,
+    "adaptive_compilation_seconds_inside_training": 88.795,
+    "initial_compilation_seconds": 11.68,
+    "notebook_elapsed_seconds": 1683.375,
+    "training_cu_estimate": 0.97338,
+    "total_cu_estimate": 1.3654,
+    "device_idle_percent": 0.9,
+    "estimated_compute_tflops_per_second": 110.27,
+    "estimated_compute_percent_of_peak": 54.4,
+    "estimated_hbm_gib_per_second": 450.29,
+    "estimated_hbm_percent_of_peak": 59.02,
+    "engineering_status": "PASS",
+    "learning_status": "PASS",
+    "performance_goal_status": "PASS",
+    "profiling_status": "FAIL",
+    "telemetry_status": "PARTIAL",
+    "operation_ms_per_update": {
+      "attention": 16.567,
+      "cross_entropy": 2.049,
+      "mlp": 12.0,
+      "optimizer_updates": 6.833,
+      "other_or_fused": 9.044,
+      "vocabulary_projection": 16.769
+    },
+    "tokens_by_context": {
+      "long": 19802619,
+      "short": 63209674
+    },
+    "finewiki_languages": {
+      "arb_Arab": {
+        "initial": 4.783636,
+        "final": 1.466751
+      },
+      "cmn_Hani": {
+        "initial": 5.295294,
+        "final": 2.139456
+      },
+      "deu_Latn": {
+        "initial": 7.475161,
+        "final": 1.787779
+      },
+      "eng_Latn": {
+        "initial": 4.194159,
+        "final": 1.496905
+      },
+      "fra_Latn": {
+        "initial": 5.892864,
+        "final": 1.881764
+      },
+      "hin_Deva": {
+        "initial": 6.272002,
+        "final": 1.048562
+      },
+      "ibo_Latn": {
+        "initial": 6.226733,
+        "final": 2.214672
+      },
+      "jpn_Jpan": {
+        "initial": 5.060021,
+        "final": 1.607463
+      },
+      "por_Latn": {
+        "initial": 5.201538,
+        "final": 1.840282
+      },
+      "rus_Cyrl": {
+        "initial": 4.287136,
+        "final": 1.663059
+      },
+      "sot_Latn": {
+        "initial": 6.199648,
+        "final": 2.025179
+      },
+      "spa_Latn": {
+        "initial": 5.090927,
+        "final": 1.763132
+      },
+      "swh_Latn": {
+        "initial": 6.651114,
+        "final": 1.810528
+      },
+      "tsn_Latn": {
+        "initial": 6.378945,
+        "final": 1.8934
+      },
+      "xho_Latn": {
+        "initial": 6.879645,
+        "final": 2.232921
+      },
+      "zul_Latn": {
+        "initial": 6.806839,
+        "final": 2.064145
+      }
+    },
+    "tokenizer": "Qwen2.5-0.5B",
+    "native_ids": 151665,
+    "model_rows": 151668,
+    "scoring_basis": "NFC",
+    "evidence_kind": "cell_output",
+    "status": "completed",
+    "evidence_path": "evidence/V4.10.1/cell-output.txt",
+    "notebook": "../v4_10_1/Tokenizer_Lab_V4_10_1_notebooks/notebooks/gemma_270m_colab_v5e1_V4_10_1__qwen25.ipynb",
+    "host_idle_percent": null,
+    "matrix_unit_utilization_percent": null,
+    "memory_bandwidth_utilization_percent": null
   }
 ]

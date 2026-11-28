@@ -19,7 +19,13 @@ CATALOG = [
     ("MiniMax-M3", "V4.7.1", 200061, 228366976, "NFC", "cell_output"),
     ("GLM-5.3", "V4.8.1", 154856, 199435776, "original", "cell_output"),
     ("Kimi-K3", "V4.9.1", 163840, 205185536, "original", "cell_output"),
+    ("Qwen2.5-0.5B", "V4.10.1", 151665, 197393536, "NFC", "cell_output"),
 ]
+# V4.10.1 is delivered as a 54-notebook suite; this is the notebook that produced
+# the recorded training run. Every other version ships one notebook per version.
+NOTEBOOKS = {
+    "V4.10.1": "../v4_10_1/Tokenizer_Lab_V4_10_1_notebooks/notebooks/gemma_270m_colab_v5e1_V4_10_1__qwen25.ipynb",
+}
 
 
 def number(text):
@@ -50,14 +56,25 @@ def cell_record(path):
     compute_tflops, compute_percent = pair("ESTIMATED compute TFLOP/s")
     hbm_gib, hbm_percent = pair("ESTIMATED HBM GiB/s")
     prefix = "Compilation seconds inside training" if "Compilation seconds inside training" in lines else "Adaptive compilation seconds inside training"
-    source = "NFC-normalized scoring bytes/s" if "NFC-normalized scoring bytes/s" in lines else "Attributed original bytes/s"
+    # Supplied reports label the same quantity differently: NFC runs print either
+    # "NFC-normalized scoring bytes/s" or "Scored input bytes/s"; original-byte runs
+    # print "Attributed original bytes/s". An NFC label still requires the report's
+    # own normalization note, so a mislabelled output cannot enter the NFC group.
+    if "NFC-normalized scoring bytes/s" in lines:
+        source, basis = "NFC-normalized scoring bytes/s", "NFC"
+    elif "Scored input bytes/s" in lines:
+        if "NFC-normalized UTF-8" not in text:
+            raise ValueError("Scored input bytes/s without an NFC-normalized scoring text note")
+        source, basis = "Scored input bytes/s", "NFC"
+    else:
+        source, basis = "Attributed original bytes/s", "original"
     record = {
         "version": version, "model_parameters": int(number(parameters)),
         "training_seconds": number(value("Actual training seconds")),
         "updates": int(updates), "scored_tokens": int(tokens),
         "tokens_per_second": number(value("Useful tokens/s")),
         "scoring_bytes_per_second": number(value(source)),
-        "scoring_basis": "NFC" if source.startswith("NFC") else "original",
+        "scoring_basis": basis,
         "final_short_batch": short, "final_long_batch": long,
         "initial_finewiki_macro_bpb": initial_wiki, "final_finewiki_macro_bpb": final_wiki,
         "initial_in_mix_pooled_bpb": initial_mix, "final_in_mix_pooled_bpb": final_mix,
@@ -144,7 +161,7 @@ def records():
             model_parameters=parameters, scoring_basis=basis, evidence_kind=kind,
             status="report_missing" if kind == "missing" else "completed",
             evidence_path=None if kind == "missing" else "evidence/" + relative,
-            notebook="../gemma_270m_colab_v5e1_" + version.replace(".", "_") + ".ipynb",
+            notebook=NOTEBOOKS.get(version, "../gemma_270m_colab_v5e1_" + version.replace(".", "_") + ".ipynb"),
             host_idle_percent=None, matrix_unit_utilization_percent=None, memory_bandwidth_utilization_percent=None)
         assert parameters == 100326016 + (ids + 3) * 640
         rows.append(row)
@@ -164,10 +181,10 @@ def render(rows):
     done = [r for r in rows if r["status"] == "completed"]
     text = """# Tokenizer training comparison — V4 series
 
-Updated **25 October 2026**. **10 completed runs, 10 tokenizer variants, 0 missing results**.
+Updated **27 November 2026**. **11 completed runs, 11 tokenizer variants, 0 missing results**.
 Each completed run used approximately **1,200 seconds / 20 minutes on one TPU v5e-1**.
 These are exploratory training results from one run per completed tokenizer, without independent replay.
-Machine reports exist for Gemma 4 and BLOOM; the other eight completed rows come from user-supplied cell outputs and retain their displayed precision.
+Machine reports exist for Gemma 4 and BLOOM; the other nine completed rows come from user-supplied cell outputs and retain their displayed precision.
 
 All variants keep the Gemma3_270M transformer: **100,326,016 backbone parameters**, width **640**, fresh random initialization and AdamW.
 The tied vocabulary table changes size, so total parameters differ. This measures tokenizer plus vocabulary cost under a time budget; it does not isolate segmentation at fixed parameter count.
@@ -178,7 +195,7 @@ These pilots are separate from the proposed competition's 30-minute budget and h
 ## Training and quality
 
 BPB is lower-is-better. Bytes/s includes repeated corpus exposure and is not unique data consumed.
-**Qwen3 and MiniMax-M3 use NFC-normalized scoring bytes and are labelled separately from original-byte results.** Their BPB and bytes/s cannot be treated as measurements on identical original bytes without a common-text rescore.
+**Qwen3, Qwen2.5-0.5B and MiniMax-M3 use NFC-normalized scoring bytes and are labelled separately from original-byte results.** Their BPB and bytes/s cannot be treated as measurements on identical original bytes without a common-text rescore.
 
 """
     text += table(["Tokenizer / notebook", "Parameters", "Updates", "Scored tokens", "Tokens/s", "Scoring bytes/s", "FineWiki BPB", "In-mixture BPB", "Evidence"],
@@ -195,6 +212,11 @@ BPB is lower-is-better. Bytes/s includes repeated corpus exposure and is not uni
         f'Llama 3 processes **{llama["scoring_bytes_per_second"]/gemma["scoring_bytes_per_second"]:.2f}×** as many attributed original bytes/s as the Gemma 3 baseline, '
         f'with **{100*(1-llama["model_parameters"]/gemma["model_parameters"]):.2f}% fewer parameters**. '
         'Different vocabulary cost, discovered batches and compilation overhead contribute to the observed result.\n\n')
+    nfc = sorted((r for r in rows if r["scoring_basis"] == "NFC"), key=lambda r: r["final_finewiki_macro_bpb"])
+    text += (f'Within the NFC-normalized group, {nfc[0]["tokenizer"]} {nfc[0]["version"]} reports the lowest '
+        f'**{nfc[0]["final_finewiki_macro_bpb"]:.6f} NFC-text FineWiki BPB**, ahead of ' +
+        " and ".join(f'{r["tokenizer"]} **{r["final_finewiki_macro_bpb"]:.6f}**' for r in nfc[1:]) +
+        '. Those three remain separate from the original-byte rows.\n\n')
     text += "## Batches, timing and cost\n\n"
     text += table(["Tokenizer", "Short / long batch", "Training s", "Initial compile s", "Compile inside training s", "Whole notebook s", "Training CU", "Total CU"],
         [[r["tokenizer"],f'{r["final_short_batch"]}×1,024 / {r["final_long_batch"]}×2,048',fmt(r["training_seconds"],3),
@@ -213,26 +235,29 @@ Sampled active memory is **measured**, but synchronized samples can miss tempora
         [[r["tokenizer"],fmt(r["device_capacity_gib"],3),fmt(r["sampled_peak_active_gib"],3),fmt(r["sampled_peak_active_percent"],3),
           fmt(r["compiler_plus_other_resident_estimate_percent"],3),fmt(r["device_idle_percent"],3),
           fmt(r["estimated_compute_percent_of_peak"],2),fmt(r["estimated_hbm_percent_of_peak"],2)] for r in done])
-    text += """**Measured matrix-unit utilization, measured memory-bandwidth utilization and host CPU idle are unavailable in all ten supplied outputs.** The runtime did not export supported TPU utilization-counter messages. The two EST. columns use compiler FLOP/byte costs divided by observed diagnostic durations; they are not hardware-counter measurements.
-All ten report training/learning **PASS**, performance goal **FAIL**, profiling requirements **FAIL**, and telemetry **PARTIAL**. Successful training does not mean every requested hardware measurement was obtained.
+    text += """**Measured matrix-unit utilization, measured memory-bandwidth utilization and host CPU idle are unavailable in all eleven supplied outputs.** The runtime did not export supported TPU utilization-counter messages. The two EST. columns use compiler FLOP/byte costs divided by observed diagnostic durations; they are not hardware-counter measurements.
+Ten of the eleven runs report training/learning **PASS**, performance goal **FAIL**, profiling requirements **FAIL**, and telemetry **PARTIAL**. Qwen2.5-0.5B V4.10.1 reports performance **PASS**: it reached **1,683.375 s** whole-notebook time and **69,173.3 tokens/s** inside the 1,200-second window. Successful training still does not mean every requested hardware measurement was obtained.
 
 ## Operation timings
 
-Milliseconds per optimizer update from the **post-save diagnostic**, using 16 short-context and 16 long-context updates at the final batches. Values sum HLO self-time, include forward/backward, exclude idle, and are not elapsed update wall time. The long batch is 1 for Gemma 3, Gemma 4 and BLOOM, and 2 for o200k, Llama 3, Qwen3, DeepSeek, MiniMax-M3, GLM-5.3 and Kimi-K3. Operation timings are not comparisons at identical work per update.
+Milliseconds per optimizer update from the **post-save diagnostic**, using 16 short-context and 16 long-context updates at the final batches. Values sum HLO self-time, include forward/backward, exclude idle, and are not elapsed update wall time. The long batch is 1 for Gemma 3, Gemma 4 and BLOOM, and 2 for o200k, Llama 3, Qwen3, DeepSeek, MiniMax-M3, GLM-5.3, Kimi-K3 and Qwen2.5-0.5B. Operation timings are not comparisons at identical work per update.
 
 """
     ops = ("attention", "cross_entropy", "mlp", "optimizer_updates", "other_or_fused", "vocabulary_projection")
     text += table(["Tokenizer", "Attention", "Cross entropy", "MLP", "Optimizer", "Other/fused", "Vocabulary projection"],
         [[r["tokenizer"]] + [fmt(r["operation_ms_per_update"][key],3) for key in ops] for r in done])
-    text += "## Per-language final FineWiki BPB\n\nQwen3 and MiniMax-M3 columns use NFC text; the other columns use original text.\n\n"
+    text += "## Per-language final FineWiki BPB\n\nQwen3, Qwen2.5-0.5B and MiniMax-M3 columns use NFC text; the other columns use original text.\n\n"
     text += table(["Language"] + [r["tokenizer"] + (" (NFC)" if r["scoring_basis"] == "NFC" else "") for r in done],
         [[language] + [fmt(r["finewiki_languages"][language]["final"],6) for r in done]
           for language in sorted(gemma["finewiki_languages"])])
     text += """## Evidence and remaining files
 
-- **All ten tokenizer variants now have supplied completed results.** Kimi-K3 V4.9.1 adds 73,282,161 scored tokens, 61,066.9 tokens/s, and 1.828441 original-byte FineWiki BPB. Its BPB reduction is 3.683932, or 0.050271 BPB per million processed training tokens. Its final batches are 3×1,024 /2×2,048.
+- **All eleven tokenizer variants now have supplied completed results.** Kimi-K3 V4.9.1 adds 73,282,161 scored tokens, 61,066.9 tokens/s, and 1.828441 original-byte FineWiki BPB. Its BPB reduction is 3.683932, or 0.050271 BPB per million processed training tokens. Its final batches are 3×1,024 /2×2,048.
+- Qwen2.5-0.5B V4.10.1 adds 83,012,293 scored tokens, 69,173.3 tokens/s and 1.808500 NFC-text FineWiki BPB. Its BPB reduction is 3.984979, or 0.048005 BPB per million processed training tokens, with final batches 5×1,024 /2×2,048. It is the first recorded run to report performance **PASS** and the first with 5×1,024 short batches.
+- V4.10.1 has **two supplied cell outputs**: the tabulated 27 November 2026 run and the [earlier 30 October 2026 run](evidence/V4.10.1/cell-output-20261030.md), retained unchanged. In the earlier run, larger short-context candidates exceeded the memory estimate and were never executed, so discovery locked at 3×1,024 /2×2,048; it took 2,336.167 s and missed the notebook-time target. Only the later run is tabulated, and no rechecking after locking was performed in either run.
+- V4.10.1 is delivered as a **54-notebook suite** covering the lab's registered tokenizers. The linked notebook is the Qwen 2.5 entry that produced the recorded run; the suite's other notebooks have no training result recorded here.
 - GLM-5.3's pinned tokenizer.json SHA256 matches the existing GLM 4.7 /5.x lab profile. The training result retains its exact GLM-5.3 reference/revision; this establishes plain-text tokenizer identity, not equivalent upstream model quality or chat behavior.
-- Full report ZIPs for **Gemma 3 V4, o200k V4.2.2, Llama 3 V4.4.1, Qwen3 V4.5.1, DeepSeek V4.6.1, MiniMax-M3 V4.7.1, GLM-5.3 V4.8.1 and Kimi-K3 V4.9.1** would replace the cell-output evidence with exact machine-readable metrics, full logs and identities. The supplied cell outputs are enough to record the displayed results now.
+- Full report ZIPs for **Gemma 3 V4, o200k V4.2.2, Llama 3 V4.4.1, Qwen3 V4.5.1, DeepSeek V4.6.1, MiniMax-M3 V4.7.1, GLM-5.3 V4.8.1, Kimi-K3 V4.9.1 and Qwen2.5-0.5B V4.10.1** would replace the cell-output evidence with exact machine-readable metrics, full logs and identities. The supplied cell outputs are enough to record the displayed results now.
 - The [earlier incomplete Gemma 4 attempt](evidence/V4.1.1-incomplete/training.jsonl) ends at **48 successful updates / 81,918 scored tokens**. It has no final evaluation or completed result; the supplied files do not establish the termination cause. The completed Gemma 4 rerun is a separate attempt and is the table row above.
 - [Evidence manifest](evidence-manifest.json) hashes every imported file. Original selected machine reports, training logs and pasted cell outputs are checked in unchanged. Weights, corpus text, tokenizer assets and raw profile archives are not included. No independent training replay was performed.
 - [JSON](comparison.json) retains parsed values and evidence labels; [CSV](comparison.csv) provides flat training metrics. Rebuild using `python3 experiments/gemma-270m-colab/training-results/build_comparison.py` from the repository root. The builder validates evidence hashes and uses no accelerator libraries.

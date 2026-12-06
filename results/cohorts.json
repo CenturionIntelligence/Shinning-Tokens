@@ -13,7 +13,15 @@
       "observations": 115479,
       "profiles": 7,
       "pairs": 15,
-      "assets": []
+      "assets": [
+        {
+          "name": "hub-v0.1.json.gz",
+          "sha256": "7fee648f8b8ccc51b2a57b5a94bcec4d9cc2d3728d151881b4a66dd9321d1f88",
+          "url": "https://github.com/godkdf/Shinning-Tokens/releases/download/0.2.3/hub-v0.1.json.gz",
+          "compression": "gzip",
+          "note": "Decompress, then compare SHA-256 with hub_sha256."
+        }
+      ]
     },
     {
       "version": "v0.2",
@@ -25,7 +33,15 @@
       "observations": 18989080,
       "profiles": 44,
       "pairs": 946,
-      "assets": []
+      "assets": [
+        {
+          "name": "hub-v0.2.json.gz",
+          "sha256": "3e319b571043c791b74070bda2ce026cce7df45b0bb00d832f711fa330260413",
+          "url": "https://github.com/godkdf/Shinning-Tokens/releases/download/0.2.3/hub-v0.2.json.gz",
+          "compression": "gzip",
+          "note": "Decompress, then compare SHA-256 with hub_sha256."
+        }
+      ]
     },
     {
       "version": "v0.3",
@@ -37,7 +53,15 @@
       "observations": 19852220,
       "profiles": 46,
       "pairs": 1035,
-      "assets": []
+      "assets": [
+        {
+          "name": "hub-v0.3.json.gz",
+          "sha256": "e43ada41e144799f27435fbfd0aa081042ac9bd798c88a2a113625f88d070938",
+          "url": "https://github.com/godkdf/Shinning-Tokens/releases/download/0.2.3/hub-v0.3.json.gz",
+          "compression": "gzip",
+          "note": "Decompress, then compare SHA-256 with hub_sha256."
+        }
+      ]
     },
     {
       "version": "v0.4",
@@ -49,7 +73,15 @@
       "observations": 23304780,
       "profiles": 54,
       "pairs": 1431,
-      "assets": []
+      "assets": [
+        {
+          "name": "hub-v0.4.json.gz",
+          "sha256": "efb37dc77332e8c729e96ccc401d0923ead4d82ee0fb825bf78b992f116c7fe7",
+          "url": "https://github.com/godkdf/Shinning-Tokens/releases/download/0.2.3/hub-v0.4.json.gz",
+          "compression": "gzip",
+          "note": "Decompress, then compare SHA-256 with hub_sha256."
+        }
+      ]
     }
   ]
 }

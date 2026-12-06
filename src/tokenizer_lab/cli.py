@@ -8,7 +8,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from .io import ROOT, cohort_manifest, current_cohort_version, file_hash, read_cohort_hub, read_json, write_json
+from .core.io import ROOT, cohort_manifest, current_cohort_version, file_hash, read_cohort_hub, read_json, write_json
 
 
 def emit(value):
@@ -83,7 +83,7 @@ def main(argv=None):
     if args.command == "doctor":
         import importlib.metadata
 
-        from .adapters import asset_path
+        from .core.adapters import asset_path
         from .downloads import catalog
 
         assets = []
@@ -171,7 +171,7 @@ def main(argv=None):
 
         serve(args.port, launch=not args.no_browser)
     elif args.command == "run-selected":
-        from .engine import run_selection
+        from .core.engine import run_selection
 
         value = {key: getattr(args, key) for key in ["tokenizers", "languages", "datasets", "custom_tokenizers"]}
         if args.selection:
@@ -190,10 +190,10 @@ def main(argv=None):
             result = prepare_madlad()
             emit({k: v for k, v in result.items() if k != "configs"})
     elif args.command in ("convert", "vocab", "compare"):
-        from .adapters import load_adapter
+        from .core.adapters import load_adapter
 
         if args.command == "convert":
-            from .conversion import convert
+            from .core.conversion import convert
 
             emit(
                 convert(
@@ -229,7 +229,7 @@ def main(argv=None):
 
         emit(install_inputs(args.bundle))
     elif args.command == "_runtime":
-        from .runtime import measure_runtime
+        from .core.runtime import measure_runtime
 
         emit(measure_runtime(args.tokenizer, read_json(args.input), repeats=args.repeats))
     elif args.command.startswith("transfer-"):

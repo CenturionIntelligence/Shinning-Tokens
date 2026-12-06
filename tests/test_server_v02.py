@@ -70,11 +70,11 @@ def service(tmp_path, monkeypatch):
 
 
 def install_engine(monkeypatch, function):
-    import tokenizer_lab
+    from tokenizer_lab import core
 
     module = SimpleNamespace(run_selection=function)
-    monkeypatch.setitem(sys.modules, "tokenizer_lab.engine", module)
-    monkeypatch.setattr(tokenizer_lab, "engine", module, raising=False)
+    monkeypatch.setitem(sys.modules, "tokenizer_lab.core.engine", module)
+    monkeypatch.setattr(core, "engine", module, raising=False)
 
 
 def wait_status(service, identifier, terminal=("completed", "failed", "cancelled")):
@@ -179,7 +179,7 @@ def test_static_server_does_not_expose_outside_or_hidden_files(service):
 
 
 def test_conversion_only_loads_cached_adapters(service, monkeypatch):
-    from tokenizer_lab import adapters, conversion
+    from tokenizer_lab.core import adapters, conversion
 
     loaded = []
     monkeypatch.setattr(
@@ -196,7 +196,7 @@ def test_conversion_only_loads_cached_adapters(service, monkeypatch):
 
 
 def test_custom_registration_requires_absolute_path_and_name(service, monkeypatch):
-    from tokenizer_lab import adapters
+    from tokenizer_lab.core import adapters
 
     calls = []
     monkeypatch.setattr(

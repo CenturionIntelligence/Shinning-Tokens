@@ -269,7 +269,7 @@ def resolve_asset(spec, *, download=True):
         if spec.get("sha256") and file_hash(local) != spec["sha256"]:
             raise ValueError(f"Tokenizer artifact hash mismatch: {spec['id']}")
         if spec.get("structural_sha256"):
-            from .expansion import structural_hash
+            from ..expansion import structural_hash
 
             if structural_hash(read_json(local)) != spec["structural_sha256"]:
                 raise ValueError(f"Tokenizer structure mismatch: {spec['id']}")
@@ -321,11 +321,11 @@ def load_adapter(tokenizer_id, *, download=True):
     if spec["kind"] in ["tiktoken", "custom_tiktoken", "tiktoken_asset"]:
         return TikAdapter(spec, download=download)
     if spec["kind"] == "sentencepiece":
-        from .legacy import SentencePieceAdapter
+        from ..legacy import SentencePieceAdapter
 
         return SentencePieceAdapter(spec, resolve_asset(spec, download=download))
     if spec["kind"] == "legacy_gpt2":
-        from .legacy import GPT2Adapter
+        from ..legacy import GPT2Adapter
 
         return GPT2Adapter(spec, resolve_asset(spec, download=download))
     return HFAdapter(spec, resolve_asset(spec, download=download))

@@ -8,7 +8,7 @@ import io
 import shutil
 from pathlib import Path
 
-from .io import ROOT, file_hash, read_json, write_json
+from .core.io import ROOT, file_hash, read_json, write_json
 
 WORKLOADS = {
     "code-realistic-v0.1": "Original source files",

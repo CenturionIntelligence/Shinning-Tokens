@@ -9,7 +9,7 @@ import gzip
 import io
 import itertools
 
-from .io import ROOT, file_hash, read_json, write_json
+from .core.io import ROOT, file_hash, read_json, write_json
 
 BASE = "v0.3"
 VERSION = "v0.4"
@@ -20,7 +20,7 @@ def new_ids():
 
 
 def extend_pairs():
-    from .adapters import registry
+    from .core.adapters import registry
     from .vocabulary import compare_vocabularies
 
     base = read_json(ROOT / f"results/{BASE}/hub.json")
@@ -47,7 +47,7 @@ def extend_pairs():
 
 
 def assemble():
-    from .adapters import registry
+    from .core.adapters import registry
 
     base = read_json(ROOT / f"results/{BASE}/hub.json")
     catalog = read_json(ROOT / "benchmarks/catalog.json")
@@ -238,7 +238,7 @@ def main(argv=None):
         import os
         import shutil
 
-        from .engine import run_selection
+        from .core.engine import run_selection
 
         os.environ.update(TOKENIZER_LAB_OFFLINE="1", TOKENIZERS_PARALLELISM="false")
         selection = read_json(ROOT / "configs/kimi-selection.json")

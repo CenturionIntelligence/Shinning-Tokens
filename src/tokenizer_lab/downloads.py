@@ -11,9 +11,9 @@ import threading
 import uuid
 from pathlib import Path
 
-from .adapters import asset_path, registry
-from .engine import selected_partitions, selection
-from .io import ROOT, file_hash, read_json, write_json
+from .core.adapters import asset_path, registry
+from .core.engine import selected_partitions, selection
+from .core.io import ROOT, file_hash, read_json, write_json
 
 _jobs = {}
 _lock = threading.RLock()
@@ -306,7 +306,7 @@ def _replay_corpus(item, work, session):
             for i, t in enumerate(texts)
         ]
     if dataset == "madlad400-sample-v0.2":
-        from .io import sha256
+        from .core.io import sha256
 
         code = source["source_config"]
         rows = []
@@ -353,8 +353,8 @@ def _replay_corpus(item, work, session):
     if dataset == "fineweb-mixture-v0.1":
         import pyarrow.parquet as pq
 
+        from .core.io import sha256
         from .corpora import HTTPRangeFile
-        from .io import sha256
 
         manifest = read_json(ROOT / "benchmarks/fineweb-v0.1/manifest.json")
         info = next(x for x in manifest["languages"] if x["language"] == language)
@@ -414,7 +414,7 @@ def _replay_corpus(item, work, session):
                     return rows
         return rows
     from . import corpora
-    from .io import read_jsonl
+    from .core.io import read_jsonl
 
     # Construct diagnostics in scratch space so unselected categories are not
     # installed as side effects of a selected local payload restoration.
@@ -492,7 +492,7 @@ def worker(plan_path, status_path):
 
                     temp.write_bytes(gzip.compress(temp.read_bytes(), mtime=0))
                 elif item.get("native_encoding"):
-                    from .adapters import TikAdapter
+                    from .core.adapters import TikAdapter
 
                     spec = next(s for s in registry() if s["id"] == item["tokenizer"])
                     TikAdapter(spec, download=True)

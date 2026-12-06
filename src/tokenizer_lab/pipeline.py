@@ -13,10 +13,10 @@ import subprocess
 import sys
 from collections import Counter
 
-from .adapters import load_adapter
-from .conversion import map_vocabulary
-from .io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
-from .metrics import aggregate, measure, paired_bootstrap
+from .core.adapters import load_adapter
+from .core.conversion import map_vocabulary
+from .core.io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
+from .core.metrics import aggregate, measure, paired_bootstrap
 from .vocabulary import compare_vocabularies, inspect_vocabulary
 
 

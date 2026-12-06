@@ -17,7 +17,7 @@ from pathlib import Path
 from threading import Condition
 
 from . import codebench
-from .io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
+from .core.io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
 
 BASE = ROOT / "benchmarks/code-realistic-v0.1"
 CORPUS = ROOT / "benchmarks/code-scenarios-v0.1"
@@ -431,7 +431,7 @@ def audit():
 
 
 def run():
-    from .adapters import registry
+    from .core.adapters import registry
 
     audit()
     configure()
@@ -508,7 +508,7 @@ def run():
 def report():
     import csv
 
-    from .adapters import registry
+    from .core.adapters import registry
 
     m = read_json(CORPUS / "manifest.json")
     digest = file_hash(CORPUS / "manifest.json")

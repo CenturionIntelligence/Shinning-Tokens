@@ -7,7 +7,7 @@ import json
 import random
 import unicodedata as ud
 
-from .io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
+from .core.io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
 
 LANGUAGES = {
     "eng_Latn": "English",

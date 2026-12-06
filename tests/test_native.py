@@ -3,8 +3,8 @@
 import pytest
 from tokenizers import Tokenizer, decoders, models, normalizers, pre_tokenizers
 
-from tokenizer_lab.adapters import BYTE_DECODER, HFAdapter
-from tokenizer_lab.conversion import convert
+from tokenizer_lab.core.adapters import BYTE_DECODER, HFAdapter
+from tokenizer_lab.core.conversion import convert
 
 
 def native(tmp_path, normalize=False):

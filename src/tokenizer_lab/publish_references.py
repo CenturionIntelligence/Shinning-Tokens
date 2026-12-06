@@ -11,7 +11,7 @@ import datetime
 import gzip
 import io
 
-from .io import ROOT, cohort_hub_hash, file_hash, read_cohort_hub, read_json, write_json
+from .core.io import ROOT, cohort_hub_hash, file_hash, read_cohort_hub, read_json, write_json
 
 NEW_IDS = ("gpt2", "llama3")
 

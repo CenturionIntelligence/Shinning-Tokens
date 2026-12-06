@@ -111,7 +111,7 @@ def run_selection(value, *, progress=None, cancel=None, output=None, vocabulary=
             raise InterruptedError("Benchmark cancelled")
         adapter = load_adapter(id, download=False)
         if vocabulary:
-            from .vocabulary import inspect_vocabulary
+            from ..vocabulary import inspect_vocabulary
 
             profile, _ = inspect_vocabulary(adapter, output=ROOT / f"site/data/vocab/{id}.json.gz")
             result["profiles"].append(profile)

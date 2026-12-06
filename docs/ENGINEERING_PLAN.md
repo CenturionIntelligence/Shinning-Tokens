@@ -4,6 +4,17 @@ Status: active. Owner: project manager. Audience: any agent or human implementin
 Board: Centurion portal project `Shinning-Tokens` (`prj_233c4eb3ccd7870410fc971809a71f01`).
 Chat room: `Shinning_Tokens_Stage`.
 
+## Progress (2026-12-06)
+
+| Phase | State |
+|---|---|
+| 1 — Format baseline and CI gates | Merged as PR #1 (ruff format baseline, `ci.yml`, advisory pyright, coverage ratchet) |
+| 2 — Data and cohort migration | Part 1 merged as PR #2 (`results/cohorts.json`, gzipped aggregates); removal of tracked payloads still open |
+| 3 — Package restructure | Open |
+| 4 — Documentation and release process | Started on this branch: docs index, architecture, glossary, data card, onboarding, ADRs |
+| 5 — Security and portal integration | Open |
+
+
 ## 0. How to use this document
 
 Each phase is a self-contained unit of work with an owner role, explicit file paths,

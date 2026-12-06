@@ -8,11 +8,11 @@ The lab includes Gemma, BLOOM, JAIS, GPT-2, native o200k, Llama 3, GLM, Qwen, De
 
 ## Tokenizers during model training
 
-The separate [Gemma training pilots](experiments/gemma-270m-colab/README.md) train the same Gemma transformer with different vocabulary tables for **20 minutes on one TPU v5e-1**. The [training comparison](experiments/gemma-270m-colab/training-results/README.md) records **10 completed runs across 10 tokenizer variants**, with BPB, throughput, memory, operation timings and estimated CU. Llama 3 reports **1.782555 original-byte FineWiki BPB**; DeepSeek-V3-Base reports **1.786081**. Qwen3 and MiniMax-M3 use separately labelled NFC-normalized scoring; MiniMax-M3 reports **1.841950 NFC-text FineWiki BPB**. Native o200k reports **1.825707 original-byte FineWiki BPB**; GLM-5.3 reports **1.831796**; Kimi-K3 reports **1.828441**.
+The separate [Gemma training pilots](experiments/gemma-270m-colab/README.md) train the same Gemma transformer with different vocabulary tables for **20 minutes on one TPU v5e-1**. The [training comparison](experiments/gemma-270m-colab/training-results/README.md) records **11 completed runs across 11 tokenizer variants**, with BPB, throughput, memory, operation timings and estimated CU. Llama 3 reports **1.782555 original-byte FineWiki BPB**; DeepSeek-V3-Base reports **1.786081**. Qwen3 and MiniMax-M3 use separately labelled NFC-normalized scoring; MiniMax-M3 reports **1.841950 NFC-text FineWiki BPB**. Native o200k reports **1.825707 original-byte FineWiki BPB**; GLM-5.3 reports **1.831796**; Kimi-K3 reports **1.828441**.
 
 These are single-run pilot observations, with source evidence and limitations recorded in the comparison. The intrinsic lab below still requires no model training. Only **V4+ training notebooks** remain in the current Colab directory; pre-V4 notebooks are retained in Git history.
 
-In the updated app, open **Model training** for all ten saved runs, filters, per-language BPB and downloads. Recorded training results also appear in **Compare tokenizers** and **Vocabulary explorer**. Qwen3 and MiniMax-M3 share a separate NFC scoring table; the Gemma 3 parent shows a related-run identity notice. [Viewing, offline availability and evidence](docs/MODEL_TRAINING.md). Existing downloaded app bundles need rebuilding or replacing to receive this update.
+In the updated app, open **Model training** for all eleven saved runs, filters, per-language BPB and downloads. Recorded training results also appear in **Compare tokenizers** and **Vocabulary explorer**. Qwen3 and MiniMax-M3 share a separate NFC scoring table; the Gemma 3 parent shows a related-run identity notice. [Viewing, offline availability and evidence](docs/MODEL_TRAINING.md). Existing downloaded app bundles need rebuilding or replacing to receive this update.
 
 ## Start the local app
 
@@ -38,7 +38,7 @@ uv sync --frozen --extra test
 uv run --frozen tokenizer-lab launch
 ```
 
-The launcher opens at **http://localhost:8765/launcher.html**. The explorer uses the same local service. The repository currently requires GitHub access while private; publishing or changing visibility is a separate owner action.
+The launcher opens at **http://localhost:8765/launcher.html**. The explorer uses the same local service. The repository is public; publishing or changing visibility is a separate owner action.
 
 `uv run --frozen tokenizer-lab doctor` checks installed assets without fetching them. `uv run --frozen pytest -q` runs the tests. Asset integration tests skip when their explicitly cached inputs are absent; skips are not evidence that those tokenizer implementations passed.
 

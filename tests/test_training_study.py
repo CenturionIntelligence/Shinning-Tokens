@@ -95,7 +95,13 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
     assert kimi["final_short_batch"] == 3 and kimi["final_long_batch"] == 2
     assert kimi["sampled_peak_active_percent"] == 35.241
     assert kimi["finewiki_languages"]["jpn_Jpan"]["final"] == 1.589959
-    assert all(row["scoring_basis"] == "original" for key, row in rows.items() if key not in {"qwen3", "minimax_m3"})
+    assert all(row["scoring_basis"] == "original" for key, row in rows.items() if key not in {"qwen3", "minimax_m3", "qwen25"})
+    qwen25 = rows["qwen25"]
+    assert qwen25["scoring_basis"] == "NFC"
+    assert qwen25["training_tokenizer_reference"] == "Qwen/Qwen2.5-0.5B"
+    assert qwen25["scored_tokens"] == 83012293
+    assert qwen25["final_finewiki_macro_bpb"] == 1.8085
+    assert qwen25["profile_match"] == "recorded_tokenizer"
     assert rows["gemma3_parent"]["profile_match"] == "related_unverified"
     assert rows["gemma3_parent"]["training_tokenizer_reference"] == "google/gemma-3-270m"
     assert "reconstructed" in rows["gemma3_parent"]["profile_match_note"]
@@ -103,7 +109,7 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
         row["matrix_unit_utilization_percent"] is None and row["memory_bandwidth_utilization_percent"] is None
         for row in rows.values()
     )
-    assert len(payload["provenance"]["evidence_files"]) == 19
+    assert len(payload["provenance"]["evidence_files"]) == 21
     protocol = payload["learning_scores"]
     assert protocol["domains"]["human"]["languages"] == 24
     assert protocol["domains"]["code"]["languages"] == 32
@@ -248,8 +254,8 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(original.length,8);
       assert.equal(original[0].profile_id,'llama3');
       assert.equal(original[1].profile_id,'deepseek_v3_base');
-      assert.equal(selectTrainingRuns(study,{basis:'NFC'})[0].profile_id,'qwen3');
-      assert.deepEqual(selectTrainingRuns(study,{basis:'NFC'}).map(row=>row.profile_id),['qwen3','minimax_m3']);
+      assert.equal(selectTrainingRuns(study,{basis:'NFC'})[0].profile_id,'qwen25');
+      assert.deepEqual(selectTrainingRuns(study,{basis:'NFC'}).map(row=>row.profile_id),['qwen25','qwen3','minimax_m3']);
       assert.equal(selectTrainingRuns(study,{tokenizer:'minimax_m3',basis:'original'}).length,0);
       assert.equal(trainingRunsForProfile(study,'minimax_m3')[0].version,'V4.7.1');
       assert.equal(trainingRunsForProfile(study,'minimax_m2').length,0);
@@ -265,7 +271,7 @@ def test_browser_training_filters_do_not_inherit_aliases_or_mix_scoring(tmp_path
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'learning_score_human'})[0].profile_id,'deepseek_v3_base');
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'learning_score_code'})[0].profile_id,'llama3');
       assert.equal(selectTrainingRuns(study,{basis:'original',sort:'learning_score_avg'})[0].profile_id,'deepseek_v3_base');
-      assert.equal(selectTrainingRuns(study,{basis:'NFC',sort:'learning_score_avg'})[0].profile_id,'qwen3');
+      assert.equal(selectTrainingRuns(study,{basis:'NFC',sort:'learning_score_avg'})[0].profile_id,'qwen25');
       const before=study.runs.find(row=>row.profile_id==='kimi_k3').learning_score_avg;
       assert.equal(selectTrainingRuns(study,{tokenizer:'kimi_k3',sort:'learning_score_avg'})[0].learning_score_avg,before);
       const missing={runs:[{tokenizer:'Missing',version:'x',scoring_basis:'original'},
@@ -287,7 +293,7 @@ def test_training_chart_uses_real_token_units_and_excludes_nfc_from_fit(tmp_path
       const study=JSON.parse(process.argv[1]);
       const before=JSON.stringify(study);
       const points=trainingEfficiencyPoints(study.runs);
-      assert.equal(points.length,10);
+      assert.equal(points.length,11);
       const mini=points.find(row=>row.id==='minimax_m3');
       assert.equal(mini.tokens,66584124);
       assert.equal(mini.basis,'NFC');

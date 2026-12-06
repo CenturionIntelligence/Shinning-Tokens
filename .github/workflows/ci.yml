@@ -63,7 +63,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
       - run: uv sync --frozen --extra dev
-      - run: uv run --no-sync pyright || echo "advisory: pre-existing pyright errors (gate opens at zero)"
+      - run: 'uv run --no-sync pyright || echo "advisory: pre-existing pyright errors (gate opens at zero)"'
 
   test:
     name: test ${{ matrix.python }}

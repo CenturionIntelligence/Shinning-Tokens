@@ -55,6 +55,27 @@ def version(root=ROOT):
     return tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
 
 
+def cohorts(root=ROOT):
+    """Frozen measurement cohorts, described by the tracked manifest."""
+    return read_json(root / "results/cohorts.json")
+
+
+def cohort(root, version):
+    manifest = cohorts(root)
+    return next(c for c in manifest["cohorts"] if c["version"] == version)
+
+
+def current_cohort(root=ROOT):
+    manifest = cohorts(root)
+    return next(c for c in manifest["cohorts"] if c["version"] == manifest["current"])
+
+
+def cohort_hub_hash(root, version):
+    """SHA-256 of the decompressed hub, matching the inherited audit chain."""
+    with gzip.open(root / cohort(root, version)["compressed"], "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
 def destination(root=ROOT):
     return root / "artifacts/releases" / version(root)
 
@@ -111,8 +132,11 @@ def source_paths(root=ROOT):
                 or p.name == "integration-validation.json"
             ):
                 continue
-            if p.suffix in [".json", ".py"]:
+            if p.suffix in [".json", ".py"] or p.name.endswith(".json.gz"):
                 paths.add(p)
+    manifest = root / "results/cohorts.json"
+    if manifest.is_file():
+        paths.add(manifest)
     excluded = {"custom-tokenizers.json", ".DS_Store", "source-release.json", "release-validation.json"}
     return sorted(
         p
@@ -301,7 +325,7 @@ def audit(root=ROOT, source_only=False):
 
     failures = []
     release = version(root)
-    hub = read_json(root / "results/v0.4/hub.json")
+    hub = read_json(root / current_cohort(root)["compressed"])
     native_verified = []
     archive_files_checked = 0
     specs = read_json(root / "configs/registry.json")["tokenizers"]
@@ -327,7 +351,7 @@ def audit(root=ROOT, source_only=False):
         record = read_json(root / f"results/{cohort}/verification.json")
         if (
             record["status"] != "passed"
-            or record["base_hub_sha256"] != file_hash(root / f"results/{base}/hub.json")
+            or record["base_hub_sha256"] != cohort_hub_hash(root, base)
             or record["base_verification_sha256"] != file_hash(root / f"results/{base}/verification.json")
         ):
             failures.append("Broken inherited audit chain: " + cohort)

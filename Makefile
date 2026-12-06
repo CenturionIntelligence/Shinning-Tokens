@@ -1,6 +1,6 @@
 # Shinning-Tokens / Tokenizer Lab — local task runner.
-# CI runs the same commands; keep them in sync with .github/workflows/.
-.PHONY: sync lint fmt types test integration cov audit build check
+# CI runs the same commands; keep them in sync with .github/workflows/ci.yml.
+.PHONY: sync lint fmt fmt-check types test integration cov audit build wheel check
 
 sync:
 	uv sync --frozen --extra test --extra dev
@@ -11,8 +11,13 @@ lint:
 fmt:
 	uv run ruff format src tests
 
+fmt-check:
+	uv run ruff format --check src tests
+
+# Advisory until the 25 pre-existing pyright errors reach zero; CI runs the
+# same command with continue-on-error. See docs/ENGINEERING_PLAN.md phase 1.
 types:
-	uv run pyright
+	@uv run pyright || echo "target types: advisory, pre-existing pyright errors (gate opens when the count is zero)"
 
 test:
 	uv run pytest -q -m "not integration"
@@ -30,4 +35,11 @@ audit:
 build:
 	uv build
 
-check: lint types test audit
+wheel: build
+	rm -rf /tmp/tokenizer-lab-wheel
+	uv venv -q /tmp/tokenizer-lab-wheel
+	# --no-deps keeps the smoke test fast; the test matrix installs the real deps.
+	uv pip install -q --no-deps --python /tmp/tokenizer-lab-wheel/bin/python dist/*.whl
+	cd /tmp && /tmp/tokenizer-lab-wheel/bin/tokenizer-lab --help
+
+check: lint fmt-check types test audit

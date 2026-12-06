@@ -41,3 +41,7 @@ site/data/encodings/
 site/data/observations.jsonl.gz
 experiments/gemma-270m-colab/v4_10_1/notebooks/
 experiments/gemma-270m-colab/v4_10_1/Tokenizer_Lab_V4_10_1_notebooks/
+# Coverage artifacts
+.coverage
+.coverage.*
+htmlcov/

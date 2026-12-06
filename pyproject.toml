@@ -68,8 +68,8 @@ branch = true
 source = ["src"]
 
 [tool.coverage.report]
-# Ratchet: set to the measured baseline once coverage is collected in CI.
-fail_under = 0
+# Ratchet from the 2026-12-06 measured baseline of 35%; raise as tests land.
+fail_under = 34
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "configs", "docs", "README.md", "LICENSE", "CHANGELOG.md", "BENCHMARK.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD_PARTY.md", "CITATION.cff", "pyproject.toml", "uv.lock"]

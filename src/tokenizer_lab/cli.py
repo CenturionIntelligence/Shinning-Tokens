@@ -79,6 +79,43 @@ def main(argv=None):
     apply.add_argument("--source", required=True)
     apply.add_argument("--mapping", required=True)
     apply.add_argument("--output", required=True)
+    runs = sub.add_parser("runs", help="Track Shinning-Tokens training runs in the Centurion portal")
+    runs_sub = runs.add_subparsers(dest="runs_command", required=True)
+    runs_submit = runs_sub.add_parser("submit", help="Create or update a run as running")
+    runs_submit.add_argument("--tokenizer", required=True, help="Registry id, e.g. jais")
+    runs_submit.add_argument("--notebook", required=True, help="Notebook path or Colab identifier")
+    runs_submit.add_argument("--name", help="Run name; defaults to gemma-270m-<tokenizer>-pilot")
+    runs_submit.add_argument("--source-id", help="Natural key; generated when omitted")
+    runs_submit.add_argument("--project", default="Shinning-Tokens")
+    runs_submit.add_argument("--model-family", default="gemma3-270m")
+    runs_submit.add_argument("--git-revision", default="")
+    runs_submit.add_argument("--owner", default="")
+    runs_submit.add_argument("--config", help="JSON object or @file with run config")
+    runs_submit.add_argument("--started-at", help="RFC 3339 start time; defaults to now")
+    runs_submit.add_argument("--dry-run", action="store_true")
+    runs_metric = runs_sub.add_parser("metric", help="Send one metric point")
+    runs_metric.add_argument("--source-id", required=True)
+    runs_metric.add_argument("--name", required=True)
+    runs_metric.add_argument("--step", type=int, required=True)
+    runs_metric.add_argument("--value", type=float, required=True)
+    runs_metric.add_argument("--ts")
+    runs_metric.add_argument("--dry-run", action="store_true")
+    runs_finish = runs_sub.add_parser("finish", help="Mark a run completed, failed or killed")
+    runs_finish.add_argument("--source-id", required=True)
+    runs_finish.add_argument("--tokenizer", required=True)
+    runs_finish.add_argument("--notebook", required=True)
+    runs_finish.add_argument("--name", help="Run name; must match submit")
+    runs_finish.add_argument("--status", choices=["completed", "failed", "killed"], default="completed")
+    runs_finish.add_argument("--gpu-hours", type=float)
+    runs_finish.add_argument("--ended-at")
+    runs_finish.add_argument("--dry-run", action="store_true")
+    runs_status = runs_sub.add_parser("status", help="Read run state back from the portal")
+    runs_status.add_argument("--source-id")
+    runs_status.add_argument("--run-id")
+    runs_status.add_argument("--q", default="")
+    runs_status.add_argument("--status", default="")
+    runs_status.add_argument("--limit", type=int, default=20)
+    runs_sub.add_parser("flush", help="Replay writes queued while offline")
     args = parser.parse_args(argv)
     if args.command == "doctor":
         import importlib.metadata
@@ -259,6 +296,80 @@ def main(argv=None):
                 "scope": "Embedding initialization only; input/output heads and subsequent training must be evaluated separately.",
             }
         )
+    elif args.command == "runs":
+        from .portal import PortalClient, PortalError, RunTracker, utc_now
+
+        try:
+            client = PortalClient()
+            if args.runs_command == "submit":
+                config = {}
+                if args.config:
+                    if args.config.startswith("@"):
+                        config = read_json(Path(args.config[1:]).expanduser())
+                    else:
+                        config = json.loads(args.config)
+                tracker = RunTracker(
+                    client,
+                    registry_id=args.tokenizer,
+                    notebook=args.notebook,
+                    name=args.name,
+                    source_id=args.source_id,
+                    project=args.project,
+                    model_family=args.model_family,
+                    git_revision=args.git_revision,
+                    owner=args.owner,
+                    config=config,
+                    started_at=args.started_at,
+                )
+                if args.dry_run:
+                    body = client.ingest_runs([tracker.payload("running")], dry_run=True)
+                else:
+                    body = tracker.start()
+                body["source_id"] = tracker.source_id
+                body["run_id"] = tracker.run_id
+                if tracker.run_id:
+                    body["run_url"] = f"{client.config.base_url}/runs/{tracker.run_id}"
+                emit(body)
+            elif args.runs_command == "metric":
+                point = {
+                    "run_source_system": "shinning-tokens",
+                    "run_source_id": args.source_id,
+                    "metric_name": args.name,
+                    "step": args.step,
+                    "ts": args.ts or utc_now(),
+                    "value": args.value,
+                }
+                emit(client.ingest_metrics([point], dry_run=args.dry_run))
+            elif args.runs_command == "finish":
+                tracker = RunTracker(
+                    client,
+                    registry_id=args.tokenizer,
+                    notebook=args.notebook,
+                    name=args.name,
+                    source_id=args.source_id,
+                )
+                if args.dry_run:
+                    payload = tracker.finish_payload(
+                        args.status, gpu_hours=args.gpu_hours, ended_at=args.ended_at or utc_now()
+                    )
+                    body = client.ingest_runs([payload], dry_run=True)
+                else:
+                    body = tracker.finish(args.status, gpu_hours=args.gpu_hours, ended_at=args.ended_at)
+                body["source_id"] = tracker.source_id
+                emit(body)
+            elif args.runs_command == "status":
+                if args.run_id:
+                    emit(client.get_run(args.run_id))
+                elif args.source_id:
+                    run = client.find_run(args.source_id)
+                    emit(run if run else {"source_id": args.source_id, "found": False})
+                else:
+                    emit(client.list_runs(q=args.q, status=args.status, limit=args.limit))
+            else:
+                emit(client.flush())
+        except (PortalError, ValueError, json.JSONDecodeError) as exc:
+            emit({"error": str(exc)})
+            sys.exit(2)
 
 
 if __name__ == "__main__":

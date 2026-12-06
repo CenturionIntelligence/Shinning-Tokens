@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "note": "Direct dependency licences. 'allowed' is the permissive set the project accepts without review; 'review' entries pass only when the package is documented in THIRD_PARTY.md. Anything else fails the audit.",
+  "allowed": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "CNRI-Python",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "PSF-2.0",
+    "Python-2.0",
+    "Unlicense",
+    "Zlib"
+  ],
+  "review": {
+    "LGPL-2.1-only": "Weak copyleft. Allowed only because the package is imported at runtime and neither modified nor vendored, and THIRD_PARTY.md records it."
+  },
+  "normalize": {
+    "Apache Software License": "Apache-2.0",
+    "BSD License": "BSD-3-Clause",
+    "GNU Lesser General Public License v2 (LGPLv2)": "LGPL-2.1-only",
+    "MIT License": "MIT",
+    "Mozilla Public License 2.0 (MPL 2.0)": "MPL-2.0",
+    "Python Software Foundation License": "PSF-2.0"
+  }
+}

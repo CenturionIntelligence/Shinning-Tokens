@@ -38,6 +38,7 @@ jobs:
       - run: node --check site/offline-download.js
       # Absolute workstation paths in tracked evidence make records machine-specific.
       - run: uv run --no-sync python tools/check_paths.py
+      - run: uv run --no-sync python tools/check_secrets.py
 
   format:
     name: format
@@ -113,6 +114,9 @@ jobs:
       # reproducible from uv.lock.
       - run: uv export --frozen --no-hashes --no-emit-project --format requirements-txt > requirements-audit.txt
       - run: uvx pip-audit --strict --requirement requirements-audit.txt
+      - run: uv sync --frozen --extra test --extra dev
+      # Licence audit against the recorded terms in THIRD_PARTY.md.
+      - run: uv run --no-sync python tools/check_licenses.py
 
   docs:
     name: docs

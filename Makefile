@@ -1,6 +1,6 @@
 # Shinning-Tokens / Tokenizer Lab — local task runner.
 # CI runs the same commands; keep them in sync with .github/workflows/ci.yml.
-.PHONY: sync lint fmt fmt-check types test integration cov audit build wheel check
+.PHONY: sync lint fmt fmt-check types test integration cov audit paths build wheel check
 
 sync:
 	uv sync --frozen --extra test --extra dev
@@ -32,6 +32,9 @@ cov:
 audit:
 	uv run --frozen python -m tokenizer_lab.publication audit --source-only
 
+paths:
+	uv run python tools/check_paths.py
+
 build:
 	uv build
 
@@ -42,4 +45,4 @@ wheel: build
 	uv pip install -q --no-deps --python /tmp/tokenizer-lab-wheel/bin/python dist/*.whl
 	cd /tmp && /tmp/tokenizer-lab-wheel/bin/tokenizer-lab --help
 
-check: lint fmt-check types test audit
+check: lint fmt-check types test audit paths

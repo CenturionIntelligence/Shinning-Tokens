@@ -25,3 +25,28 @@ Language geography metadata includes Unicode CLDR territory records under the Un
 | Unicode script data | [Unicode 15.1.0](https://www.unicode.org/Public/15.1.0/ucd/Scripts.txt); see the copyright/license notice in the pinned file and [Unicode data license](https://www.unicode.org/license.txt). |
 
 FineWeb texts originate from third-party web pages. Dataset licensing does not erase the rights or attribution of those sources; original URLs/IDs remain in the sampled records. Inspect source metadata before republishing text outside this research bundle. Research method pages cite the original authors and primary sources separately.
+
+## Python runtime dependencies
+
+Every direct dependency and its recorded term. `tools/check_licenses.py` audits this list;
+a permissive licence passes automatically, and a copyleft one passes only when the package
+is documented here. Optional extras that are not installed are skipped.
+
+| Package | Licence | Notes |
+|---|---|---|
+| `tokenizers` | Apache-2.0 | Rust tokenizer runtime |
+| `tiktoken` | MIT | OpenAI encodings |
+| `huggingface-hub` | Apache-2.0 | Model and dataset download client |
+| `numpy` | BSD-3-Clause, 0BSD, MIT, Zlib, CC0-1.0 | Composite per-file licences |
+| `regex` | Apache-2.0 AND CNRI-Python | CNRI-Python is the legacy Python licence |
+| `psutil` | BSD-3-Clause | Process and memory sampling |
+| `requests` | Apache-2.0 | HTTP client |
+| `pyarrow` | Apache-2.0 | Parquet partitions |
+| `sentencepiece` | Apache-2.0 | Legacy SentencePiece adapters |
+| `langcodes` | MIT | Language tag handling |
+| `language-data` | MIT | Language name data |
+| `pycountry` | LGPL-2.1-only | Weak copyleft. Imported at runtime only: not modified, not vendored, and no Lab code is derived from it. Its data is ISO language/country metadata. |
+| `pytest` (test) | MIT | Test runner |
+| `ruff`, `pyright`, `pre-commit` (dev) | MIT | Tooling |
+| `coverage[toml]` (dev) | Apache-2.0 | Coverage measurement |
+| `safetensors` (transfer) | Apache-2.0 | Optional transfer extra |

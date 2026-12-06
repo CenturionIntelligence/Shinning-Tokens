@@ -1,0 +1,6 @@
+# Default owner for everything; split by area as the team grows.
+* @godkdf
+
+/src/tokenizer_lab @godkdf
+/.github @godkdf
+/docs @godkdf

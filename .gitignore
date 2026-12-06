@@ -28,3 +28,16 @@ results/v0.3/*/checkpoints/
 results/v0.4/*/checkpoints/
 site/data/offline/
 site/data/release-validation.json
+
+# Tooling caches
+.ruff_cache/
+
+# Generated cohorts and payloads ship as release assets, not git objects.
+# (Removal of already-tracked paths happens in a follow-up commit.)
+results/v*/pairs.json
+benchmarks/partitions/
+site/data/text/
+site/data/encodings/
+site/data/observations.jsonl.gz
+experiments/gemma-270m-colab/v4_10_1/notebooks/
+experiments/gemma-270m-colab/v4_10_1/Tokenizer_Lab_V4_10_1_notebooks/

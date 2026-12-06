@@ -53,9 +53,8 @@ jobs:
   types:
     name: types (advisory)
     runs-on: ubuntu-latest
-    # Advisory until the 25 pre-existing pyright errors reach zero; then drop
-    # continue-on-error and gate the job. See docs/ENGINEERING_PLAN.md phase 1.
-    continue-on-error: true
+    # Advisory until the 25 pre-existing pyright errors reach zero; then remove
+    # the `|| echo` and let the step fail. See docs/ENGINEERING_PLAN.md phase 1.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,7 +63,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
       - run: uv sync --frozen --extra dev
-      - run: uv run --no-sync pyright
+      - run: uv run --no-sync pyright || echo "advisory: pre-existing pyright errors (gate opens at zero)"
 
   test:
     name: test ${{ matrix.python }}

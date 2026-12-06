@@ -1,4 +1,5 @@
 """Saved training results must retain identity, scoring and evidence boundaries."""
+
 import csv
 import json
 import runpy
@@ -21,8 +22,12 @@ def training_root(tmp_path):
         target = destination / row["notebook"]
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(notebook, target)
-    for name in ("configs/registry.json", "docs/MODEL_TRAINING.md",
-                 "site/data/hub.json.gz", "site/data/code-study/study.json.gz"):
+    for name in (
+        "configs/registry.json",
+        "docs/MODEL_TRAINING.md",
+        "site/data/hub.json.gz",
+        "site/data/code-study/study.json.gz",
+    ):
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
@@ -34,7 +39,19 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
     assert result["runs"] == 11 and result["related_profiles"] == 1
     payload = read_json(training_root / "site/data/model-training/results.json")
     rows = {row["profile_id"]: row for row in payload["runs"]}
-    assert set(rows) == {"gemma3_parent", "gemma4", "o200k", "bloom", "llama3", "qwen3", "deepseek_v3_base", "minimax_m3", "glm47_flash", "kimi_k3", "qwen25"}
+    assert set(rows) == {
+        "gemma3_parent",
+        "gemma4",
+        "o200k",
+        "bloom",
+        "llama3",
+        "qwen3",
+        "deepseek_v3_base",
+        "minimax_m3",
+        "glm47_flash",
+        "kimi_k3",
+        "qwen25",
+    }
     assert rows["llama3"]["scored_tokens"] == 80307432
     assert rows["deepseek_v3_base"]["final_finewiki_macro_bpb"] == 1.786081
     assert rows["o200k"]["scored_tokens"] == 66591013
@@ -82,8 +99,10 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
     assert rows["gemma3_parent"]["profile_match"] == "related_unverified"
     assert rows["gemma3_parent"]["training_tokenizer_reference"] == "google/gemma-3-270m"
     assert "reconstructed" in rows["gemma3_parent"]["profile_match_note"]
-    assert all(row["matrix_unit_utilization_percent"] is None and
-               row["memory_bandwidth_utilization_percent"] is None for row in rows.values())
+    assert all(
+        row["matrix_unit_utilization_percent"] is None and row["memory_bandwidth_utilization_percent"] is None
+        for row in rows.values()
+    )
     assert len(payload["provenance"]["evidence_files"]) == 19
     protocol = payload["learning_scores"]
     assert protocol["domains"]["human"]["languages"] == 24
@@ -107,7 +126,8 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
         assert inputs["human"]["documents"] == 5941
         assert inputs["code"]["documents"] == 25600
         assert row["learning_score_avg"] == pytest.approx(
-            (row["learning_score_human"] + row["learning_score_code"]) / 2)
+            (row["learning_score_human"] + row["learning_score_code"]) / 2
+        )
     assert rows["qwen3"]["learning_score_inputs"]["code"]["nonexact_documents"] == 17
     with (training_root / "experiments/gemma-270m-colab/training-results/comparison.csv").open() as stream:
         original_csv = list(csv.DictReader(stream))
@@ -124,7 +144,20 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
                 assert exported[key] == ""
 
 
-@pytest.mark.parametrize("mutation", ["evidence", "aggregate", "reference", "revision", "minimax_evidence", "minimax_revision", "glm_revision", "kimi_evidence", "kimi_revision"])
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "evidence",
+        "aggregate",
+        "reference",
+        "revision",
+        "minimax_evidence",
+        "minimax_revision",
+        "glm_revision",
+        "kimi_evidence",
+        "kimi_revision",
+    ],
+)
 def test_training_export_rejects_changed_sources_before_publishing(training_root, mutation):
     source = training_root / "experiments/gemma-270m-colab/training-results"
     if mutation in {"evidence", "minimax_evidence", "kimi_evidence"}:
@@ -136,13 +169,22 @@ def test_training_export_rejects_changed_sources_before_publishing(training_root
         records[0]["final_finewiki_macro_bpb"] = 0.1
         write_json(source / "comparison.json", records)
     else:
-        version = {"kimi_revision": "V4_9_1", "glm_revision": "V4_8_1", "minimax_revision": "V4_7_1"}.get(mutation, "V4_5_1")
+        version = {"kimi_revision": "V4_9_1", "glm_revision": "V4_8_1", "minimax_revision": "V4_7_1"}.get(
+            mutation, "V4_5_1"
+        )
         path = source.parent / f"gemma_270m_colab_v5e1_{version}.ipynb"
         text = path.read_text()
-        old = ("f831ab66814297da540d832a5235f8e904f29d06" if mutation == "kimi_revision" else
-               "ba32f8c19c8738e2c57c71798c601d477a7bf844" if mutation == "glm_revision" else
-               "f0e1c1e04d40177e4673a22097036854f536e9c0" if mutation == "minimax_revision" else
-               "Qwen/Qwen3-0.6B" if mutation == "reference" else "c1899de289a04d12100db370d81485cdf75e47ca")
+        old = (
+            "f831ab66814297da540d832a5235f8e904f29d06"
+            if mutation == "kimi_revision"
+            else "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+            if mutation == "glm_revision"
+            else "f0e1c1e04d40177e4673a22097036854f536e9c0"
+            if mutation == "minimax_revision"
+            else "Qwen/Qwen3-0.6B"
+            if mutation == "reference"
+            else "c1899de289a04d12100db370d81485cdf75e47ca"
+        )
         path.write_text(text.replace(old, "different-tokenizer"))
     with pytest.raises((AssertionError, ValueError)):
         training_study.build(training_root)

@@ -1,4 +1,5 @@
 """Language balance must use aligned sources and a stable reference panel."""
+
 import copy
 
 import pytest
@@ -8,9 +9,19 @@ from tokenizer_lab.learning_scores import REFERENCE_PROFILES, _domain
 
 @pytest.fixture
 def observations():
-    rows = [{"tokenizer": identifier, "language": language, "documents": 10,
-             "utf8_bytes": 100, "tokens": 25, "exact": 10, "errors": 0}
-            for identifier in REFERENCE_PROFILES for language in ("a", "b")]
+    rows = [
+        {
+            "tokenizer": identifier,
+            "language": language,
+            "documents": 10,
+            "utf8_bytes": 100,
+            "tokens": 25,
+            "exact": 10,
+            "errors": 0,
+        }
+        for identifier in REFERENCE_PROFILES
+        for language in ("a", "b")
+    ]
     next(row for row in rows if row["tokenizer"] == "deepseek_v3_base" and row["language"] == "a")["tokens"] = 50
     return rows
 
@@ -22,8 +33,7 @@ def test_population_cv_pooled_compression_and_future_reference_stability(observa
     assert deep["relative_compression_mean"] == pytest.approx(0.75)
     assert deep["compression_cv"] == pytest.approx(1 / 3)
     # A stronger future profile gets a score, without redefining historical scores.
-    extra = [{**row, "tokenizer": "future", "tokens": 1} for row in observations
-             if row["tokenizer"] == "llama3"]
+    extra = [{**row, "tokenizer": "future", "tokens": 1} for row in observations if row["tokenizer"] == "llama3"]
     expanded, future_reference = _domain(observations + extra, {*REFERENCE_PROFILES, "future"}, 2)
     assert future_reference == references
     assert {key: value for key, value in expanded.items() if key != "future"} == inputs

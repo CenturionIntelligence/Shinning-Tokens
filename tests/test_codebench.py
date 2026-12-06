@@ -1,4 +1,5 @@
 """Source-byte integrity, duplicate leakage and corpus accounting checks."""
+
 import re
 import io
 import tarfile
@@ -21,15 +22,29 @@ def corpus(tmp_path, monkeypatch):
         rows = []
         for index, text in enumerate(texts):
             raw = text.encode("utf-8")
-            rows.append({"id": str(index), "text": text, "sha256": sha256(raw), "utf8_bytes": len(raw),
-                "normalized_sha256": sha256(re.sub(r"\s+", " ", text).encode()),
-                "repository": repo_names[index] if repo_names else f"owner/repo{index}",
-                "split": splits[index] if splits else "evaluation"})
+            rows.append(
+                {
+                    "id": str(index),
+                    "text": text,
+                    "sha256": sha256(raw),
+                    "utf8_bytes": len(raw),
+                    "normalized_sha256": sha256(re.sub(r"\s+", " ", text).encode()),
+                    "repository": repo_names[index] if repo_names else f"owner/repo{index}",
+                    "split": splits[index] if splits else "evaluation",
+                }
+            )
         path = tmp_path / "corpus/python.jsonl.gz"
         write_jsonl(path, rows)
-        write_json(tmp_path / "corpus/manifest.json", {"files": len(rows) if total is None else total,
-            "quota_complete": False, "partitions": [{"path": "corpus/python.jsonl.gz", "sha256": file_hash(path), "documents": len(rows)}]})
+        write_json(
+            tmp_path / "corpus/manifest.json",
+            {
+                "files": len(rows) if total is None else total,
+                "quota_complete": False,
+                "partitions": [{"path": "corpus/python.jsonl.gz", "sha256": file_hash(path), "documents": len(rows)}],
+            },
+        )
         return path
+
     return build
 
 
@@ -68,25 +83,47 @@ def test_changed_partition_is_rejected(corpus):
 
 def test_frozen_restore_reproduces_original_partition_bytes(tmp_path, monkeypatch):
     import requests
+
     monkeypatch.setattr(codebench, "ROOT", tmp_path)
-    monkeypatch.setattr(codebench, "CORPUS", tmp_path/"corpus")
-    monkeypatch.setattr(codebench, "CONFIG", tmp_path/"config.json")
-    write_json(tmp_path/"config.json", {"max_files_per_repository": 100})
+    monkeypatch.setattr(codebench, "CORPUS", tmp_path / "corpus")
+    monkeypatch.setattr(codebench, "CONFIG", tmp_path / "config.json")
+    write_json(tmp_path / "config.json", {"max_files_per_repository": 100})
     text = "\ufeff# café\r\nx = 'e\u0301'\r\n"
     raw = text.encode("utf-8")
-    row = {"path": "source/example.py", "text": text, "sha256": sha256(raw), "utf8_bytes": len(raw),
-        "size_band": "le1k", "normalized_sha256": sha256(re.sub(r"\s+", " ", text).encode()),
-        "source_id": "owner/project", "language": "python", "domain": "real repository source", "dataset": "code-realistic-v0.1",
-        "id": "python:example", "split": "evaluation", "repository": "owner/project", "commit": "a"*40,
-        "license": "MIT", "source_url": "https://github.com/owner/project/blob/"+"a"*40+"/source/example.py",
-        "language_evidence": {"method": "test"}, "dialect_status": "not independently verified"}
-    partition = tmp_path/"corpus/python.jsonl.gz"
+    row = {
+        "path": "source/example.py",
+        "text": text,
+        "sha256": sha256(raw),
+        "utf8_bytes": len(raw),
+        "size_band": "le1k",
+        "normalized_sha256": sha256(re.sub(r"\s+", " ", text).encode()),
+        "source_id": "owner/project",
+        "language": "python",
+        "domain": "real repository source",
+        "dataset": "code-realistic-v0.1",
+        "id": "python:example",
+        "split": "evaluation",
+        "repository": "owner/project",
+        "commit": "a" * 40,
+        "license": "MIT",
+        "source_url": "https://github.com/owner/project/blob/" + "a" * 40 + "/source/example.py",
+        "language_evidence": {"method": "test"},
+        "dialect_status": "not independently verified",
+    }
+    partition = tmp_path / "corpus/python.jsonl.gz"
     write_jsonl(partition, [row])
     original = partition.read_bytes()
-    index = tmp_path/"corpus/file-index.jsonl.gz"
+    index = tmp_path / "corpus/file-index.jsonl.gz"
     write_jsonl(index, [{k: v for k, v in row.items() if k != "text"}])
-    write_json(tmp_path/"corpus/manifest.json", {"files": 1, "quota_complete": False, "file_index_sha256": file_hash(index),
-        "partitions": [{"path": "corpus/python.jsonl.gz", "sha256": file_hash(partition), "documents": 1}]})
+    write_json(
+        tmp_path / "corpus/manifest.json",
+        {
+            "files": 1,
+            "quota_complete": False,
+            "file_index_sha256": file_hash(index),
+            "partitions": [{"path": "corpus/python.jsonl.gz", "sha256": file_hash(partition), "documents": 1}],
+        },
+    )
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
         info = tarfile.TarInfo("project-commit/source/example.py")
@@ -95,11 +132,14 @@ def test_frozen_restore_reproduces_original_partition_bytes(tmp_path, monkeypatc
 
     @contextmanager
     def fake_get(url, **kwargs):
-        assert url.endswith("/"+"a"*40)
+        assert url.endswith("/" + "a" * 40)
+
         class Response:
             def raise_for_status(self):
                 pass
+
             raw = io.BytesIO(buffer.getvalue())
+
         yield Response()
 
     monkeypatch.setattr(requests, "get", fake_get)

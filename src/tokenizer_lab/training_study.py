@@ -1,4 +1,5 @@
 """Publish saved model-training evidence without starting model or tokenizer runs."""
+
 from __future__ import annotations
 
 import ast
@@ -13,10 +14,17 @@ from .io import ROOT, file_hash, read_json, write_json
 from .learning_scores import SCORE_FIELDS, add_learning_scores
 
 PROFILES = {
-    "V4": "gemma3_parent", "V4.1.1": "gemma4", "V4.2.2": "o200k",
-    "V4.3.1": "bloom", "V4.4.1": "llama3", "V4.5.1": "qwen3",
-    "V4.6.1": "deepseek_v3_base", "V4.7.1": "minimax_m3",
-    "V4.8.1": "glm47_flash", "V4.9.1": "kimi_k3", "V4.10.1": "qwen25",
+    "V4": "gemma3_parent",
+    "V4.1.1": "gemma4",
+    "V4.2.2": "o200k",
+    "V4.3.1": "bloom",
+    "V4.4.1": "llama3",
+    "V4.5.1": "qwen3",
+    "V4.6.1": "deepseek_v3_base",
+    "V4.7.1": "minimax_m3",
+    "V4.8.1": "glm47_flash",
+    "V4.9.1": "kimi_k3",
+    "V4.10.1": "qwen25",
 }
 REPO = "https://github.com/godkdf/Shinning-Tokens/blob/main/"
 
@@ -27,7 +35,11 @@ def notebook_config(path):
         if cell["cell_type"] != "code" or "PROGRAM_SOURCE =" not in "".join(cell["source"]):
             continue
         for node in ast.parse("".join(cell["source"])).body:
-            if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "CONFIG":
+            if (
+                isinstance(node, ast.Assign)
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id == "CONFIG"
+            ):
                 return ast.literal_eval(node.value)
     raise ValueError("Training notebook CONFIG is missing: " + path.name)
 
@@ -57,9 +69,15 @@ def build(root: Path = ROOT):
         if not related:
             expected_reference = spec.get("repo") or spec.get("encoding")
             if config["tokenizer_reference"] != expected_reference:
-                alias = next((entry for entry in spec.get("aliases", [])
-                    if entry["repo"] == config["tokenizer_reference"] and
-                    entry["revision"] == config["tokenizer_revision"]), None)
+                alias = next(
+                    (
+                        entry
+                        for entry in spec.get("aliases", [])
+                        if entry["repo"] == config["tokenizer_reference"]
+                        and entry["revision"] == config["tokenizer_revision"]
+                    ),
+                    None,
+                )
                 if not alias or alias.get("file_sha256") != spec.get("sha256"):
                     raise ValueError("Training result belongs to a different tokenizer: " + identifier)
                 # An alias name is insufficient: require its exact pinned revision and
@@ -76,31 +94,52 @@ def build(root: Path = ROOT):
                 raise ValueError("Training tokenizer revision differs: " + identifier)
         if row["model_parameters"] != 100326016 + row["model_rows"] * 640:
             raise ValueError("Training vocabulary/model size differs: " + identifier)
-        published.append({**row, "profile_id": identifier,
-            "profile_match": "related_unverified" if related else "recorded_tokenizer",
-            "profile_match_note": (
-                "Related Gemma 3 run using google/gemma-3-270m. The lab profile is a reconstructed "
-                "google/gemma-3-1b-pt parent; exact artifact parity with this run is unverified."
-                if related else "Mapped to this registry entry's recorded tokenizer, not to every model or family alias."),
-            "training_tokenizer_reference": config["tokenizer_reference"],
-            "training_tokenizer_revision_requested": config["tokenizer_revision"],
-            "training_budget_seconds": config["training_seconds"],
-            "evidence_url": REPO + (source / row["evidence_path"]).relative_to(root).as_posix(),
-            "notebook_url": REPO + notebook.relative_to(root).as_posix(),
-            "evidence_precision": "displayed rounded values" if row["evidence_kind"] == "cell_output" else "machine-readable report values"})
+        published.append(
+            {
+                **row,
+                "profile_id": identifier,
+                "profile_match": "related_unverified" if related else "recorded_tokenizer",
+                "profile_match_note": (
+                    "Related Gemma 3 run using google/gemma-3-270m. The lab profile is a reconstructed "
+                    "google/gemma-3-1b-pt parent; exact artifact parity with this run is unverified."
+                    if related
+                    else "Mapped to this registry entry's recorded tokenizer, not to every model or family alias."
+                ),
+                "training_tokenizer_reference": config["tokenizer_reference"],
+                "training_tokenizer_revision_requested": config["tokenizer_revision"],
+                "training_budget_seconds": config["training_seconds"],
+                "evidence_url": REPO + (source / row["evidence_path"]).relative_to(root).as_posix(),
+                "notebook_url": REPO + notebook.relative_to(root).as_posix(),
+                "evidence_precision": "displayed rounded values"
+                if row["evidence_kind"] == "cell_output"
+                else "machine-readable report values",
+            }
+        )
         if alias_sha256:
-            published[-1].update(training_tokenizer_sha256=alias_sha256,
-                profile_match_note="Recorded " + config["tokenizer_reference"] + " tokenizer.json matches the lab's " +
-                expected_reference + " artifact by SHA256. Plain-text tokenizer identity only; upstream model quality and chat wrappers are not equated.")
+            published[-1].update(
+                training_tokenizer_sha256=alias_sha256,
+                profile_match_note="Recorded "
+                + config["tokenizer_reference"]
+                + " tokenizer.json matches the lab's "
+                + expected_reference
+                + " artifact by SHA256. Plain-text tokenizer identity only; upstream model quality and chat wrappers are not equated.",
+            )
     if len({row["profile_id"] for row in published}) != len(published):
         raise ValueError("Duplicate profile training result")
     learning_scores = add_learning_scores(published, root)
     manifest = read_json(source / "evidence-manifest.json")
     payload = {
-        "schema_version": "1.0", "study_id": "gemma-v4-tokenizer-training", "updated": "2026-11-27",
-        "hardware": "1 × TPU v5e-1", "training_budget_seconds": 1200,
-        "backbone": "Gemma3_270M", "backbone_parameters": 100326016, "hidden_size": 640,
-        "corpus_target_mib": 256, "evaluation_context_tokens": 1024, "evaluation_languages": 16,
+        "schema_version": "1.0",
+        "study_id": "gemma-v4-tokenizer-training",
+        "updated": "2026-11-27",
+        "hardware": "1 × TPU v5e-1",
+        "training_budget_seconds": 1200,
+        "backbone": "Gemma3_270M",
+        "backbone_parameters": 100326016,
+        "hidden_size": 640,
+        "corpus_target_mib": 256,
+        "evaluation_context_tokens": 1024,
+        "evaluation_languages": 16,
         "runs": published,
         "learning_scores": learning_scores,
         "limitations": [
@@ -114,9 +153,12 @@ def build(root: Path = ROOT):
             "Gemma 3 is a related run; parity with the lab's reconstructed parent artifact is not verified.",
             "Unrelated family profiles do not inherit a training result. Recorded artifact aliases require matching pinned revision and tokenizer hash. Results describe the tokenizer and Gemma backbone, not upstream pretrained model quality.",
         ],
-        "provenance": {"comparison_sha256": file_hash(source / "comparison.json"),
-            "parser_sha256": file_hash(builder), "evidence_manifest_sha256": file_hash(source / "evidence-manifest.json"),
-            "evidence_files": manifest["files"]},
+        "provenance": {
+            "comparison_sha256": file_hash(source / "comparison.json"),
+            "parser_sha256": file_hash(builder),
+            "evidence_manifest_sha256": file_hash(source / "evidence-manifest.json"),
+            "evidence_files": manifest["files"],
+        },
     }
     destination = root / "site/data/model-training"
     destination.mkdir(parents=True, exist_ok=True)
@@ -134,5 +176,9 @@ def build(root: Path = ROOT):
         writer.writerow({**row, **{key: scores.get(row["version"], {}).get(key, "") for key in SCORE_FIELDS}})
     (destination / "comparison.csv").write_text(buffer.getvalue())
     shutil.copyfile(root / "docs/MODEL_TRAINING.md", destination / "guide.md")
-    return {"status": "completed", "runs": len(published), "related_profiles": sum(r["profile_match"] == "related_unverified" for r in published),
-        "path": str(destination)}
+    return {
+        "status": "completed",
+        "runs": len(published),
+        "related_profiles": sum(r["profile_match"] == "related_unverified" for r in published),
+        "path": str(destination),
+    }

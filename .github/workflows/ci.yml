@@ -138,9 +138,11 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
       - run: uv build
-      # Software bill of materials for the release artifacts.
-      - run: uvx --from cyclonedx-bom cyclonedx-py environment --output-file dist/sbom.json
       - run: uvx twine check dist/*
+      # SBOM for the installed environment. Kept out of dist/ so `twine check`
+      # only ever sees distributions.
+      - run: uv sync --frozen --extra test
+      - run: uvx --from cyclonedx-bom cyclonedx-py environment --output-file sbom.json
       # The wheel must start the CLI from any directory, not just the checkout.
       - run: uv venv /tmp/wheel-check
       # --no-deps: this job checks packaging and the entry point, not the

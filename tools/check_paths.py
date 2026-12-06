@@ -36,6 +36,8 @@ TEXT_SUFFIXES = {
     ".css",
 }
 MARKERS = ("/Users/", "/home/runner/")
+# This file and its baseline spell the markers out on purpose.
+SKIP = {"tools/check_paths.py", "tools/path_scrub_baseline.json"}
 
 
 def tracked_files():
@@ -47,7 +49,7 @@ def count_markers():
     found = Counter()
     for name in tracked_files():
         path = ROOT / name
-        if path.suffix not in TEXT_SUFFIXES or not path.is_file():
+        if name in SKIP or path.suffix not in TEXT_SUFFIXES or not path.is_file():
             continue
         text = path.read_text(errors="ignore")
         hits = sum(text.count(marker) for marker in MARKERS)

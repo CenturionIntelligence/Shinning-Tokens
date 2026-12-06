@@ -46,3 +46,4 @@ experiments/gemma-270m-colab/v4_10_1/
 .coverage
 .coverage.*
 htmlcov/
+/sbom.json

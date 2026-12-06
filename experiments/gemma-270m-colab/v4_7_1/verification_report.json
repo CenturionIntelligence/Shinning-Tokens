@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "validation_scope": "Static checks and CPU tokenizer/NFC view/packing/scoring only",
+  "device_tests_executed": false,
+  "model_training_executed": false,
+  "dependency_pins_unchanged": true,
+  "model_controller_optimizer_profile_unchanged": true,
+  "tokenizer_texts": 75,
+  "added_spellings": 61,
+  "native_ids": 200061,
+  "model_rows": 200064,
+  "parameters": 228366976,
+  "packing": [
+    {
+      "context": 1024,
+      "split": "train",
+      "normalized_bytes": 43511,
+      "text_tokens": 7064
+    },
+    {
+      "context": 1024,
+      "split": "in_mix",
+      "normalized_bytes": 43525,
+      "text_tokens": 7092
+    },
+    {
+      "context": 1024,
+      "split": "wiki",
+      "normalized_bytes": 43497,
+      "text_tokens": 7064
+    },
+    {
+      "context": 2048,
+      "split": "train",
+      "normalized_bytes": 43511,
+      "text_tokens": 7064
+    },
+    {
+      "context": 2048,
+      "split": "in_mix",
+      "normalized_bytes": 43525,
+      "text_tokens": 7092
+    },
+    {
+      "context": 2048,
+      "split": "wiki",
+      "normalized_bytes": 43497,
+      "text_tokens": 7064
+    }
+  ],
+  "normalization_source_unchanged": true,
+  "normalized_view_cache_reused": true,
+  "normalization_collision_rejected": true,
+  "bpb_denominator": "PASS: 10 bits / 2 normalized bytes = 5 BPB",
+  "normalization_byte_change": {
+    "train": -1,
+    "in_mix": -1,
+    "wiki": -1
+  },
+  "jax_imported": false,
+  "notebook_sha256": "13ed64080f5909a78e20e7b89343ea31de81fe7212e0303299581bd2b9a74970",
+  "runner_sha256": "a9d39901290504689ea4ecde143ed06258e9354f42fd5274adaf341c68ca05f9"
+}

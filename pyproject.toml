@@ -22,6 +22,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]
+dev = ["ruff>=0.14", "pyright>=1.1", "coverage[toml]>=7.10", "pre-commit>=4"]
 transfer = ["safetensors>=0.6,<1"]
 
 [project.scripts]
@@ -36,3 +37,39 @@ packages = ["src/tokenizer_lab"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: needs tokenizer assets",
+  "network: loopback or network access",
+]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# E501 stays off: the formatter cannot split the remaining 121 long strings and
+# comments, and rewriting them would bury real review. Revisit in a later phase.
+ignore = ["E501"]
+# Typography and corpus text that legitimately uses non-ASCII look-alikes:
+# "×" in report tables, "–"/"−" in ranges and the number regex, and the CJK,
+# Arabic and Greek sample strings that the tokenizer corpora must contain.
+allowed-confusables = ["×", "–", "−", "α", "，", "ا"]
+
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.11"
+typeCheckingMode = "basic"
+reportMissingImports = "none"
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+# Ratchet from the 2026-12-06 measured baseline of 35%; raise as tests land.
+fail_under = 34
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "configs", "docs", "README.md", "LICENSE", "CHANGELOG.md", "BENCHMARK.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD_PARTY.md", "CITATION.cff", "pyproject.toml", "uv.lock"]

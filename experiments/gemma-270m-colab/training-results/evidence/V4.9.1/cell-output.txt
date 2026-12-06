@@ -1,0 +1,1173 @@
+ 
+
+
+Measurement
+Result
+
+
+
+Version / model parameters
+V4.9.1 / 205,185,536
+
+
+Tokenizer / native vocabulary IDs
+moonshotai/Kimi-K3 / 163,840
+
+
+Tied embedding/head rows × width
+163,843 × 640
+
+
+Parameter change from V4
+-62915200
+
+
+Final batches: short / long
+3 × 1,024 / 2 × 2,048
+
+
+Discovery trigger / actual start update
+1,000, or memory failure / 1000
+
+
+Discovery updates / maximum
+64 / 256
+
+
+Short / long scored tokens
+{'long': 17874162, 'short': 55407999}
+
+
+Compilation seconds inside training
+109.654
+
+
+Training / learning / performance
+PASS / PASS / FAIL
+
+
+Profiling requirements / telemetry
+FAIL / PARTIAL
+
+
+Actual training seconds
+1,200.031
+
+
+Updates / useful tokens
+22,419 / 73,282,161
+
+
+Useful tokens/s
+61,066.9
+
+
+Attributed original bytes/s
+246,741.3
+
+
+Useful occupancy
+99.98%
+
+
+Initial → final FineWiki macro BPB
+5.512373 → 1.828441
+
+
+Initial → final in-mixture pooled BPB
+4.246329 → 1.470891
+
+
+Compilation / initial eval / final eval seconds
+192.14 / 2.71 / 2.58
+
+
+Weights save and file-check seconds
+15.160
+
+
+Checkpoint restoration check
+Disabled as requested
+
+
+Whole notebook through report seconds
+2,242.826
+
+
+Estimated training / total CU at 2.92/hour
+0.97336 / 1.81918
+
+
+
+
+Measurement
+Result
+
+
+
+Reported device capacity GiB
+15.748
+
+
+Sampled maximum active GiB / % capacity
+5.550 / 35.241%
+
+
+Training allocator peak % / scope
+35.241% / isolated_new_high_water_mark
+
+
+Compiler + inactive context/evaluation estimate % capacity
+71.067% (estimate)
+
+
+Memory sampling overhead ms
+5.874
+
+Memory limits: Synchronized samples can miss temporary peaks. Lifetime counters include earlier phases unless a new peak was reached during training. Allocator counters may not expose every runtime-owned buffer. Reserved pool bytes are not active tensor bytes; compiler estimates are separate.
+
+
+
+Measurement
+Result
+
+
+
+device_idle_time
+1.300%
+
+
+host_idle_time
+UNAVAILABLE: XProf host-op idle accounting does not establish Python/CPU idle or blocked dispatch time. See separately measured host wait and dispatch gaps.
+
+
+matrix_unit_utilization
+UNAVAILABLE: No supported TPU utilization-counter message was exported. Default zeros are not measurements; inspect raw-counter audit. Runtime cause is not established.
+
+
+memory_bandwidth_utilization
+UNAVAILABLE: No supported TPU utilization-counter message was exported. Default zeros are not measurements; inspect raw-counter audit. Runtime cause is not established.
+
+
+
+
+Operation category
+ms/update
+Accounted operation time %
+
+
+
+attention
+13.438
+24.870
+
+
+cross_entropy
+1.611
+2.981
+
+
+mlp
+9.331
+17.270
+
+
+optimizer_updates
+7.208
+13.340
+
+
+other_or_fused
+8.279
+15.323
+
+
+vocabulary_projection
+14.165
+26.216
+
+Operation timing scope: Summed HLO self-time over profiled device cores; includes forward/backward; excludes idle. Not elapsed wall time.
+Host enqueue/wait/gaps: {
+  "between_dispatch_wall_ms": 5.407510000168259,
+  "enqueue_wall_ms": 13.04873899971426,
+  "note": "Host wall-clock durations around enqueue and synchronous completion APIs, including API overhead. These are not OS CPU-idle percentages; synchronization can overlap TPU execution.",
+  "synchronization_call_percent_of_window": 98.90736891043089,
+  "synchronization_call_wall_ms": 1738.073111000631
+}
+
+
+
+Measurement
+Result
+
+
+
+ESTIMATED compute TFLOP/s / % peak
+105.04 / 51.82%
+
+
+ESTIMATED HBM GiB/s / % peak
+455.02 / 59.64%
+
+
+Diagnostic updates / total diagnostic seconds
+32 / 39.37
+
+Compiler FLOP/byte costs divided by observed duration. Not hardware-counter measurements or MXU busy time. Estimates may exceed physical peak; never clamp them.
+
+
+
+FineWiki language
+Initial BPB
+Final BPB
+Change
+
+
+
+arb_Arab
+5.006745
+1.483904
+-3.522842
+
+
+cmn_Hani
+4.953053
+2.228706
+-2.724347
+
+
+deu_Latn
+6.905451
+1.755710
+-5.149741
+
+
+eng_Latn
+3.925466
+1.519707
+-2.405759
+
+
+fra_Latn
+5.772315
+1.911507
+-3.860808
+
+
+hin_Deva
+4.062385
+1.042415
+-3.019970
+
+
+ibo_Latn
+6.231168
+2.186012
+-4.045156
+
+
+jpn_Jpan
+5.080489
+1.589959
+-3.490530
+
+
+por_Latn
+5.093350
+1.862974
+-3.230376
+
+
+rus_Cyrl
+4.243759
+1.735480
+-2.508279
+
+
+sot_Latn
+5.956584
+2.037594
+-3.918990
+
+
+spa_Latn
+5.055991
+1.786180
+-3.269811
+
+
+swh_Latn
+6.373363
+1.823967
+-4.549397
+
+
+tsn_Latn
+6.158433
+1.888707
+-4.269726
+
+
+xho_Latn
+6.638958
+2.267467
+-4.371491
+
+
+zul_Latn
+6.740462
+2.134764
+-4.605698
+
+Historical comparison: {
+  "bpb_difference_from_reference": null,
+  "controlled_same_budget_comparison": false,
+  "current_batch": 3,
+  "current_budget_seconds": 1200.0,
+  "current_corpus": "expanded 256 MiB",
+  "current_sequence_length": 1024,
+  "current_training_contexts": [
+    1024,
+    2048
+  ],
+  "note": "Descriptive historical comparison only. Corpus, language coverage, batch schedule, training context and duration differ. BPB and throughput do not isolate implementation efficiency.",
+  "reference_batch": 2,
+  "reference_finewiki_macro_bpb": 2.9347027242183685,
+  "reference_sequence_length": 1024,
+  "reference_tokens_per_second": 45734.29605429257,
+  "reference_training_seconds": 60.014611282999795,
+  "reference_version": "V3.5",
+  "same_evaluation_context_length": true,
+  "same_tokenizer_and_corpus": false,
+  "throughput_ratio_to_reference": null
+}
+Required measurements: {
+  "host_and_device_idle_time": "FAIL",
+  "matrix_unit_utilization": "FAIL",
+  "memory_bandwidth_utilization": "FAIL",
+  "operation_timings": "PASS",
+  "training_memory": "PASS"
+}
+Training requirements: {
+  "V4.9.1-001_ONE_ATTEMPT": "PASS",
+  "V4.9.1-002_ONE_V5E": "PASS",
+  "V4.9.1-003_SOURCE_PINS": "PASS",
+  "V4.9.1-004_FROZEN_CORPUS": "PASS",
+  "V4.9.1-005_SPLIT_SEPARATION": "PASS",
+  "V4.9.1-006_LOSSLESS_TOKENIZATION": "PASS",
+  "V4.9.1-007_INTACT_PACKING": "PASS",
+  "V4.9.1-008_NATIVE_ATTENTION_MASK": "PASS",
+  "V4.9.1-009_RESIDENT_INPUTS": "PASS",
+  "V4.9.1-010_GEMMA_BACKBONE": "PASS",
+  "V4.9.1-011_OPTIMIZER_ROUTING": "PASS",
+  "V4.9.1-012_TIMED_DISPATCH": "PASS",
+  "V4.9.1-013_DISPATCH_BOUND": "PASS",
+  "V4.9.1-014_FINITE_UPDATES": "PASS",
+  "V4.9.1-015_ZERO_EXTRA_UPDATES": "PASS",
+  "V4.9.1-016_FIXED_EVALUATION": "PASS",
+  "V4.9.1-017_WEIGHTS_ARTIFACT": "PASS",
+  "V4.9.1-018_CHANGED_WEIGHTS": "PASS",
+  "V4.9.1-019_MINIMUM_UPDATES": "PASS",
+  "V4.9.1-020_BYTE_ACCOUNTING": "PASS",
+  "V4.9.1-021_DOWNLOAD_BOUND": "PASS",
+  "V4.9.1-022_PREFIX_CACHE": "PASS",
+  "V4.9.1-023_MERGE_ORDER": "PASS",
+  "V4.9.1-024_SOURCE_COMPLETE": "PASS",
+  "V4.9.1-025_NATIVE_TRAINING": "PASS",
+  "V4.9.1-026_COMBINED_EVALUATOR": "PASS",
+  "V4.9.1-027_CPU_ACCOUNTING": "PASS",
+  "V4.9.1-028_WEIGHTS_ONLY": "PASS",
+  "V4.9.1-029_NO_RESTORE_CHECK": "PASS",
+  "V4.9.1-030_INITIAL_BATCHES": "PASS",
+  "V4.9.1-031_TOKEN_SCHEDULE": "PASS",
+  "V4.9.1-032_CONTEXT_CURSORS": "PASS",
+  "V4.9.1-033_DELAYED_BOUNDED_DISCOVERY": "PASS",
+  "V4.9.1-034_LOCKED_BATCHES": "PASS",
+  "V4.9.1-035_COMPILE_TRIGGER": "PASS"
+}
+Performance targets: {
+  "notebook_seconds_at_most_1800": false,
+  "occupancy_at_least_95_percent": true,
+  "pretraining_compilation_seconds_at_most_180": false,
+  "throughput_at_least_v35_reference": true
+}
+Timed source byte shares: {
+  "code_cpp": 0.0199359671292914,
+  "code_html": 0.005183093565413082,
+  "code_java": 0.019198716227393605,
+  "code_javascript": 0.01482687626551729,
+  "code_python": 0.029653225677189393,
+  "code_rust": 0.010013536158644717,
+  "dclm": 0.1487822830453522,
+  "math": 0.050932281725853505,
+  "multilingual_web": 0.3006271134564693,
+  "pdf_edu": 0.24987863279995212,
+  "translations": 0.049942451686945145,
+  "web_edu": 0.10102582226197822,
+  "wiki_holdout": 0.0
+}
+Timed language byte shares: {
+  "arb_Arab": 0.04183619061596435,
+  "cmn_Hani": 0.03530747855726803,
+  "deu_Latn": 0.017066653543052594,
+  "eng_Latn": 0.6721893693200808,
+  "fra_Latn": 0.031654513780804576,
+  "hin_Deva": 0.04454876180599257,
+  "ibo_Latn": 0.010032246224685239,
+  "jpn_Jpan": 0.024635300792241608,
+  "por_Latn": 0.015329832560647008,
+  "rus_Cyrl": 0.024942169516183832,
+  "sot_Latn": 0.008241041091837318,
+  "spa_Latn": 0.020160427130949368,
+  "swh_Latn": 0.024565006331128358,
+  "tsn_Latn": 0.00968297589801039,
+  "xho_Latn": 0.010078889676325246,
+  "zul_Latn": 0.00972914315482879
+}
+Artifacts: /content/drive/MyDrive/ShiningGem/colab-v5e1/V4.9.1/20261025T193921Z-73a1f794
+Batch decisions: [
+  {
+    "action": "increase",
+    "additional_observed_resident_bytes": 666287864,
+    "allocator_snapshot": {
+      "active_percent": 31.97545258746831,
+      "bytes_in_use": 5406836736,
+      "bytes_limit": 16909336064,
+      "bytes_reserved": 5108777984,
+      "peak_bytes_in_use": 5406842368,
+      "peak_bytes_reserved": 5108777984,
+      "reserved_percent": 30.21276509416946,
+      "training_elapsed_seconds": 45.81383266600005
+    },
+    "at_update": 1016,
+    "batch": 3,
+    "candidate_compiler_peak_plus_other_resident_bytes": 12118897664,
+    "decision_complete_seconds": 85.023991927,
+    "device_capacity_bytes": 16909336064,
+    "discovery_updates": 16,
+    "dispatch_seconds": 0.7141942910000125,
+    "elapsed_seconds": 45.81383266600005,
+    "mode": "short",
+    "next_candidate_batch": 4,
+    "previous_selected_tokens_per_second": null,
+    "projected_next_peak_bytes": 12427504298,
+    "reason": "Measure the next admitted batch using real training updates.",
+    "selected_batch": 3,
+    "tokens_per_second": 68820.20847741436,
+    "window_tokens": 49151,
+    "window_updates": 16
+  },
+  {
+    "action": "increase",
+    "additional_observed_resident_bytes": 666131192,
+    "allocator_snapshot": {
+      "active_percent": 31.97545258746831,
+      "bytes_in_use": 5406836736,
+      "bytes_limit": 16909336064,
+      "bytes_reserved": 5108777984,
+      "peak_bytes_in_use": 5406842880,
+      "peak_bytes_reserved": 5108777984,
+      "reserved_percent": 30.21276509416946,
+      "training_elapsed_seconds": 86.05255666100015
+    },
+    "at_update": 1032,
+    "batch": 1,
+    "candidate_compiler_peak_plus_other_resident_bytes": 12683071488,
+    "decision_complete_seconds": 123.52482652900017,
+    "device_capacity_bytes": 16909336064,
+    "discovery_updates": 32,
+    "dispatch_seconds": 1.0203265560001,
+    "elapsed_seconds": 86.05255666100015,
+    "mode": "long",
+    "next_candidate_batch": 2,
+    "previous_selected_tokens_per_second": null,
+    "projected_next_peak_bytes": 17842048102,
+    "reason": "Measure the next admitted batch using real training updates.",
+    "selected_batch": 1,
+    "tokens_per_second": 32115.208417643877,
+    "window_tokens": 32768,
+    "window_updates": 16
+  },
+  {
+    "action": "lock",
+    "at_update": 1048,
+    "batch": 4,
+    "decision_complete_seconds": 124.50297494300003,
+    "discovery_updates": 48,
+    "dispatch_seconds": 0.9662235049997889,
+    "elapsed_seconds": 124.50040586299997,
+    "mode": "short",
+    "previous_selected_tokens_per_second": 68820.20847741436,
+    "reason": "Larger batch did not improve useful dispatch tokens/s by at least 2%.",
+    "selected_batch": 3,
+    "tokens_per_second": 67765.89439315523,
+    "window_tokens": 65477,
+    "window_updates": 16
+  },
+  {
+    "action": "lock",
+    "additional_observed_resident_bytes": 1218280696,
+    "allocator_snapshot": {
+      "active_percent": 35.240805537520124,
+      "bytes_in_use": 5958986240,
+      "bytes_limit": 16909336064,
+      "bytes_reserved": 7154287616,
+      "peak_bytes_in_use": 5958991872,
+      "peak_bytes_reserved": 7154287616,
+      "reserved_percent": 42.3096896822075,
+      "training_elapsed_seconds": 125.5664388560001
+    },
+    "at_update": 1064,
+    "batch": 2,
+    "candidate_compiler_peak_plus_other_resident_bytes": 16645556736,
+    "decision_complete_seconds": 158.59687723399998,
+    "device_capacity_bytes": 16909336064,
+    "discovery_updates": 64,
+    "dispatch_seconds": 1.0539994840000873,
+    "elapsed_seconds": 125.5664388560001,
+    "mode": "long",
+    "previous_selected_tokens_per_second": 32115.208417643877,
+    "projected_next_peak_bytes": 17237147289,
+    "reason": "Candidate executable exceeds the memory budget or has no estimate; never executed.",
+    "selected_batch": 2,
+    "tokens_per_second": 62166.064589832924,
+    "window_tokens": 65523,
+    "window_updates": 16
+  }
+]
+Context transitions: [
+  {
+    "batch": 3,
+    "cycle": 0,
+    "elapsed_seconds": 2.200001745222835e-07,
+    "long_batch": 1,
+    "mode": "short",
+    "phase": "initial_batches",
+    "short_batch": 3,
+    "tokens": 0,
+    "update": 0
+  },
+  {
+    "batch": 1,
+    "cycle": 0,
+    "elapsed_seconds": 43.684934892,
+    "long_batch": 1,
+    "mode": "long",
+    "phase": "initial_batches",
+    "short_batch": 3,
+    "tokens": 3000568,
+    "update": 977
+  },
+  {
+    "batch": 3,
+    "cycle": 0,
+    "elapsed_seconds": 45.08936346600012,
+    "long_batch": 1,
+    "mode": "short",
+    "phase": "discovery",
+    "short_batch": 3,
+    "tokens": 3047622,
+    "update": 1000
+  },
+  {
+    "batch": 1,
+    "cycle": 0,
+    "elapsed_seconds": 85.03220945500016,
+    "long_batch": 1,
+    "mode": "long",
+    "phase": "discovery",
+    "short_batch": 3,
+    "tokens": 3096773,
+    "update": 1016
+  },
+  {
+    "batch": 4,
+    "cycle": 0,
+    "elapsed_seconds": 123.53416366800002,
+    "long_batch": 1,
+    "mode": "short",
+    "phase": "discovery",
+    "short_batch": 3,
+    "tokens": 3129541,
+    "update": 1032
+  },
+  {
+    "batch": 2,
+    "cycle": 0,
+    "elapsed_seconds": 124.51241780100008,
+    "long_batch": 1,
+    "mode": "long",
+    "phase": "discovery",
+    "short_batch": 3,
+    "tokens": 3195018,
+    "update": 1048
+  },
+  {
+    "batch": 2,
+    "cycle": 0,
+    "elapsed_seconds": 158.62569326100015,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 3260541,
+    "update": 1064
+  },
+  {
+    "batch": 3,
+    "cycle": 1,
+    "elapsed_seconds": 170.30792340000016,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 4001891,
+    "update": 1245
+  },
+  {
+    "batch": 2,
+    "cycle": 1,
+    "elapsed_seconds": 214.07235625800013,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 7002737,
+    "update": 2222
+  },
+  {
+    "batch": 3,
+    "cycle": 2,
+    "elapsed_seconds": 229.74623601200005,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 8002093,
+    "update": 2466
+  },
+  {
+    "batch": 2,
+    "cycle": 2,
+    "elapsed_seconds": 273.5360289930002,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 11002836,
+    "update": 3443
+  },
+  {
+    "batch": 3,
+    "cycle": 3,
+    "elapsed_seconds": 289.21508455000003,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 12001996,
+    "update": 3687
+  },
+  {
+    "batch": 2,
+    "cycle": 3,
+    "elapsed_seconds": 333.0036518690001,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 15002574,
+    "update": 4664
+  },
+  {
+    "batch": 3,
+    "cycle": 4,
+    "elapsed_seconds": 348.685954003,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 16001735,
+    "update": 4908
+  },
+  {
+    "batch": 2,
+    "cycle": 4,
+    "elapsed_seconds": 392.490766271,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 19002586,
+    "update": 5885
+  },
+  {
+    "batch": 3,
+    "cycle": 5,
+    "elapsed_seconds": 408.173520287,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 20001879,
+    "update": 6129
+  },
+  {
+    "batch": 2,
+    "cycle": 5,
+    "elapsed_seconds": 451.96991805200014,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 23002524,
+    "update": 7106
+  },
+  {
+    "batch": 3,
+    "cycle": 6,
+    "elapsed_seconds": 467.639218478,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 24001805,
+    "update": 7350
+  },
+  {
+    "batch": 2,
+    "cycle": 6,
+    "elapsed_seconds": 511.3945028600001,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 27002393,
+    "update": 8327
+  },
+  {
+    "batch": 3,
+    "cycle": 7,
+    "elapsed_seconds": 527.063790055,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 28001672,
+    "update": 8571
+  },
+  {
+    "batch": 2,
+    "cycle": 7,
+    "elapsed_seconds": 570.800177974,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 31002278,
+    "update": 9548
+  },
+  {
+    "batch": 3,
+    "cycle": 8,
+    "elapsed_seconds": 586.4710919910001,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 32001473,
+    "update": 9792
+  },
+  {
+    "batch": 2,
+    "cycle": 8,
+    "elapsed_seconds": 630.2334747600003,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 35002196,
+    "update": 10769
+  },
+  {
+    "batch": 3,
+    "cycle": 9,
+    "elapsed_seconds": 645.9188145450003,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 36001485,
+    "update": 11013
+  },
+  {
+    "batch": 2,
+    "cycle": 9,
+    "elapsed_seconds": 689.7230837420002,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 39002018,
+    "update": 11990
+  },
+  {
+    "batch": 3,
+    "cycle": 10,
+    "elapsed_seconds": 705.4074659900002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 40001263,
+    "update": 12234
+  },
+  {
+    "batch": 2,
+    "cycle": 10,
+    "elapsed_seconds": 749.225555774,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 43001923,
+    "update": 13211
+  },
+  {
+    "batch": 3,
+    "cycle": 11,
+    "elapsed_seconds": 764.9103546390002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 44001146,
+    "update": 13455
+  },
+  {
+    "batch": 2,
+    "cycle": 11,
+    "elapsed_seconds": 808.6561536240001,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 47001925,
+    "update": 14432
+  },
+  {
+    "batch": 3,
+    "cycle": 12,
+    "elapsed_seconds": 824.321707697,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 48001311,
+    "update": 14676
+  },
+  {
+    "batch": 2,
+    "cycle": 12,
+    "elapsed_seconds": 868.0679952810001,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 51001949,
+    "update": 15653
+  },
+  {
+    "batch": 3,
+    "cycle": 13,
+    "elapsed_seconds": 883.73107016,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 52001180,
+    "update": 15897
+  },
+  {
+    "batch": 2,
+    "cycle": 13,
+    "elapsed_seconds": 927.4693301040002,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 55001901,
+    "update": 16874
+  },
+  {
+    "batch": 3,
+    "cycle": 14,
+    "elapsed_seconds": 943.1517824480002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 56001200,
+    "update": 17118
+  },
+  {
+    "batch": 2,
+    "cycle": 14,
+    "elapsed_seconds": 986.9578232429999,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 59002049,
+    "update": 18095
+  },
+  {
+    "batch": 3,
+    "cycle": 15,
+    "elapsed_seconds": 1002.6407598680003,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 60001327,
+    "update": 18339
+  },
+  {
+    "batch": 2,
+    "cycle": 15,
+    "elapsed_seconds": 1046.45113537,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 63001796,
+    "update": 19316
+  },
+  {
+    "batch": 3,
+    "cycle": 16,
+    "elapsed_seconds": 1062.1392072990002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 64001027,
+    "update": 19560
+  },
+  {
+    "batch": 2,
+    "cycle": 16,
+    "elapsed_seconds": 1105.9562640049999,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 67001849,
+    "update": 20537
+  },
+  {
+    "batch": 3,
+    "cycle": 17,
+    "elapsed_seconds": 1121.6387247050002,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 68001194,
+    "update": 20781
+  },
+  {
+    "batch": 2,
+    "cycle": 17,
+    "elapsed_seconds": 1165.45574507,
+    "long_batch": 2,
+    "mode": "long",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 71002209,
+    "update": 21758
+  },
+  {
+    "batch": 3,
+    "cycle": 18,
+    "elapsed_seconds": 1181.143697691,
+    "long_batch": 2,
+    "mode": "short",
+    "phase": "locked_training",
+    "short_batch": 3,
+    "tokens": 72001424,
+    "update": 22002
+  }
+]
+Mixed diagnostic: 16 updates at 3x1024, then 16 at 2x2048. Category ms/update average these shapes; not per-context timings.
+Delayed batch discovery policy: {
+  "context_schedule": "3M short / 1M long cumulative tokens; discovery temporarily measures both contexts.",
+  "discovery": {
+    "both_locked": true,
+    "contexts": {
+      "long": {
+        "current_batch": 2,
+        "lock_reason": "Candidate executable exceeds the memory budget or has no estimate; never executed.",
+        "locked": true,
+        "observations": [
+          {
+            "accepted": true,
+            "batch": 1,
+            "dispatch_seconds": 1.0203265560001,
+            "tokens": 32768,
+            "tokens_per_second": 32115.208417643877,
+            "updates": 16
+          },
+          {
+            "accepted": true,
+            "batch": 2,
+            "dispatch_seconds": 1.0539994840000873,
+            "tokens": 65523,
+            "tokens_per_second": 62166.064589832924,
+            "updates": 16
+          }
+        ],
+        "selected_batch": 2,
+        "selected_tps": 62166.064589832924,
+        "window_seconds": 0.0,
+        "window_tokens": 0,
+        "window_updates": 0
+      },
+      "short": {
+        "current_batch": 4,
+        "lock_reason": "Larger batch did not improve useful dispatch tokens/s by at least 2%.",
+        "locked": true,
+        "observations": [
+          {
+            "accepted": true,
+            "batch": 3,
+            "dispatch_seconds": 0.7141942910000125,
+            "tokens": 49151,
+            "tokens_per_second": 68820.20847741436,
+            "updates": 16
+          },
+          {
+            "accepted": false,
+            "batch": 4,
+            "dispatch_seconds": 0.9662235049997889,
+            "tokens": 65477,
+            "tokens_per_second": 67765.89439315523,
+            "updates": 16
+          }
+        ],
+        "selected_batch": 3,
+        "selected_tps": 68820.20847741436,
+        "window_seconds": 0.0,
+        "window_tokens": 0,
+        "window_updates": 0
+      }
+    },
+    "discovery_updates": 64,
+    "finished_at_update": 1064,
+    "maximum_discovery_updates": 256,
+    "scope": "Largest measured reasonable batch within a bounded real-training search; not a proof of the physical OOM limit.",
+    "selected_batches": {
+      "long": 2,
+      "short": 3
+    },
+    "window_updates": 16
+  },
+  "discovery_enabled": true,
+  "discovery_start_after_updates": 1000,
+  "discovery_started": true,
+  "early_memory_trigger": false,
+  "initial_batches": {
+    "long": 1,
+    "short": 3
+  },
+  "memory_events": [],
+  "mode": "delayed_discovery",
+  "selected_batches": {
+    "long": 2,
+    "short": 3
+  },
+  "started_at_update": 1000
+}
+Encoding preparation: {
+  "cache_reused": false,
+  "encode_passes_this_run": 1,
+  "encoding_manifest": {
+    "byte_accounting": "Exact original UTF-8 token bytes, including native special spellings and partial UTF-8 fragments",
+    "cache_key": "e88a954a18ebf9055a24b2c6",
+    "domains": [
+      "pdf_edu",
+      "dclm",
+      "web_edu",
+      "multilingual_web",
+      "math",
+      "code_python",
+      "code_java",
+      "code_cpp",
+      "code_javascript",
+      "code_rust",
+      "code_html",
+      "translations",
+      "wiki_holdout"
+    ],
+    "encoding_seconds": 66.60535357200001,
+    "files": {
+      "in_mix/byte_weights.bin": "e6df9106248b12cad554716c431e21a961e6b43cbe460e7348d23a2131082013",
+      "in_mix/documents.jsonl": "527440d98e751569af801a3651b367606641083504ba014f336af7df298d39d8",
+      "in_mix/ids.bin": "6a613aa0b3a1b11a4ec05cfcb85c00df2905b579bccdf66a5b514e0684e0d2d0",
+      "train/byte_weights.bin": "74ed518dd07f73abe9b6a13aae5369a7ed361a8df71dbe633e87c179a50ac6af",
+      "train/documents.jsonl": "89e44ae50814f248257b4276ee3bf01cee6522f4988ebd85ccf4b88c4113509f",
+      "train/ids.bin": "dbd1ea4f7379d379fb435a66b032a5be0e17ce13d3f749b52011713e3c38ed5c",
+      "wiki/byte_weights.bin": "ed1bef6a6d28913903a29995a20186634f2378eac87d3c0359fabb27265fcca9",
+      "wiki/documents.jsonl": "a64612431faf51cfa2a2ee01748143bdcbf5bc3ade34596ad9894a8059df69d4",
+      "wiki/ids.bin": "aa36feef9077bb4f36f811720b420cf7d2309873836290dd89e44d3439cfb050"
+    },
+    "languages": [
+      "eng_Latn",
+      "fra_Latn",
+      "spa_Latn",
+      "por_Latn",
+      "cmn_Hani",
+      "arb_Arab",
+      "hin_Deva",
+      "swh_Latn",
+      "zul_Latn",
+      "xho_Latn",
+      "tsn_Latn",
+      "sot_Latn",
+      "rus_Cyrl",
+      "jpn_Jpan",
+      "deu_Latn",
+      "ibo_Latn"
+    ],
+    "raw_manifest_sha256": "fccf214d574ef8a33d34068efeeb6db4d9d813b4cd39ef4210133f7ce94be8f7",
+    "schema": "v491-kimi-k3-byte-document-encoding-1",
+    "splits": {
+      "in_mix": {
+        "documents": 299,
+        "encode_passes": 1,
+        "original_bytes": 1048569,
+        "roundtrip_verification_passes": 1,
+        "text_tokens": 256368
+      },
+      "train": {
+        "documents": 51131,
+        "encode_passes": 1,
+        "original_bytes": 268435449,
+        "roundtrip_verification_passes": 1,
+        "text_tokens": 66408765
+      },
+      "wiki": {
+        "documents": 820,
+        "encode_passes": 1,
+        "original_bytes": 1048572,
+        "roundtrip_verification_passes": 1,
+        "text_tokens": 332744
+      }
+    },
+    "text_encoding_policy": "Upstream direct text encoding with allowed_special=all and reference chunking; no automatic BOS/EOS or chat template",
+    "tokenizer_sha256": "9c66801f871a14ec4a9eb9048c5ab31abf34a9974a84eccb81ee8e50de51688e"
+  },
+  "schema": "v491-kimi-k3-byte-document-encoding-1",
+  "status": "available"
+}
+

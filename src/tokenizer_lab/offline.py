@@ -4,11 +4,10 @@ The build machine needs uv and network access once. Each kit contains its own
 hash-pinned CPython, wheel-installed native dependencies, selected input assets,
 compressed benchmark partitions, and the browser UI. No model weights are used.
 """
+
 from __future__ import annotations
 
 import argparse
-from email.parser import Parser
-import hashlib
 import json
 import os
 import platform
@@ -19,9 +18,10 @@ import tarfile
 import tempfile
 import time
 import tomllib
-import urllib.request
 import urllib.parse
+import urllib.request
 import zipfile
+from email.parser import Parser
 from pathlib import Path, PurePosixPath
 
 from .io import ROOT, file_hash, read_json, read_jsonl, write_json
@@ -30,7 +30,9 @@ from .io import ROOT, file_hash, read_json, read_jsonl, write_json
 def host_target():
     machine = platform.machine().lower()
     arch = "arm64" if machine in ("arm64", "aarch64") else "x86_64" if machine in ("amd64", "x86_64") else machine
-    system = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}.get(platform.system(), platform.system().lower())
+    system = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}.get(
+        platform.system(), platform.system().lower()
+    )
     return f"{system}-{arch}"
 
 
@@ -58,7 +60,9 @@ def _copy(root, kit, relative, *, sha256=None):
 
 
 def _selected(partition, languages, datasets):
-    return (languages is None or partition.get("language") in languages) and (datasets is None or partition.get("dataset") in datasets)
+    return (languages is None or partition.get("language") in languages) and (
+        datasets is None or partition.get("dataset") in datasets
+    )
 
 
 def _preflight(root, tokenizers, languages, datasets):
@@ -82,11 +86,18 @@ def _preflight(root, tokenizers, languages, datasets):
     partitions = catalog.get("partitions", [])
     available_languages = {p["language"] for p in partitions}
     available_datasets = {p["dataset"] for p in partitions}
-    for values, available, label in ((languages, available_languages, "language"), (datasets, available_datasets, "dataset")):
+    for values, available, label in (
+        (languages, available_languages, "language"),
+        (datasets, available_datasets, "dataset"),
+    ):
         unknown = set(values or ()) - available
         if unknown:
             raise ValueError(f"Unknown {label} IDs: {', '.join(sorted(unknown))}")
-    partitions = [p for p in partitions if _selected(p, None if languages is None else set(languages), None if datasets is None else set(datasets))]
+    partitions = [
+        p
+        for p in partitions
+        if _selected(p, None if languages is None else set(languages), None if datasets is None else set(datasets))
+    ]
     files = []
     for spec in entries:
         if spec["kind"] == "tiktoken":
@@ -104,13 +115,14 @@ def _preflight(root, tokenizers, languages, datasets):
             # Declared reference .py files are data, never imported or executed.
             # Catalog readiness requires these companions, including their hashes.
             for companion in spec.get("companions", []):
-                name=companion['file']
-                path=(asset_dir/name).relative_to(root).as_posix()
-                if path!=relative:files.append((path,companion['sha256']))
-            for name in ['provenance.json','ported-tokenizer.json']:
-                path=asset_dir/name
-                if path.is_file() and not any(path.relative_to(root).as_posix()==p for p,_ in files):
-                    files.append((path.relative_to(root).as_posix(),None))
+                name = companion["file"]
+                path = (asset_dir / name).relative_to(root).as_posix()
+                if path != relative:
+                    files.append((path, companion["sha256"]))
+            for name in ["provenance.json", "ported-tokenizer.json"]:
+                path = asset_dir / name
+                if path.is_file() and not any(path.relative_to(root).as_posix() == p for p, _ in files):
+                    files.append((path.relative_to(root).as_posix(), None))
     for partition in partitions:
         if not partition.get("sha256"):
             raise ValueError(f"Partition has no integrity hash: {partition.get('path')}")
@@ -136,7 +148,10 @@ def _runtime(root, target):
         raise FileNotFoundError(f"Pinned runtime is not cached: {cache}")
     cache.parent.mkdir(parents=True, exist_ok=True)
     partial = cache.with_suffix(".part")
-    url = spec.get("url") or f"https://github.com/astral-sh/python-build-standalone/releases/download/{config['release']}/{urllib.parse.quote(spec['filename'])}"
+    url = (
+        spec.get("url")
+        or f"https://github.com/astral-sh/python-build-standalone/releases/download/{config['release']}/{urllib.parse.quote(spec['filename'])}"
+    )
     request = urllib.request.Request(url, headers={"User-Agent": "Tokenizer-Lab-offline-builder/0.2"})
     try:
         with urllib.request.urlopen(request, timeout=120) as response, partial.open("wb") as output:
@@ -159,15 +174,21 @@ def _extract_runtime(archive, destination):
         # Linux terminfo includes names differing only by case and symlinks
         # that collide on default macOS filesystems during cross-packaging.
         # The HTTP/benchmark application does not use a terminal database.
-        members=[m for m in bundle.getmembers() if not m.name.startswith("python/share/terminfo/") and m.name!="python/share/terminfo"]
-        bundle.extractall(destination,members=members,filter="data")
+        members = [
+            m
+            for m in bundle.getmembers()
+            if not m.name.startswith("python/share/terminfo/") and m.name != "python/share/terminfo"
+        ]
+        bundle.extractall(destination, members=members, filter="data")
     (destination / "python").rename(destination / "runtime")
 
 
 def _uv(root):
     executable = shutil.which("uv")
     if not executable:
-        raise RuntimeError("Building offline kits requires uv on the build machine; launching a kit does not require uv")
+        raise RuntimeError(
+            "Building offline kits requires uv on the build machine; launching a kit does not require uv"
+        )
     return executable
 
 
@@ -175,8 +196,47 @@ def _dependencies(root, kit, spec):
     uv = _uv(root)
     requirements = kit / "requirements.lock.txt"
     cache = Path(os.environ.get("UV_CACHE_DIR", str(root / ".cache/offline/uv")))
-    subprocess.run([uv, "export", "--frozen", "--no-dev", "--no-editable", "--no-emit-project", "--no-header", "--format", "requirements.txt", "--cache-dir",str(cache),"--output-file", str(requirements)], cwd=root, check=True, stdout=subprocess.DEVNULL)
-    command = [uv, "pip", "install", "--target", str(kit / "vendor"), "--python-version", "3.12", "--python-platform", spec["python_platform"], "--only-binary", ":all:", "--require-hashes", "--link-mode", "copy", "--cache-dir", str(cache), "--requirements", str(requirements), "--no-python-downloads"]
+    subprocess.run(
+        [
+            uv,
+            "export",
+            "--frozen",
+            "--no-dev",
+            "--no-editable",
+            "--no-emit-project",
+            "--no-header",
+            "--format",
+            "requirements.txt",
+            "--cache-dir",
+            str(cache),
+            "--output-file",
+            str(requirements),
+        ],
+        cwd=root,
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    command = [
+        uv,
+        "pip",
+        "install",
+        "--target",
+        str(kit / "vendor"),
+        "--python-version",
+        "3.12",
+        "--python-platform",
+        spec["python_platform"],
+        "--only-binary",
+        ":all:",
+        "--require-hashes",
+        "--link-mode",
+        "copy",
+        "--cache-dir",
+        str(cache),
+        "--requirements",
+        str(requirements),
+        "--no-python-downloads",
+    ]
     if os.environ.get("TOKENIZER_LAB_OFFLINE") == "1":
         command.append("--offline")
     subprocess.run(command, cwd=root, check=True)
@@ -184,11 +244,27 @@ def _dependencies(root, kit, spec):
     wheels = []
     for metadata in sorted((kit / "vendor").glob("*.dist-info/METADATA")):
         package = Parser().parsestr(metadata.read_text(encoding="utf-8"))
-        tags = {line[5:] for line in (metadata.parent / "WHEEL").read_text(encoding="utf-8").splitlines() if line.startswith("Tag: ")}
-        locked = next((p for p in lock["package"] if p["name"].lower().replace("_", "-") == package["Name"].lower().replace("_", "-") and p["version"] == package["Version"]), None)
+        tags = {
+            line[5:]
+            for line in (metadata.parent / "WHEEL").read_text(encoding="utf-8").splitlines()
+            if line.startswith("Tag: ")
+        }
+        locked = next(
+            (
+                p
+                for p in lock["package"]
+                if p["name"].lower().replace("_", "-") == package["Name"].lower().replace("_", "-")
+                and p["version"] == package["Version"]
+            ),
+            None,
+        )
         if not locked:
             raise ValueError(f"Installed package is not locked: {package['Name']}")
-        candidates = [w for w in locked.get("wheels", []) if any(urllib.parse.unquote(w["url"]).endswith(f"-{tag}.whl") for tag in tags)]
+        candidates = [
+            w
+            for w in locked.get("wheels", [])
+            if any(urllib.parse.unquote(w["url"]).endswith(f"-{tag}.whl") for tag in tags)
+        ]
         if len(candidates) != 1:
             # Compressed tag sets in wheel filenames expand into several WHEEL
             # records. Match each dot-separated tag component explicitly.
@@ -201,10 +277,17 @@ def _dependencies(root, kit, spec):
                     candidates.append(wheel)
         if len(candidates) != 1:
             raise ValueError(f"Could not identify one locked native wheel for {package['Name']}: {tags}")
-        wheels.append({"name": package["Name"], "version": package["Version"], **{key: candidates[0][key] for key in ("url", "hash", "size")}})
+        wheels.append(
+            {
+                "name": package["Name"],
+                "version": package["Version"],
+                **{key: candidates[0][key] for key in ("url", "hash", "size")},
+            }
+        )
     # A sitecustomize in PYTHONPATH is loaded before the CLI. This prevents an
     # accidental dependency download even when a cache or configuration is wrong.
-    (kit / "vendor/sitecustomize.py").write_text('''"""Offline kits permit only local network connections."""
+    (kit / "vendor/sitecustomize.py").write_text(
+        '''"""Offline kits permit only local network connections."""
 import ipaddress, os, socket
 if os.environ.get("TOKENIZER_LAB_OFFLINE") == "1":
     _connect = socket.socket.connect
@@ -233,7 +316,9 @@ if os.environ.get("TOKENIZER_LAB_OFFLINE") == "1":
     socket.socket.connect = _guarded_connect
     socket.socket.connect_ex = _guarded_connect_ex
     socket.getaddrinfo = _guarded_dns
-''', encoding="utf-8")
+''',
+        encoding="utf-8",
+    )
     return wheels
 
 
@@ -241,12 +326,36 @@ def _copy_site(root, kit, selected_ids, language_ids, dataset_ids):
     def ignore(directory, names):
         relative = Path(directory).relative_to(root / "site")
         excluded = {"__pycache__", ".DS_Store"} & set(names)
+        if relative.as_posix() == "data/model-training":
+            excluded |= set(names) - {"results.json", "comparison.csv", "guide.md"}
         if relative.parts and relative.parts[0] == "data":
-            saved_aggregates = {"study.json.gz", "measurements.csv.gz", "source-by-language.csv.gz", "scenarios-by-language.csv.gz"} if relative.as_posix() == "data/code-study" else {"hub.json.gz"}
-            excluded |= {name for name in names if name.endswith((".gz", ".zip", ".parquet", ".jsonl", ".tar", ".zst")) and name not in saved_aggregates}
+            saved_aggregates = (
+                {"study.json.gz", "measurements.csv.gz", "source-by-language.csv.gz", "scenarios-by-language.csv.gz"}
+                if relative.as_posix() == "data/code-study"
+                else {"hub.json.gz"}
+            )
+            excluded |= {
+                name
+                for name in names
+                if name.endswith((".gz", ".zip", ".parquet", ".jsonl", ".tar", ".zst")) and name not in saved_aggregates
+            }
         if str(relative) == "data":
-            excluded |= {"vocab", "mappings", "texts", "text", "encodings", "offline", "tokenizers", "gemma-v31-inputs.tar.gz", "observations.jsonl.gz", "offline-index.json", "source-release.json", "release-validation.json"} & set(names)
+            excluded |= {
+                "vocab",
+                "mappings",
+                "texts",
+                "text",
+                "encodings",
+                "offline",
+                "tokenizers",
+                "gemma-v31-inputs.tar.gz",
+                "observations.jsonl.gz",
+                "offline-index.json",
+                "source-release.json",
+                "release-validation.json",
+            } & set(names)
         return excluded
+
     shutil.copytree(root / "site", kit / "site", ignore=ignore)
     examples_path = kit / "site/data/examples.json"
     if examples_path.is_file():
@@ -273,7 +382,11 @@ def _copy_site(root, kit, selected_ids, language_ids, dataset_ids):
     index = read_json(index_path)
     partitions = index.get("partitions", [])
     selected = [p for p in partitions if _selected(p, language_ids, dataset_ids)]
-    index["offline_selection"] = {"languages": sorted(language_ids), "datasets": sorted(dataset_ids), "included_partitions": len(selected)}
+    index["offline_selection"] = {
+        "languages": sorted(language_ids),
+        "datasets": sorted(dataset_ids),
+        "included_partitions": len(selected),
+    }
     write_json(kit / "site/data/text-index.json", index)
     for item in selected:
         relative = item.get("path") or item.get("file")
@@ -285,8 +398,8 @@ def _copy_site(root, kit, selected_ids, language_ids, dataset_ids):
         if source is None:
             raise FileNotFoundError(f"Compressed language text is missing: {relative}")
         _copy(root, kit, source, sha256=item.get("sha256"))
-        if item.get("examples_path") and (root/"site"/item["examples_path"]).is_file():
-            _copy(root,kit,"site/"+item["examples_path"],sha256=item.get("examples_sha256"))
+        if item.get("examples_path") and (root / "site" / item["examples_path"]).is_file():
+            _copy(root, kit, "site/" + item["examples_path"], sha256=item.get("examples_sha256"))
 
 
 def _deduplicated_text(root, partitions):
@@ -311,8 +424,14 @@ def _deduplicated_text(root, partitions):
         canonical = list(read_jsonl(_path(root, partition["path"])))
         documents = read_json(source).get("documents")
         if documents != canonical:
-            raise ValueError(f"Compressed UI text differs from canonical benchmark: {partition['dataset']}/{partition['language']}")
-        replacements[partition["path"]] = {"offline_text_path": f"site/{relative}", "offline_text_sha256": alternative["sha256"], "offline_jsonl_omitted": True}
+            raise ValueError(
+                f"Compressed UI text differs from canonical benchmark: {partition['dataset']}/{partition['language']}"
+            )
+        replacements[partition["path"]] = {
+            "offline_text_path": f"site/{relative}",
+            "offline_text_sha256": alternative["sha256"],
+            "offline_jsonl_omitted": True,
+        }
     return replacements
 
 
@@ -323,7 +442,10 @@ def _write_entrypoints(kit, target):
     else:
         name = "Launch Tokenizer Lab.command" if target.startswith("macos") else "launch-tokenizer-lab.sh"
         path = kit / name
-        path.write_text('#!/bin/sh\nset -eu\nLAB_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec /bin/sh "$LAB_ROOT/scripts/launch.sh" "$@"\n', encoding="utf-8")
+        path.write_text(
+            '#!/bin/sh\nset -eu\nLAB_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec /bin/sh "$LAB_ROOT/scripts/launch.sh" "$@"\n',
+            encoding="utf-8",
+        )
         path.chmod(0o755)
 
 
@@ -333,15 +455,53 @@ def _manifest(kit, target, runtime_config, spec, entries, partitions, wheels):
         if path.is_file() and "__pycache__" not in path.parts:
             members[path.relative_to(kit).as_posix()] = {"sha256": file_hash(path), "bytes": path.stat().st_size}
     manifest = {
-        "schema_version": "1.0", "target": target, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "python": {"version": runtime_config["python_version"], "release": runtime_config["release"], "archive_sha256": spec["sha256"], "minimum_os": spec["minimum_os"], "executable": spec["python"]},
-        "tokenizers": [p["id"] for p in entries], "languages": sorted({p["language"] for p in partitions}),
-        "datasets": sorted({p["dataset"] for p in partitions}), "partitions": len(partitions),
-        "documents": sum(p.get("documents", 0) for p in partitions), "utf8_bytes": sum(p.get("utf8_bytes", 0) for p in partitions),
-        "files": members, "installed_bytes": sum(p["bytes"] for p in members.values()),
-        "payload_sizes": {"runtime_archive_bytes": spec["bytes"], "runtime_installed_bytes": sum(p["bytes"] for name, p in members.items() if name.startswith("runtime/")), "wheel_download_bytes": sum(p["size"] for p in wheels), "dependencies_installed_bytes": sum(p["bytes"] for name, p in members.items() if name.startswith("vendor/")), "tokenizer_input_bytes": sum(p["bytes"] for name, p in members.items() if name.startswith((".cache/assets/", "artifacts/tiktoken/", "artifacts/gemma_v31/"))), "compressed_text_bytes": sum(p["bytes"] for name, p in members.items() if name.startswith(("site/data/text/", "benchmarks/partitions/"))), "vocabulary_and_map_bytes": sum(p["bytes"] for name, p in members.items() if name.startswith(("site/data/vocab/", "site/data/mappings/")))},
+        "schema_version": "1.0",
+        "target": target,
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "python": {
+            "version": runtime_config["python_version"],
+            "release": runtime_config["release"],
+            "archive_sha256": spec["sha256"],
+            "minimum_os": spec["minimum_os"],
+            "executable": spec["python"],
+        },
+        "tokenizers": [p["id"] for p in entries],
+        "languages": sorted({p["language"] for p in partitions}),
+        "datasets": sorted({p["dataset"] for p in partitions}),
+        "partitions": len(partitions),
+        "documents": sum(p.get("documents", 0) for p in partitions),
+        "utf8_bytes": sum(p.get("utf8_bytes", 0) for p in partitions),
+        "files": members,
+        "installed_bytes": sum(p["bytes"] for p in members.values()),
+        "payload_sizes": {
+            "runtime_archive_bytes": spec["bytes"],
+            "runtime_installed_bytes": sum(p["bytes"] for name, p in members.items() if name.startswith("runtime/")),
+            "wheel_download_bytes": sum(p["size"] for p in wheels),
+            "dependencies_installed_bytes": sum(
+                p["bytes"] for name, p in members.items() if name.startswith("vendor/")
+            ),
+            "tokenizer_input_bytes": sum(
+                p["bytes"]
+                for name, p in members.items()
+                if name.startswith((".cache/assets/", "artifacts/tiktoken/", "artifacts/gemma_v31/"))
+            ),
+            "compressed_text_bytes": sum(
+                p["bytes"]
+                for name, p in members.items()
+                if name.startswith(("site/data/text/", "benchmarks/partitions/"))
+            ),
+            "vocabulary_and_map_bytes": sum(
+                p["bytes"]
+                for name, p in members.items()
+                if name.startswith(("site/data/vocab/", "site/data/mappings/"))
+            ),
+        },
         "wheels": wheels,
-        "validation": {"build_host": host_target(), "native_execution_verified": False, "note": "Cross-platform wheel selection and hash verification do not establish native execution on another OS."},
+        "validation": {
+            "build_host": host_target(),
+            "native_execution_verified": False,
+            "note": "Cross-platform wheel selection and hash verification do not establish native execution on another OS.",
+        },
     }
     write_json(kit / "offline-manifest.json", manifest)
     return manifest
@@ -362,7 +522,9 @@ def build_bundle(target, tokenizers=None, languages=None, datasets=None, output=
         raise ValueError(f"Unsupported offline target: {target}")
     registry, entries, catalog, partitions, files = _preflight(root, tokenizers, languages, datasets)
     replacements = _deduplicated_text(root, partitions)
-    archive_path = Path(output).expanduser().resolve() if output else root / f"artifacts/offline/tokenizer-lab-{target}.zip"
+    archive_path = (
+        Path(output).expanduser().resolve() if output else root / f"artifacts/offline/tokenizer-lab-{target}.zip"
+    )
     if archive_path.exists():
         raise FileExistsError(f"Offline archive already exists: {archive_path}")
     if archive_path.suffix != ".zip":
@@ -375,22 +537,55 @@ def build_bundle(target, tokenizers=None, languages=None, datasets=None, output=
         _extract_runtime(runtime_archive, kit)
         for directory in ("src", "docs", "licenses", "research", "scripts"):
             if (root / directory).is_dir():
-                shutil.copytree(root / directory, kit / directory, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
-        for name in ("pyproject.toml", "uv.lock", "README.md", "LICENSE", "THIRD_PARTY.md", "CITATION.cff", "CHANGELOG.md", "BENCHMARK.md", "CONTRIBUTING.md", "SECURITY.md"):
+                shutil.copytree(
+                    root / directory,
+                    kit / directory,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"),
+                )
+        for name in (
+            "pyproject.toml",
+            "uv.lock",
+            "README.md",
+            "LICENSE",
+            "THIRD_PARTY.md",
+            "CITATION.cff",
+            "CHANGELOG.md",
+            "BENCHMARK.md",
+            "CONTRIBUTING.md",
+            "SECURITY.md",
+        ):
             if (root / name).is_file():
                 _copy(root, kit, name)
-        shutil.copytree(root / "configs", kit / "configs",ignore=shutil.ignore_patterns('custom-tokenizers.json','.DS_Store','*.tmp'))
+        shutil.copytree(
+            root / "configs",
+            kit / "configs",
+            ignore=shutil.ignore_patterns("custom-tokenizers.json", ".DS_Store", "*.tmp"),
+        )
         selected_ids = {p["id"] for p in entries}
         if "gemma_v31" in selected_ids and (root / "experiments/gemma-v31").is_dir():
             shutil.copytree(root / "experiments/gemma-v31", kit / "experiments/gemma-v31")
-        selection = {"tokenizers": sorted(selected_ids), "languages": sorted({p["language"] for p in partitions}), "datasets": sorted({p["dataset"] for p in partitions})}
+        selection = {
+            "tokenizers": sorted(selected_ids),
+            "languages": sorted({p["language"] for p in partitions}),
+            "datasets": sorted({p["dataset"] for p in partitions}),
+        }
         # Keep the complete small catalogs for explicit later downloads. Presence
         # of a catalog row never means its tokenizer or language file is bundled.
         write_json(kit / "configs/registry.json", {**registry, "offline_selection": selection})
-        kit_catalog = {**catalog, "partitions": [{**p, **replacements.get(p["path"], {})} for p in catalog.get("partitions", [])], "offline_selection": selection}
+        kit_catalog = {
+            **catalog,
+            "partitions": [{**p, **replacements.get(p["path"], {})} for p in catalog.get("partitions", [])],
+            "offline_selection": selection,
+        }
         write_json(kit / "benchmarks/catalog.json", kit_catalog)
-        for relative in ["benchmarks/languages.json","benchmarks/fineweb-v0.1/manifest.json","benchmarks/fineweb-v0.1/source-lock.json","benchmarks/madlad-v0.2/manifest.json"]:
-            if (root/relative).is_file():_copy(root,kit,relative)
+        for relative in [
+            "benchmarks/languages.json",
+            "benchmarks/fineweb-v0.1/manifest.json",
+            "benchmarks/fineweb-v0.1/source-lock.json",
+            "benchmarks/madlad-v0.2/manifest.json",
+        ]:
+            if (root / relative).is_file():
+                _copy(root, kit, relative)
         for relative, expected in files:
             if relative not in replacements:
                 _copy(root, kit, relative, sha256=expected)
@@ -404,7 +599,9 @@ def build_bundle(target, tokenizers=None, languages=None, datasets=None, output=
         if partial.exists():
             raise FileExistsError(f"Offline archive is already being built: {partial}")
         try:
-            with zipfile.ZipFile(partial, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as archive:
+            with zipfile.ZipFile(
+                partial, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True
+            ) as archive:
                 for path in sorted(kit.rglob("*")):
                     if path.is_file() and "__pycache__" not in path.parts:
                         # Dereference runtime symlinks so Windows ZIP extraction
@@ -415,7 +612,20 @@ def build_bundle(target, tokenizers=None, languages=None, datasets=None, output=
             partial.replace(archive_path)
         finally:
             partial.unlink(missing_ok=True)
-        result = {"target": target, "archive": str(archive_path), "sha256": file_hash(archive_path), "bytes": archive_path.stat().st_size, "installed_bytes": manifest["installed_bytes"], "payload_sizes": manifest["payload_sizes"], "tokenizers": manifest["tokenizers"], "languages": manifest["languages"], "datasets": manifest["datasets"], "documents": manifest["documents"], "deduplicated_corpus_partitions": len(replacements), "native_execution_verified": False}
+        result = {
+            "target": target,
+            "archive": str(archive_path),
+            "sha256": file_hash(archive_path),
+            "bytes": archive_path.stat().st_size,
+            "installed_bytes": manifest["installed_bytes"],
+            "payload_sizes": manifest["payload_sizes"],
+            "tokenizers": manifest["tokenizers"],
+            "languages": manifest["languages"],
+            "datasets": manifest["datasets"],
+            "documents": manifest["documents"],
+            "deduplicated_corpus_partitions": len(replacements),
+            "native_execution_verified": False,
+        }
         write_json(archive_path.with_suffix(".manifest.json"), {**result, "runtime": manifest["python"]})
         return result
 
@@ -431,7 +641,14 @@ def verify_bundle(root=None):
             failures.append({"path": relative, "error": "missing"})
         elif path.stat().st_size != expected["bytes"] or file_hash(path) != expected["sha256"]:
             failures.append({"path": relative, "error": "hash mismatch"})
-    return {"target": manifest["target"], "host": host_target(), "native_target_match": manifest["target"] == host_target(), "files_checked": len(manifest["files"]), "passed": not failures, "failures": failures}
+    return {
+        "target": manifest["target"],
+        "host": host_target(),
+        "native_target_match": manifest["target"] == host_target(),
+        "files_checked": len(manifest["files"]),
+        "passed": not failures,
+        "failures": failures,
+    }
 
 
 def main(argv=None):
@@ -441,7 +658,9 @@ def main(argv=None):
     build.add_argument("target")
     for field in ("tokenizers", "languages", "datasets"):
         build.add_argument(f"--{field}", nargs="*", default=[])
-    build.add_argument("--all-prepared", action="store_true", help="Explicitly include every prepared tokenizer and corpus partition")
+    build.add_argument(
+        "--all-prepared", action="store_true", help="Explicitly include every prepared tokenizer and corpus partition"
+    )
     build.add_argument("--output")
     sub.add_parser("verify")
     args = parser.parse_args(argv)

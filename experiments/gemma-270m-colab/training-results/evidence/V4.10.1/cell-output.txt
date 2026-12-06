@@ -1,0 +1,3446 @@
+Measurement 
+Result
+
+
+Version / model parameters 
+V4.10.1 / 197,393,536
+
+
+Tokenizer / native vocabulary IDs 
+Qwen/Qwen2.5-0.5B / 151,665
+
+
+Tied embedding/head rows × width 
+151,668 × 640
+
+
+Parameter change from V4 
+-70707200
+
+
+Final batches: short / long 
+5 × 1,024 / 2 × 2,048
+
+
+Discovery trigger / actual start update 
+1,000, or memory failure / 1000
+
+
+Discovery updates / maximum 
+80 / 256
+
+
+Short / long scored tokens 
+{'long': 19802619, 'short': 63209674}
+
+
+Compilation seconds inside training 
+88.795
+
+
+Training / learning / performance 
+PASS / PASS / PASS
+
+
+Profiling requirements / telemetry 
+FAIL / PARTIAL
+
+
+Actual training seconds 
+1,200.063
+
+
+Updates / useful tokens 
+17,604 / 83,012,293
+
+
+Useful tokens/s 
+69,173.3
+
+
+Scored input bytes/s 
+275,025.9
+
+
+Useful occupancy 
+99.98%
+
+
+Initial → final FineWiki macro BPB 
+5.793479 → 1.808500
+
+
+Initial → final in-mixture pooled BPB 
+4.296829 → 1.448310
+
+
+Compilation / initial eval / final eval seconds 
+11.68 / 2.70 / 2.59
+
+
+Weights save and file-check seconds 
+14.952
+
+
+Checkpoint restoration check 
+Disabled as requested
+
+
+Whole notebook through report seconds 
+1,683.375
+
+
+Estimated training / total CU at 2.92/hour 
+0.97338 / 1.36540
+
+
+Measurement 
+Result
+
+
+Reported device capacity GiB 
+15.748
+
+
+Sampled maximum active GiB / % capacity 
+5.695 / 36.166%
+
+
+Training allocator peak % / scope 
+36.166% / isolated_new_high_water_mark
+
+
+Compiler + inactive context/evaluation estimate % capacity 
+74.092% (estimate)
+
+
+Memory sampling overhead ms 
+6.086
+
+
+Memory limits: Synchronized samples can miss temporary peaks. Lifetime counters include earlier phases unless a new peak was reached during training. Allocator counters may not expose every runtime-owned buffer. Reserved pool bytes are not active tensor bytes; compiler estimates are separate.
+
+
+Measurement 
+Result
+
+
+device_idle_time 
+0.900%
+
+
+host_idle_time 
+UNAVAILABLE: XProf host-op idle accounting does not establish Python/CPU idle or blocked dispatch time. See separately measured host wait and dispatch gaps.
+
+
+matrix_unit_utilization 
+UNAVAILABLE: No supported TPU utilization-counter message was exported. Default zeros are not measurements; inspect raw-counter audit. Runtime cause is not established.
+
+
+memory_bandwidth_utilization 
+UNAVAILABLE: No supported TPU utilization-counter message was exported. Default zeros are not measurements; inspect raw-counter audit. Runtime cause is not established.
+
+
+Operation category 
+ms/update 
+Accounted operation time %
+
+
+attention 
+16.567 
+26.188
+
+
+cross_entropy 
+2.049 
+3.239
+
+
+mlp 
+12.000 
+18.969
+
+
+optimizer_updates 
+6.833 
+10.801
+
+
+other_or_fused 
+9.044 
+14.296
+
+
+vocabulary_projection 
+16.769 
+26.507
+
+
+Operation timing scope: Summed HLO self-time over profiled device cores; includes forward/backward; excludes idle. Not elapsed wall time.
+
+
+Host enqueue/wait/gaps: {
+
+
+  "between_dispatch_wall_ms": 3.0467489987131557,
+
+
+  "enqueue_wall_ms": 11.576819000765681,
+
+
+  "note": "Host wall-clock durations around enqueue and synchronous completion APIs, including API overhead. These are not OS CPU-idle percentages; synchronization can overlap TPU execution.",
+
+
+  "synchronization_call_percent_of_window": 99.23881555499644,
+
+
+  "synchronization_call_wall_ms": 2031.8764820012802
+
+
+}
+
+
+Measurement 
+Result
+
+
+ESTIMATED compute TFLOP/s / % peak 
+110.27 / 54.40%
+
+
+ESTIMATED HBM GiB/s / % peak 
+450.29 / 59.02%
+
+
+Diagnostic updates / total diagnostic seconds 
+32 / 42.47
+
+
+Compiler FLOP/byte costs divided by observed duration. Not hardware-counter measurements or MXU busy time. Estimates may exceed physical peak; never clamp them.
+
+
+FineWiki language 
+Initial BPB 
+Final BPB 
+Change
+
+
+arb_Arab 
+4.783636 
+1.466751 
+-3.316885
+
+
+cmn_Hani 
+5.295294 
+2.139456 
+-3.155838
+
+
+deu_Latn 
+7.475161 
+1.787779 
+-5.687381
+
+
+eng_Latn 
+4.194159 
+1.496905 
+-2.697254
+
+
+fra_Latn 
+5.892864 
+1.881764 
+-4.011101
+
+
+hin_Deva 
+6.272002 
+1.048562 
+-5.223440
+
+
+ibo_Latn 
+6.226733 
+2.214672 
+-4.012061
+
+
+jpn_Jpan 
+5.060021 
+1.607463 
+-3.452558
+
+
+por_Latn 
+5.201538 
+1.840282 
+-3.361256
+
+
+rus_Cyrl 
+4.287136 
+1.663059 
+-2.624077
+
+
+sot_Latn 
+6.199648 
+2.025179 
+-4.174469
+
+
+spa_Latn 
+5.090927 
+1.763132 
+-3.327795
+
+
+swh_Latn 
+6.651114 
+1.810528 
+-4.840587
+
+
+tsn_Latn 
+6.378945 
+1.893400 
+-4.485545
+
+
+xho_Latn 
+6.879645 
+2.232921 
+-4.646724
+
+
+zul_Latn 
+6.806839 
+2.064145 
+-4.742693
+
+
+Historical comparison: {
+
+
+  "bpb_difference_from_reference": null,
+
+
+  "controlled_same_budget_comparison": false,
+
+
+  "current_batch": 3,
+
+
+  "current_budget_seconds": 1200.0,
+
+
+  "current_corpus": "expanded 256 MiB",
+
+
+  "current_sequence_length": 1024,
+
+
+  "current_training_contexts": [
+
+
+    1024,
+
+
+    2048
+
+
+  ],
+
+
+  "note": "Descriptive historical comparison only. Corpus, language coverage, batch schedule, training context and duration differ. BPB and throughput do not isolate implementation efficiency.",
+
+
+  "reference_batch": 2,
+
+
+  "reference_finewiki_macro_bpb": 2.9347027242183685,
+
+
+  "reference_sequence_length": 1024,
+
+
+  "reference_tokens_per_second": 45734.29605429257,
+
+
+  "reference_training_seconds": 60.014611282999795,
+
+
+  "reference_version": "V3.5",
+
+
+  "same_evaluation_context_length": true,
+
+
+  "same_tokenizer_and_corpus": false,
+
+
+  "throughput_ratio_to_reference": null
+
+
+}
+
+
+Required measurements: {
+
+
+  "host_and_device_idle_time": "FAIL",
+
+
+  "matrix_unit_utilization": "FAIL",
+
+
+  "memory_bandwidth_utilization": "FAIL",
+
+
+  "operation_timings": "PASS",
+
+
+  "training_memory": "PASS"
+
+
+}
+
+
+Training requirements: {
+
+
+  "V4.10.1-021_DOWNLOAD_BOUND": "PASS",
+
+
+  "V4.10.1-022_PREFIX_CACHE": "PASS",
+
+
+  "V4.10.1-023_MERGE_ORDER": "PASS",
+
+
+  "V4.10.1-024_SOURCE_COMPLETE": "PASS",
+
+
+  "V4.10.1-qwen25-001_ONE_ATTEMPT": "PASS",
+
+
+  "V4.10.1-qwen25-002_ONE_V5E": "PASS",
+
+
+  "V4.10.1-qwen25-003_SOURCE_PINS": "PASS",
+
+
+  "V4.10.1-qwen25-004_FROZEN_CORPUS": "PASS",
+
+
+  "V4.10.1-qwen25-005_SPLIT_SEPARATION": "PASS",
+
+
+  "V4.10.1-qwen25-006_INPUT_BYTE_ATTRIBUTION": "PASS",
+
+
+  "V4.10.1-qwen25-007_INTACT_PACKING": "PASS",
+
+
+  "V4.10.1-qwen25-008_NATIVE_ATTENTION_MASK": "PASS",
+
+
+  "V4.10.1-qwen25-009_RESIDENT_INPUTS": "PASS",
+
+
+  "V4.10.1-qwen25-010_GEMMA_BACKBONE": "PASS",
+
+
+  "V4.10.1-qwen25-011_OPTIMIZER_ROUTING": "PASS",
+
+
+  "V4.10.1-qwen25-012_TIMED_DISPATCH": "PASS",
+
+
+  "V4.10.1-qwen25-013_DISPATCH_BOUND": "PASS",
+
+
+  "V4.10.1-qwen25-014_FINITE_UPDATES": "PASS",
+
+
+  "V4.10.1-qwen25-015_ZERO_EXTRA_UPDATES": "PASS",
+
+
+  "V4.10.1-qwen25-016_FIXED_EVALUATION": "PASS",
+
+
+  "V4.10.1-qwen25-017_WEIGHTS_ARTIFACT": "PASS",
+
+
+  "V4.10.1-qwen25-018_CHANGED_WEIGHTS": "PASS",
+
+
+  "V4.10.1-qwen25-019_MINIMUM_UPDATES": "PASS",
+
+
+  "V4.10.1-qwen25-020_BYTE_ACCOUNTING": "PASS",
+
+
+  "V4.10.1-qwen25-025_NATIVE_TRAINING": "PASS",
+
+
+  "V4.10.1-qwen25-026_COMBINED_EVALUATOR": "PASS",
+
+
+  "V4.10.1-qwen25-027_CPU_ACCOUNTING": "PASS",
+
+
+  "V4.10.1-qwen25-028_WEIGHTS_ONLY": "PASS",
+
+
+  "V4.10.1-qwen25-029_NO_RESTORE_CHECK": "PASS",
+
+
+  "V4.10.1-qwen25-030_INITIAL_BATCHES": "PASS",
+
+
+  "V4.10.1-qwen25-031_TOKEN_SCHEDULE": "PASS",
+
+
+  "V4.10.1-qwen25-032_CONTEXT_CURSORS": "PASS",
+
+
+  "V4.10.1-qwen25-033_DELAYED_BOUNDED_DISCOVERY": "PASS",
+
+
+  "V4.10.1-qwen25-034_LOCKED_BATCHES": "PASS",
+
+
+  "V4.10.1-qwen25-035_COMPILE_TRIGGER": "PASS"
+
+
+}
+
+
+Performance targets: {
+
+
+  "notebook_seconds_at_most_1800": true,
+
+
+  "occupancy_at_least_95_percent": true,
+
+
+  "pretraining_compilation_seconds_at_most_180": true,
+
+
+  "throughput_at_least_v35_reference": true
+
+
+}
+
+
+Timed source byte shares: {
+
+
+  "code_cpp": 0.020147616355633915,
+
+
+  "code_html": 0.004900455212461154,
+
+
+  "code_java": 0.020461321744685772,
+
+
+  "code_javascript": 0.014995531475217453,
+
+
+  "code_python": 0.03006001341826945,
+
+
+  "code_rust": 0.009865019180422204,
+
+
+  "dclm": 0.1494888863644116,
+
+
+  "math": 0.050469545808176655,
+
+
+  "multilingual_web": 0.3004302440112124,
+
+
+  "pdf_edu": 0.24910312732744186,
+
+
+  "translations": 0.04970614290464843,
+
+
+  "web_edu": 0.10037209619741912,
+
+
+  "wiki_holdout": 0.0
+
+
+}
+
+
+Timed language byte shares: {
+
+
+  "arb_Arab": 0.04238127447212141,
+
+
+  "cmn_Hani": 0.034763658175084935,
+
+
+  "deu_Latn": 0.017004030092278372,
+
+
+  "eng_Latn": 0.6723813536725972,
+
+
+  "fra_Latn": 0.03166283532092291,
+
+
+  "hin_Deva": 0.043751315450520335,
+
+
+  "ibo_Latn": 0.009963425923173804,
+
+
+  "jpn_Jpan": 0.02501328274392333,
+
+
+  "por_Latn": 0.014798811915297715,
+
+
+  "rus_Cyrl": 0.0248538940586439,
+
+
+  "sot_Latn": 0.007983483713343216,
+
+
+  "spa_Latn": 0.020216488047172652,
+
+
+  "swh_Latn": 0.025107284073824756,
+
+
+  "tsn_Latn": 0.010068904353402922,
+
+
+  "xho_Latn": 0.010100733006766805,
+
+
+  "zul_Latn": 0.009949224980925684
+
+
+}
+
+
+Artifacts: /content/drive/MyDrive/ShiningGem/colab-v5e1/V4.10.1__qwen25/20261127T201711Z-a4e79c2c
+
+
+Batch decisions: [
+
+
+  {
+
+
+    "action": "increase",
+
+
+    "additional_observed_resident_bytes": 570990744,
+
+
+    "allocator_snapshot": {
+
+
+      "active_percent": 31.073646204161218,
+
+
+      "bytes_in_use": 5254347264,
+
+
+      "bytes_limit": 16909336064,
+
+
+      "bytes_reserved": 4841849856,
+
+
+      "peak_bytes_in_use": 5254352896,
+
+
+      "peak_bytes_reserved": 4841849856,
+
+
+      "reserved_percent": 28.634180772527817,
+
+
+      "training_elapsed_seconds": 44.381337193000036
+
+
+    },
+
+
+    "at_update": 1016,
+
+
+    "batch": 3,
+
+
+    "candidate_compiler_peak_plus_other_resident_bytes": 11651206656,
+
+
+    "decision_complete_seconds": 49.568965324000146,
+
+
+    "device_capacity_bytes": 16909336064,
+
+
+    "discovery_updates": 16,
+
+
+    "dispatch_seconds": 0.6928772629999003,
+
+
+    "elapsed_seconds": 44.381337193000036,
+
+
+    "mode": "short",
+
+
+    "next_candidate_batch": 4,
+
+
+    "previous_selected_tokens_per_second": null,
+
+
+    "projected_next_peak_bytes": 11946268910,
+
+
+    "reason": "Measure the next admitted batch using real training updates.",
+
+
+    "selected_batch": 3,
+
+
+    "tokens_per_second": 70938.97090400998,
+
+
+    "window_tokens": 49152,
+
+
+    "window_updates": 16
+
+
+  },
+
+
+  {
+
+
+    "action": "increase",
+
+
+    "additional_observed_resident_bytes": 571095192,
+
+
+    "allocator_snapshot": {
+
+
+      "active_percent": 31.073646204161218,
+
+
+      "bytes_in_use": 5254347264,
+
+
+      "bytes_limit": 16909336064,
+
+
+      "bytes_reserved": 4841849856,
+
+
+      "peak_bytes_in_use": 5254352896,
+
+
+      "peak_bytes_reserved": 4841849856,
+
+
+      "reserved_percent": 28.634180772527817,
+
+
+      "training_elapsed_seconds": 50.48004567299995
+
+
+    },
+
+
+    "at_update": 1032,
+
+
+    "batch": 1,
+
+
+    "candidate_compiler_peak_plus_other_resident_bytes": 12215348224,
+
+
+    "decision_complete_seconds": 55.80527076399994,
+
+
+    "device_capacity_bytes": 16909336064,
+
+
+    "discovery_updates": 32,
+
+
+    "dispatch_seconds": 0.9029649899998731,
+
+
+    "elapsed_seconds": 50.48004567299995,
+
+
+    "mode": "long",
+
+
+    "next_candidate_batch": 2,
+
+
+    "previous_selected_tokens_per_second": null,
+
+
+    "projected_next_peak_bytes": 17022118553,
+
+
+    "reason": "Measure the next admitted batch using real training updates.",
+
+
+    "selected_batch": 1,
+
+
+    "tokens_per_second": 36289.33609043315,
+
+
+    "window_tokens": 32768,
+
+
+    "window_updates": 16
+
+
+  },
+
+
+  {
+
+
+    "action": "increase",
+
+
+    "additional_observed_resident_bytes": 847077016,
+
+
+    "allocator_snapshot": {
+
+
+      "active_percent": 32.706390807231635,
+
+
+      "bytes_in_use": 5530433536,
+
+
+      "bytes_limit": 16909336064,
+
+
+      "bytes_reserved": 6251381760,
+
+
+      "peak_bytes_in_use": 5530439168,
+
+
+      "peak_bytes_reserved": 6251381760,
+
+
+      "reserved_percent": 36.97000128413794,
+
+
+      "training_elapsed_seconds": 56.710041254000316
+
+
+    },
+
+
+    "at_update": 1048,
+
+
+    "batch": 4,
+
+
+    "candidate_compiler_peak_plus_other_resident_bytes": 13375613440,
+
+
+    "decision_complete_seconds": 98.9245681729999,
+
+
+    "device_capacity_bytes": 16909336064,
+
+
+    "discovery_updates": 48,
+
+
+    "dispatch_seconds": 0.8826704110001629,
+
+
+    "elapsed_seconds": 56.710041254000316,
+
+
+    "mode": "short",
+
+
+    "next_candidate_batch": 5,
+
+
+    "previous_selected_tokens_per_second": 70938.97090400998,
+
+
+    "projected_next_peak_bytes": 13686427852,
+
+
+    "reason": "Measure the next admitted batch using real training updates.",
+
+
+    "selected_batch": 4,
+
+
+    "tokens_per_second": 74245.15332483248,
+
+
+    "window_tokens": 65534,
+
+
+    "window_updates": 16
+
+
+  },
+
+
+  {
+
+
+    "action": "lock",
+
+
+    "additional_observed_resident_bytes": 1122147992,
+
+
+    "allocator_snapshot": {
+
+
+      "active_percent": 34.3325133643757,
+
+
+      "bytes_in_use": 5805400064,
+
+
+      "bytes_limit": 16909336064,
+
+
+      "bytes_reserved": 6839256064,
+
+
+      "peak_bytes_in_use": 5805405696,
+
+
+      "peak_bytes_reserved": 6839256064,
+
+
+      "reserved_percent": 40.44662686999749,
+
+
+      "training_elapsed_seconds": 100.0113384199999
+
+
+    },
+
+
+    "at_update": 1064,
+
+
+    "batch": 2,
+
+
+    "candidate_compiler_peak_plus_other_resident_bytes": 16026989056,
+
+
+    "decision_complete_seconds": 104.27025200300022,
+
+
+    "device_capacity_bytes": 16909336064,
+
+
+    "discovery_updates": 64,
+
+
+    "dispatch_seconds": 1.0783473579999736,
+
+
+    "elapsed_seconds": 100.0113384199999,
+
+
+    "mode": "long",
+
+
+    "previous_selected_tokens_per_second": 36289.33609043315,
+
+
+    "projected_next_peak_bytes": 16594948736,
+
+
+    "reason": "Candidate executable exceeds the memory budget or has no estimate; never executed.",
+
+
+    "selected_batch": 2,
+
+
+    "tokens_per_second": 60774.48005395086,
+
+
+    "window_tokens": 65536,
+
+
+    "window_updates": 16
+
+
+  },
+
+
+  {
+
+
+    "action": "lock",
+
+
+    "additional_observed_resident_bytes": 1431998104,
+
+
+    "allocator_snapshot": {
+
+
+      "active_percent": 36.165551390391954,
+
+
+      "bytes_in_use": 6115354624,
+
+
+      "bytes_limit": 16909336064,
+
+
+      "bytes_reserved": 7714472960,
+
+
+      "peak_bytes_in_use": 6115360256,
+
+
+      "peak_bytes_reserved": 7714472960,
+
+
+      "reserved_percent": 45.62256572819629,
+
+
+      "training_elapsed_seconds": 105.34654413999988
+
+
+    },
+
+
+    "at_update": 1080,
+
+
+    "batch": 5,
+
+
+    "candidate_compiler_peak_plus_other_resident_bytes": 15433583616,
+
+
+    "decision_complete_seconds": 137.31062135000002,
+
+
+    "device_capacity_bytes": 16909336064,
+
+
+    "discovery_updates": 80,
+
+
+    "dispatch_seconds": 1.0671812179998597,
+
+
+    "elapsed_seconds": 105.34654413999988,
+
+
+    "mode": "short",
+
+
+    "previous_selected_tokens_per_second": 74245.15332483248,
+
+
+    "projected_next_peak_bytes": 15686472980,
+
+
+    "reason": "Candidate executable exceeds the memory budget or has no estimate; never executed.",
+
+
+    "selected_batch": 5,
+
+
+    "tokens_per_second": 76738.6069195333,
+
+
+    "window_tokens": 81894,
+
+
+    "window_updates": 16
+
+
+  }
+
+
+]
+
+
+Context transitions: [
+
+
+  {
+
+
+    "batch": 3,
+
+
+    "cycle": 0,
+
+
+    "elapsed_seconds": 4.70000031782547e-07,
+
+
+    "long_batch": 1,
+
+
+    "mode": "short",
+
+
+    "phase": "initial_batches",
+
+
+    "short_batch": 3,
+
+
+    "tokens": 0,
+
+
+    "update": 0
+
+
+  },
+
+
+  {
+
+
+    "batch": 1,
+
+
+    "cycle": 0,
+
+
+    "elapsed_seconds": 42.35187838000002,
+
+
+    "long_batch": 1,
+
+
+    "mode": "long",
+
+
+    "phase": "initial_batches",
+
+
+    "short_batch": 3,
+
+
+    "tokens": 3000499,
+
+
+    "update": 977
+
+
+  },
+
+
+  {
+
+
+    "batch": 3,
+
+
+    "cycle": 0,
+
+
+    "elapsed_seconds": 43.67864497100027,
+
+
+    "long_batch": 1,
+
+
+    "mode": "short",
+
+
+    "phase": "discovery",
+
+
+    "short_batch": 3,
+
+
+    "tokens": 3047603,
+
+
+    "update": 1000
+
+
+  },
+
+
+  {
+
+
+    "batch": 1,
+
+
+    "cycle": 0,
+
+
+    "elapsed_seconds": 49.57705988299995,
+
+
+    "long_batch": 1,
+
+
+    "mode": "long",
+
+
+    "phase": "discovery",
+
+
+    "short_batch": 3,
+
+
+    "tokens": 3096755,
+
+
+    "update": 1016
+
+
+  },
+
+
+  {
+
+
+    "batch": 4,
+
+
+    "cycle": 0,
+
+
+    "elapsed_seconds": 55.82735263299992,
+
+
+    "long_batch": 1,
+
+
+    "mode": "short",
+
+
+    "phase": "discovery",
+
+
+    "short_batch": 3,
+
+
+    "tokens": 3129523,
+
+
+    "update": 1032
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 0,
+
+
+    "elapsed_seconds": 98.93297205199997,
+
+
+    "long_batch": 1,
+
+
+    "mode": "long",
+
+
+    "phase": "discovery",
+
+
+    "short_batch": 4,
+
+
+    "tokens": 3195057,
+
+
+    "update": 1048
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 0,
+
+
+    "elapsed_seconds": 104.27934404200005,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "discovery",
+
+
+    "short_batch": 4,
+
+
+    "tokens": 3260593,
+
+
+    "update": 1064
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 0,
+
+
+    "elapsed_seconds": 137.32847477799987,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 3342487,
+
+
+    "update": 1080
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 1,
+
+
+    "elapsed_seconds": 147.4498802070002,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 4001902,
+
+
+    "update": 1241
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 1,
+
+
+    "elapsed_seconds": 185.56888431200014,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 7001583,
+
+
+    "update": 1827
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 2,
+
+
+    "elapsed_seconds": 200.8093601559999,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 8000775,
+
+
+    "update": 2071
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 2,
+
+
+    "elapsed_seconds": 238.9245013310001,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 11000346,
+
+
+    "update": 2657
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 3,
+
+
+    "elapsed_seconds": 254.22210369999993,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 12003747,
+
+
+    "update": 2902
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 3,
+
+
+    "elapsed_seconds": 292.3341273740002,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 15003339,
+
+
+    "update": 3488
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 4,
+
+
+    "elapsed_seconds": 307.55987896600027,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 16002589,
+
+
+    "update": 3732
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 4,
+
+
+    "elapsed_seconds": 345.65787131000025,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 19002249,
+
+
+    "update": 4318
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 5,
+
+
+    "elapsed_seconds": 360.8954647620003,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 20001585,
+
+
+    "update": 4562
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 5,
+
+
+    "elapsed_seconds": 399.0200256860003,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 23001021,
+
+
+    "update": 5148
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 6,
+
+
+    "elapsed_seconds": 414.2611642259999,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 24000194,
+
+
+    "update": 5392
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 6,
+
+
+    "elapsed_seconds": 452.45230011500007,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 27004793,
+
+
+    "update": 5979
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 7,
+
+
+    "elapsed_seconds": 467.6935367760002,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 28003999,
+
+
+    "update": 6223
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 7,
+
+
+    "elapsed_seconds": 505.81408759900023,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 31003713,
+
+
+    "update": 6809
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 8,
+
+
+    "elapsed_seconds": 521.05450088,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 32003006,
+
+
+    "update": 7053
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 8,
+
+
+    "elapsed_seconds": 559.1837160340001,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 35002684,
+
+
+    "update": 7639
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 9,
+
+
+    "elapsed_seconds": 574.4235447240003,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 36001953,
+
+
+    "update": 7883
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 9,
+
+
+    "elapsed_seconds": 612.5411269680003,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 39001514,
+
+
+    "update": 8469
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 10,
+
+
+    "elapsed_seconds": 627.7816019279999,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 40000773,
+
+
+    "update": 8713
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 10,
+
+
+    "elapsed_seconds": 665.8870528140001,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 43000548,
+
+
+    "update": 9299
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 11,
+
+
+    "elapsed_seconds": 681.1913681000001,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 44003855,
+
+
+    "update": 9544
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 11,
+
+
+    "elapsed_seconds": 719.3201548830002,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 47003473,
+
+
+    "update": 10130
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 12,
+
+
+    "elapsed_seconds": 734.5660374029999,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 48002888,
+
+
+    "update": 10374
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 12,
+
+
+    "elapsed_seconds": 772.6910213750002,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 51002596,
+
+
+    "update": 10960
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 13,
+
+
+    "elapsed_seconds": 787.93765695,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 52001720,
+
+
+    "update": 11204
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 13,
+
+
+    "elapsed_seconds": 826.0581865049999,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 55001422,
+
+
+    "update": 11790
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 14,
+
+
+    "elapsed_seconds": 841.295899019,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 56000544,
+
+
+    "update": 12034
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 14,
+
+
+    "elapsed_seconds": 879.4909015590001,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 59004866,
+
+
+    "update": 12621
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 15,
+
+
+    "elapsed_seconds": 894.673397298,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 60000029,
+
+
+    "update": 12864
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 15,
+
+
+    "elapsed_seconds": 932.8701719780001,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 63004197,
+
+
+    "update": 13451
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 16,
+
+
+    "elapsed_seconds": 948.111455403,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 64003515,
+
+
+    "update": 13695
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 16,
+
+
+    "elapsed_seconds": 986.2407205970003,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 67003074,
+
+
+    "update": 14281
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 17,
+
+
+    "elapsed_seconds": 1001.4812803620002,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 68002239,
+
+
+    "update": 14525
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 17,
+
+
+    "elapsed_seconds": 1039.610574977,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 71001879,
+
+
+    "update": 15111
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 18,
+
+
+    "elapsed_seconds": 1054.8510513810002,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 72001122,
+
+
+    "update": 15355
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 18,
+
+
+    "elapsed_seconds": 1092.980000006,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 75000966,
+
+
+    "update": 15941
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 19,
+
+
+    "elapsed_seconds": 1108.2186096710002,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 76000162,
+
+
+    "update": 16185
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 19,
+
+
+    "elapsed_seconds": 1146.403093291,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 79004971,
+
+
+    "update": 16772
+
+
+  },
+
+
+  {
+
+
+    "batch": 5,
+
+
+    "cycle": 20,
+
+
+    "elapsed_seconds": 1161.5812042410003,
+
+
+    "long_batch": 2,
+
+
+    "mode": "short",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 80000047,
+
+
+    "update": 17015
+
+
+  },
+
+
+  {
+
+
+    "batch": 2,
+
+
+    "cycle": 20,
+
+
+    "elapsed_seconds": 1199.8576558649997,
+
+
+    "long_batch": 2,
+
+
+    "mode": "long",
+
+
+    "phase": "locked_training",
+
+
+    "short_batch": 5,
+
+
+    "tokens": 83000005,
+
+
+    "update": 17601
+
+
+  }
+
+
+]
+
+
+Mixed diagnostic: 16 updates at 5x1024, then 16 at 2x2048. Category ms/update average these shapes; not per-context timings.
+
+
+Delayed batch discovery policy: {
+
+
+  "context_schedule": "3M short / 1M long cumulative tokens; discovery temporarily measures both contexts.",
+
+
+  "discovery": {
+
+
+    "both_locked": true,
+
+
+    "contexts": {
+
+
+      "long": {
+
+
+        "current_batch": 2,
+
+
+        "lock_reason": "Candidate executable exceeds the memory budget or has no estimate; never executed.",
+
+
+        "locked": true,
+
+
+        "observations": [
+
+
+          {
+
+
+            "accepted": true,
+
+
+            "batch": 1,
+
+
+            "dispatch_seconds": 0.9029649899998731,
+
+
+            "tokens": 32768,
+
+
+            "tokens_per_second": 36289.33609043315,
+
+
+            "updates": 16
+
+
+          },
+
+
+          {
+
+
+            "accepted": true,
+
+
+            "batch": 2,
+
+
+            "dispatch_seconds": 1.0783473579999736,
+
+
+            "tokens": 65536,
+
+
+            "tokens_per_second": 60774.48005395086,
+
+
+            "updates": 16
+
+
+          }
+
+
+        ],
+
+
+        "selected_batch": 2,
+
+
+        "selected_tps": 60774.48005395086,
+
+
+        "window_seconds": 0.0,
+
+
+        "window_tokens": 0,
+
+
+        "window_updates": 0
+
+
+      },
+
+
+      "short": {
+
+
+        "current_batch": 5,
+
+
+        "lock_reason": "Candidate executable exceeds the memory budget or has no estimate; never executed.",
+
+
+        "locked": true,
+
+
+        "observations": [
+
+
+          {
+
+
+            "accepted": true,
+
+
+            "batch": 3,
+
+
+            "dispatch_seconds": 0.6928772629999003,
+
+
+            "tokens": 49152,
+
+
+            "tokens_per_second": 70938.97090400998,
+
+
+            "updates": 16
+
+
+          },
+
+
+          {
+
+
+            "accepted": true,
+
+
+            "batch": 4,
+
+
+            "dispatch_seconds": 0.8826704110001629,
+
+
+            "tokens": 65534,
+
+
+            "tokens_per_second": 74245.15332483248,
+
+
+            "updates": 16
+
+
+          },
+
+
+          {
+
+
+            "accepted": true,
+
+
+            "batch": 5,
+
+
+            "dispatch_seconds": 1.0671812179998597,
+
+
+            "tokens": 81894,
+
+
+            "tokens_per_second": 76738.6069195333,
+
+
+            "updates": 16
+
+
+          }
+
+
+        ],
+
+
+        "selected_batch": 5,
+
+
+        "selected_tps": 76738.6069195333,
+
+
+        "window_seconds": 0.0,
+
+
+        "window_tokens": 0,
+
+
+        "window_updates": 0
+
+
+      }
+
+
+    },
+
+
+    "discovery_updates": 80,
+
+
+    "finished_at_update": 1080,
+
+
+    "maximum_discovery_updates": 256,
+
+
+    "scope": "Largest measured reasonable batch within a bounded real-training search; not a proof of the physical OOM limit.",
+
+
+    "selected_batches": {
+
+
+      "long": 2,
+
+
+      "short": 5
+
+
+    },
+
+
+    "window_updates": 16
+
+
+  },
+
+
+  "discovery_enabled": true,
+
+
+  "discovery_start_after_updates": 1000,
+
+
+  "discovery_started": true,
+
+
+  "early_memory_trigger": false,
+
+
+  "initial_batches": {
+
+
+    "long": 1,
+
+
+    "short": 3
+
+
+  },
+
+
+  "memory_events": [],
+
+
+  "mode": "delayed_discovery",
+
+
+  "selected_batches": {
+
+
+    "long": 2,
+
+
+    "short": 5
+
+
+  },
+
+
+  "started_at_update": 1000
+
+
+}
+
+
+Encoding preparation: {
+
+
+  "cache_reused": true,
+
+
+  "encode_passes_this_run": 0,
+
+
+  "encoding_manifest": {
+
+
+    "bpb_available": true,
+
+
+    "bpb_unavailable_reason": null,
+
+
+    "byte_accounting": "Exact scored-input byte ownership from native offsets; overlapping offsets own bytes once. Non-reconstructible text disables BPB.",
+
+
+    "cache_key": "a6008aa606382af8a43af6d0",
+
+
+    "domains": [
+
+
+      "pdf_edu",
+
+
+      "dclm",
+
+
+      "web_edu",
+
+
+      "multilingual_web",
+
+
+      "math",
+
+
+      "code_python",
+
+
+      "code_java",
+
+
+      "code_cpp",
+
+
+      "code_javascript",
+
+
+      "code_rust",
+
+
+      "code_html",
+
+
+      "translations",
+
+
+      "wiki_holdout"
+
+
+    ],
+
+
+    "encoding_seconds": 217.35791263300007,
+
+
+    "files": {
+
+
+      "in_mix/byte_weights.bin": "85b3785f2607718b5aa44916784a47d748a2d81522cc023ccd92464bd0b9aec6",
+
+
+      "in_mix/documents.jsonl": "a2d16c07a0df57a72fea6a60ccdb27a7b32c3b195cc5bcc5456be1e7a32c5b5a",
+
+
+      "in_mix/ids.bin": "c8fa98a66e1de2df1cf5bca35f4647fad2f6c7b35f7b1994bb88d44dd2f74a04",
+
+
+      "train/byte_weights.bin": "bad9539773bb10a7704893dd80f0dbd420af94d8908fd1c86209c87e79cb8d48",
+
+
+      "train/documents.jsonl": "c62c0bc001b8e3698937674ccc67487400c86824a557ef5fd94621c96e321368",
+
+
+      "train/ids.bin": "481f96f45b532a4449003c7d59c8c6b2177e5f536c4dc00cef4edae7773855c6",
+
+
+      "wiki/byte_weights.bin": "90f0214915797b0e0852e0fb42cf87a5d366bfd80cef7108e15c6a2690ecf652",
+
+
+      "wiki/documents.jsonl": "af36ad1b42b0bfca32330d74c0b3519f81a83b8c023bc8b5e8a24142cf7b47b1",
+
+
+      "wiki/ids.bin": "8103c2711e198a7ce0b210053c45b1bf74d2c1d0a649c3baf894096af5a3b1f5"
+
+
+    },
+
+
+    "languages": [
+
+
+      "eng_Latn",
+
+
+      "fra_Latn",
+
+
+      "spa_Latn",
+
+
+      "por_Latn",
+
+
+      "cmn_Hani",
+
+
+      "arb_Arab",
+
+
+      "hin_Deva",
+
+
+      "swh_Latn",
+
+
+      "zul_Latn",
+
+
+      "xho_Latn",
+
+
+      "tsn_Latn",
+
+
+      "sot_Latn",
+
+
+      "rus_Cyrl",
+
+
+      "jpn_Jpan",
+
+
+      "deu_Latn",
+
+
+      "ibo_Latn"
+
+
+    ],
+
+
+    "raw_manifest_sha256": "a7c181fee5bcf540be0c54faa270b8f6d5500faa380046ce877fc0248bf4ebe5",
+
+
+    "schema": "v4101-lab-native-offsets-coverage-1",
+
+
+    "splits": {
+
+
+      "in_mix": {
+
+
+        "coverage_examples": [],
+
+
+        "documents": 299,
+
+
+        "encode_passes": 1,
+
+
+        "native_decoded_bytes": 1048569,
+
+
+        "original_bytes": 1048569,
+
+
+        "roundtrip_document_fraction": 1.0,
+
+
+        "roundtrip_loss_documents": 0,
+
+
+        "text_tokens": 260963,
+
+
+        "unknown_documents": 0,
+
+
+        "unknown_token_fraction": 0.0,
+
+
+        "unknown_tokens": 0,
+
+
+        "zero_token_documents": 0
+
+
+      },
+
+
+      "train": {
+
+
+        "coverage_examples": [],
+
+
+        "documents": 51131,
+
+
+        "encode_passes": 1,
+
+
+        "native_decoded_bytes": 268435222,
+
+
+        "original_bytes": 268435222,
+
+
+        "roundtrip_document_fraction": 1.0,
+
+
+        "roundtrip_loss_documents": 0,
+
+
+        "text_tokens": 67453486,
+
+
+        "unknown_documents": 0,
+
+
+        "unknown_token_fraction": 0.0,
+
+
+        "unknown_tokens": 0,
+
+
+        "zero_token_documents": 0
+
+
+      },
+
+
+      "wiki": {
+
+
+        "coverage_examples": [],
+
+
+        "documents": 820,
+
+
+        "encode_passes": 1,
+
+
+        "native_decoded_bytes": 1048572,
+
+
+        "original_bytes": 1048572,
+
+
+        "roundtrip_document_fraction": 1.0,
+
+
+        "roundtrip_loss_documents": 0,
+
+
+        "text_tokens": 352202,
+
+
+        "unknown_documents": 0,
+
+
+        "unknown_token_fraction": 0.0,
+
+
+        "unknown_tokens": 0,
+
+
+        "zero_token_documents": 0
+
+
+      }
+
+
+    },
+
+
+    "text_encoding_policy": "Pinned Tokenizer Lab native adapter; no automatic BOS/EOS or chat formatting",
+
+
+    "tokenizer_sha256": "ecd05f3f980f0d907b7e57135bcebe612007361c4e6d035e68cf474ae7a4ac33"
+
+
+  },
+
+
+  "schema": "v4101-lab-native-offsets-coverage-1",
+
+
+  "status": "available"
+
+
+}
+
+
+Scoring text form: NFC-normalized UTF-8
+
+
+BPB: AVAILABLE
+
+
+Measurement 
+Result
+
+
+Initial → final held-out text-token loss 
+11.955600 → 3.732075
+
+
+Native coverage: {
+
+
+  "in_mix": {
+
+
+    "coverage_examples": [],
+
+
+    "documents": 299,
+
+
+    "encode_passes": 1,
+
+
+    "native_decoded_bytes": 1048569,
+
+
+    "original_bytes": 1048569,
+
+
+    "roundtrip_document_fraction": 1.0,
+
+
+    "roundtrip_loss_documents": 0,
+
+
+    "text_tokens": 260963,
+
+
+    "unknown_documents": 0,
+
+
+    "unknown_token_fraction": 0.0,
+
+
+    "unknown_tokens": 0,
+
+
+    "zero_token_documents": 0
+
+
+  },
+
+
+  "train": {
+
+
+    "coverage_examples": [],
+
+
+    "documents": 51131,
+
+
+    "encode_passes": 1,
+
+
+    "native_decoded_bytes": 268435222,
+
+
+    "original_bytes": 268435222,
+
+
+    "roundtrip_document_fraction": 1.0,
+
+
+    "roundtrip_loss_documents": 0,
+
+
+    "text_tokens": 67453486,
+
+
+    "unknown_documents": 0,
+
+
+    "unknown_token_fraction": 0.0,
+
+
+    "unknown_tokens": 0,
+
+
+    "zero_token_documents": 0
+
+
+  },
+
+
+  "wiki": {
+
+
+    "coverage_examples": [],
+
+
+    "documents": 820,
+
+
+    "encode_passes": 1,
+
+
+    "native_decoded_bytes": 1048572,
+
+
+    "original_bytes": 1048572,
+
+
+    "roundtrip_document_fraction": 1.0,
+
+
+    "roundtrip_loss_documents": 0,
+
+
+    "text_tokens": 352202,
+
+
+    "unknown_documents": 0,
+
+
+    "unknown_token_fraction": 0.0,
+
+
+    "unknown_tokens": 0,
+
+
+    "zero_token_documents": 0
+
+
+  }
+
+
+}

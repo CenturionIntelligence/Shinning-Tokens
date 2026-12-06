@@ -1,0 +1,23 @@
+{
+  "base_notebook": "gemma_270m_colab_v5e1_V4_8_1.ipynb",
+  "base_sha256": "12926876728ab0ebdc8cb3187ea25af4fd4192f4f71cf011a7cc9d3947549cfd",
+  "notebook_sha256": "4a91565f85a081384fbc907c70b125265c2d3b1ee7cd090402f3fea0c8d2ca9d",
+  "runner_sha256": "2171238aa0cbfb6eff121f97ae1dc5d52cf441c391f63f6e0b8c520378bdec18",
+  "tokenizer": {
+    "reference": "moonshotai/Kimi-K3",
+    "revision": "f831ab66814297da540d832a5235f8e904f29d06",
+    "sha256": "b6c497a7469b33ced9c38afb1ad6e47f03f5e5dc05f15930799210ec050c5103",
+    "config_sha256": "5d0803c94db9cd78763499e0956c95fd5a225c14a727e5a6cf5db3f96f010a6e",
+    "source_sha256": "f28ea66e2d862a2a5814970b2ce40c2f7d8296ff09aed90a7e7def689b906944",
+    "license_sha256": "20c797ce19af0c17de52c6afb144644768a591c521655f5ebf5712c9850f2887",
+    "vocabulary_ids": 163840,
+    "mergeable_ids": 163584,
+    "model_rows": 163843,
+    "expected_parameters": 205185536
+  },
+  "latest_family_checked_on": "2026-10-25",
+  "scoring_text_form": "original frozen UTF-8 bytes",
+  "discovery_start_after_updates": 1000,
+  "training_seconds": 1200,
+  "device_tests_executed": false
+}

@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "validation_scope": "Static and CPU tokenizer/byte/packing/scoring checks only",
+  "device_tests_executed": false,
+  "model_training_executed": false,
+  "jax_imported": false,
+  "notebook_schema": "PASS",
+  "embedded_runner_matches_file": true,
+  "deterministic_builder": true,
+  "dependency_pins_unchanged": true,
+  "model_controller_optimizer_profile_functions_unchanged": true,
+  "tokenizer_texts": 50,
+  "added_token_spellings": 36,
+  "packing_contexts": [
+    1024,
+    2048
+  ],
+  "packing_splits": [
+    "train",
+    "in_mix",
+    "wiki"
+  ],
+  "all_six_packings_preserve_targets_context_and_original_bytes": true,
+  "bpb_denominator": "PASS: 10 bits / 3 original UTF-8 bytes = 10/3 BPB",
+  "native_id_zero_maps_to_model_id": 1,
+  "native_ids": 154856,
+  "model_rows": 154859,
+  "parameters": 199435776,
+  "latest_family_checked_on": "2026-10-25",
+  "tokenizer": {
+    "reference": "zai-org/GLM-5.3",
+    "revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+    "sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+    "vocabulary_ids": 154856,
+    "model_rows": 154859,
+    "expected_parameters": 199435776
+  },
+  "notebook_sha256": "12926876728ab0ebdc8cb3187ea25af4fd4192f4f71cf011a7cc9d3947549cfd",
+  "runner_sha256": "26ada0aa621c1e915b38bf790abf408fafdf9d9d17e92b101c580cba2678ab88"
+}

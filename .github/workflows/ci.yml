@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Nightly integration run: 03:17 UTC.
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.15"
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --frozen --extra test --extra dev
+      - run: uv run --no-sync ruff check src tests
+      # The site ships plain ES modules; a syntax error there breaks the UI.
+      - run: node --check site/app.js
+      - run: node --check site/launcher.js
+      - run: node --check site/offline-download.js
+
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --frozen --extra dev
+      - run: uv run --no-sync ruff format --check src tests
+
+  types:
+    name: types (advisory)
+    runs-on: ubuntu-latest
+    # Advisory until the 25 pre-existing pyright errors reach zero; then remove
+    # the `|| echo` and let the step fail. See docs/ENGINEERING_PLAN.md phase 1.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --frozen --extra dev
+      - run: uv run --no-sync pyright || echo "advisory: pre-existing pyright errors (gate opens at zero)"
+
+  test:
+    name: test ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --frozen --extra test --python ${{ matrix.python }}
+      - run: uv run --no-sync pytest -q -m "not integration"
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --frozen --extra test --extra dev
+      # fail_under lives in pyproject.toml and ratchets from the measured floor.
+      - run: uv run --no-sync coverage run -m pytest -q -m "not integration"
+      - run: uv run --no-sync coverage report
+
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --frozen --extra test
+      - run: uv run --no-sync python -m tokenizer_lab.publication audit --source-only
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv build
+      - run: uvx twine check dist/*
+      # The wheel must start the CLI from any directory, not just the checkout.
+      - run: uv venv /tmp/wheel-check
+      # --no-deps: this job checks packaging and the entry point, not the
+      # dependency graph (the test matrix already installs and exercises it).
+      - run: uv pip install --no-deps --python /tmp/wheel-check/bin/python dist/*.whl
+      - run: cd /tmp && /tmp/wheel-check/bin/tokenizer-lab --help
+
+  integration:
+    name: integration (nightly)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      # Tokenizer assets are the only inputs the integration suite needs; the
+      # key tracks the registry so a profile change invalidates the cache.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/assets
+            artifacts/tiktoken
+          key: tokenizer-assets-${{ hashFiles('configs/registry.json') }}
+          restore-keys: |
+            tokenizer-assets-
+      - run: uv sync --frozen --extra test
+      - run: uv run --no-sync pytest -q -m integration -rs --junitxml=integration.xml
+      # A skipped integration test means an asset is missing, not that the code
+      # is fine; treat it as a failure.
+      - name: Fail on skipped integration tests
+        run: |
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          tree = ET.parse("integration.xml")
+          skipped = [case.get("name") for case in tree.iter("testcase") if case.find("skipped") is not None]
+          if skipped:
+              print("Integration tests were skipped:", ", ".join(skipped))
+              sys.exit(1)
+          PY

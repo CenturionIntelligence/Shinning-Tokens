@@ -1,0 +1,434 @@
+[
+  {
+    "id": "gemma4",
+    "kind": "huggingface",
+    "vocabulary_ids": 262144,
+    "max_id": 262143,
+    "holes": 0,
+    "unknown_id": 3
+  },
+  {
+    "id": "bloom",
+    "kind": "huggingface",
+    "vocabulary_ids": 250680,
+    "max_id": 250679,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "jais",
+    "kind": "huggingface",
+    "vocabulary_ids": 84992,
+    "max_id": 84991,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "o200k",
+    "kind": "tiktoken",
+    "vocabulary_ids": 200000,
+    "max_id": 200018,
+    "holes": 19,
+    "unknown_id": null
+  },
+  {
+    "id": "gemma_v31",
+    "kind": "local",
+    "vocabulary_ids": 264145,
+    "max_id": 264144,
+    "holes": 0,
+    "unknown_id": 3
+  },
+  {
+    "id": "gemma3_parent",
+    "kind": "huggingface",
+    "vocabulary_ids": 262145,
+    "max_id": 262144,
+    "holes": 0,
+    "unknown_id": 3
+  },
+  {
+    "id": "glm_original_en",
+    "kind": "legacy_gpt2",
+    "vocabulary_ids": 50265,
+    "max_id": 50264,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "glm_original_zh",
+    "kind": "sentencepiece",
+    "vocabulary_ids": 50010,
+    "max_id": 50009,
+    "holes": 0,
+    "unknown_id": 0
+  },
+  {
+    "id": "chatglm1",
+    "kind": "sentencepiece",
+    "vocabulary_ids": 130344,
+    "max_id": 130343,
+    "holes": 0,
+    "unknown_id": 0
+  },
+  {
+    "id": "chatglm2",
+    "kind": "sentencepiece",
+    "vocabulary_ids": 64794,
+    "max_id": 64793,
+    "holes": 0,
+    "unknown_id": 0
+  },
+  {
+    "id": "chatglm3_base",
+    "kind": "sentencepiece",
+    "vocabulary_ids": 64798,
+    "max_id": 64797,
+    "holes": 0,
+    "unknown_id": 0
+  },
+  {
+    "id": "chatglm3",
+    "kind": "sentencepiece",
+    "vocabulary_ids": 64798,
+    "max_id": 64797,
+    "holes": 0,
+    "unknown_id": 0
+  },
+  {
+    "id": "glm4_native",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 151343,
+    "max_id": 151342,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "glm4",
+    "kind": "huggingface",
+    "vocabulary_ids": 151343,
+    "max_id": 151342,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "glm_edge",
+    "kind": "huggingface",
+    "vocabulary_ids": 59260,
+    "max_id": 59259,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "glm4_0414",
+    "kind": "huggingface",
+    "vocabulary_ids": 151343,
+    "max_id": 151342,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "glm45",
+    "kind": "huggingface",
+    "vocabulary_ids": 151365,
+    "max_id": 151364,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "glm47_flash",
+    "kind": "huggingface",
+    "vocabulary_ids": 154856,
+    "max_id": 154855,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "glm_roberta_large",
+    "kind": "legacy_gpt2",
+    "vocabulary_ids": 50268,
+    "max_id": 50267,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "qwen1_native",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 151851,
+    "max_id": 151850,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "qwen1_hf",
+    "kind": "huggingface",
+    "vocabulary_ids": 151646,
+    "max_id": 151645,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "codeqwen15",
+    "kind": "huggingface",
+    "vocabulary_ids": 92302,
+    "max_id": 92301,
+    "holes": 0,
+    "unknown_id": 0
+  },
+  {
+    "id": "qwen25",
+    "kind": "huggingface",
+    "vocabulary_ids": 151665,
+    "max_id": 151664,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "qwen3",
+    "kind": "huggingface",
+    "vocabulary_ids": 151669,
+    "max_id": 151668,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "qwen35",
+    "kind": "huggingface",
+    "vocabulary_ids": 248070,
+    "max_id": 248069,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "qwen35_base",
+    "kind": "huggingface",
+    "vocabulary_ids": 248066,
+    "max_id": 248065,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "qwen38",
+    "kind": "huggingface",
+    "vocabulary_ids": 248077,
+    "max_id": 248076,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_coder1",
+    "kind": "huggingface",
+    "vocabulary_ids": 32022,
+    "max_id": 32021,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_coder15",
+    "kind": "huggingface",
+    "vocabulary_ids": 100016,
+    "max_id": 100015,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_llm",
+    "kind": "huggingface",
+    "vocabulary_ids": 100015,
+    "max_id": 100014,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_math_7b_base",
+    "kind": "huggingface",
+    "vocabulary_ids": 100002,
+    "max_id": 100001,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_coder_v2",
+    "kind": "huggingface",
+    "vocabulary_ids": 100018,
+    "max_id": 100017,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_v3_base",
+    "kind": "huggingface",
+    "vocabulary_ids": 128815,
+    "max_id": 128814,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_r1",
+    "kind": "huggingface",
+    "vocabulary_ids": 128815,
+    "max_id": 128814,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_v31_base",
+    "kind": "huggingface",
+    "vocabulary_ids": 128815,
+    "max_id": 128814,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_v32",
+    "kind": "huggingface",
+    "vocabulary_ids": 128815,
+    "max_id": 128814,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_v4_base",
+    "kind": "huggingface",
+    "vocabulary_ids": 129280,
+    "max_id": 129279,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "deepseek_v41",
+    "kind": "huggingface",
+    "vocabulary_ids": 129280,
+    "max_id": 129279,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "mimo_v25_base",
+    "kind": "huggingface",
+    "vocabulary_ids": 151675,
+    "max_id": 151674,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "mimo_v26_distill_qwen",
+    "kind": "huggingface",
+    "vocabulary_ids": 248077,
+    "max_id": 248076,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "minimax_text01",
+    "kind": "huggingface",
+    "vocabulary_ids": 200026,
+    "max_id": 200025,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "minimax_m1",
+    "kind": "huggingface",
+    "vocabulary_ids": 200036,
+    "max_id": 200035,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "minimax_m2",
+    "kind": "huggingface",
+    "vocabulary_ids": 200054,
+    "max_id": 200053,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "minimax_m3",
+    "kind": "huggingface",
+    "vocabulary_ids": 200061,
+    "max_id": 200060,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "gpt2",
+    "kind": "tiktoken",
+    "vocabulary_ids": 50257,
+    "max_id": 50256,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "llama3",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 128256,
+    "max_id": 128255,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "moonlight",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 163842,
+    "max_id": 163841,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "kimi_vl",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 163842,
+    "max_id": 163841,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "kimi_k2_base",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 163842,
+    "max_id": 163841,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "kimi_k2",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 163840,
+    "max_id": 163839,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "kimi_k2_thinking",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 163840,
+    "max_id": 163839,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "kimi_linear",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 163842,
+    "max_id": 163841,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "kimi_k25",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 163840,
+    "max_id": 163839,
+    "holes": 0,
+    "unknown_id": null
+  },
+  {
+    "id": "kimi_k3",
+    "kind": "tiktoken_asset",
+    "vocabulary_ids": 163840,
+    "max_id": 163839,
+    "holes": 0,
+    "unknown_id": null
+  }
+]

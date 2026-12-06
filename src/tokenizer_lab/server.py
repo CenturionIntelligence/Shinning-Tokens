@@ -3,21 +3,22 @@
 The HTTP service binds only to loopback. Tokenization and benchmark requests never
 fetch missing assets; downloads use separate, explicit endpoints.
 """
+
 from __future__ import annotations
 
-from copy import deepcopy
-from datetime import datetime, timezone
-from functools import lru_cache
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import ipaddress
 import json
 import os
-from pathlib import Path
 import re
+import webbrowser
+from copy import deepcopy
+from datetime import UTC, datetime
+from functools import lru_cache
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Event, Lock, Thread
 from urllib.parse import unquote, urlsplit
 from uuid import uuid4
-import webbrowser
 
 from .io import ROOT
 
@@ -29,11 +30,12 @@ SELECTION_KEYS = {"tokenizers", "datasets", "languages", "custom_tokenizers"}
 @lru_cache(maxsize=2)
 def adapter(identifier):
     from .adapters import load_adapter
+
     return load_adapter(identifier, download=False)
 
 
 def _now():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _selection(payload, *, custom=False, require_all=False):
@@ -49,16 +51,20 @@ def _selection(payload, *, custom=False, require_all=False):
         limit = 5000 if key == "languages" else 2000
         if not isinstance(value, list) or len(value) > limit:
             raise ValueError(f"{key} must be an array of at most {limit} IDs")
-        if any(not isinstance(item, str) or not item.strip() or len(item) > 200
-               or any(ord(char) < 32 for char in item) for item in value):
+        if any(
+            not isinstance(item, str) or not item.strip() or len(item) > 200 or any(ord(char) < 32 for char in item)
+            for item in value
+        ):
             raise ValueError(f"{key} must contain nonempty string IDs of at most 200 characters")
         result[key] = list(dict.fromkeys(value))
     if custom:
         paths = payload.get("custom_tokenizers", [])
         if not isinstance(paths, list) or len(paths) > 100:
             raise ValueError("custom_tokenizers must be an array of at most 100 local paths")
-        if any(not isinstance(path, str) or len(path) > 4096 or "\x00" in path
-               or not Path(path).is_absolute() for path in paths):
+        if any(
+            not isinstance(path, str) or len(path) > 4096 or "\x00" in path or not Path(path).is_absolute()
+            for path in paths
+        ):
             raise ValueError("custom_tokenizers must contain absolute local file paths")
         result["custom_tokenizers"] = list(dict.fromkeys(paths))
     if require_all:
@@ -76,6 +82,7 @@ class RunConflict(ValueError):
 
 class RunManager:
     """One background benchmark at a time, with bounded status history."""
+
     def __init__(self):
         self.lock = Lock()
         self.jobs = {}
@@ -88,8 +95,14 @@ class RunManager:
                 raise RunConflict("A benchmark is already running; wait for it to finish")
             identifier = uuid4().hex
             cancel = Event()
-            job = {"id": identifier, "status": "queued", "progress": None,
-                   "result": None, "error": None, "created_at": _now()}
+            job = {
+                "id": identifier,
+                "status": "queued",
+                "progress": None,
+                "result": None,
+                "error": None,
+                "created_at": _now(),
+            }
             self.jobs[identifier] = job
             self.cancel_events[identifier] = cancel
             self.active = identifier
@@ -98,8 +111,12 @@ class RunManager:
                 del self.jobs[oldest]
                 self.cancel_events.pop(oldest, None)
             snapshot = deepcopy(job)
-        Thread(target=self._work, args=(identifier, deepcopy(selection), cancel),
-               name=f"tokenizer-benchmark-{identifier[:8]}", daemon=True).start()
+        Thread(
+            target=self._work,
+            args=(identifier, deepcopy(selection), cancel),
+            name=f"tokenizer-benchmark-{identifier[:8]}",
+            daemon=True,
+        ).start()
         return snapshot
 
     def _work(self, identifier, selection, cancel):
@@ -112,19 +129,25 @@ class RunManager:
             value = json.loads(json.dumps(value, ensure_ascii=False, allow_nan=False))
             with self.lock:
                 self.jobs[identifier]["progress"] = value
+
         with self.lock:
             self.jobs[identifier].update(status="running", started_at=_now())
         try:
             from .engine import run_selection
+
             result = run_selection(selection, progress=progress, cancel=cancel, vocabulary=True, runtime=True)
             result = json.loads(json.dumps(result, ensure_ascii=False, allow_nan=False))
             with self.lock:
-                self.jobs[identifier].update(status="cancelled" if cancel.is_set() else "completed",
-                                             result=result, finished_at=_now())
+                self.jobs[identifier].update(
+                    status="cancelled" if cancel.is_set() else "completed", result=result, finished_at=_now()
+                )
         except Exception as exc:
             with self.lock:
-                self.jobs[identifier].update(status="cancelled" if cancel.is_set() else "failed",
-                                             error=f"{type(exc).__name__}: {exc}", finished_at=_now())
+                self.jobs[identifier].update(
+                    status="cancelled" if cancel.is_set() else "failed",
+                    error=f"{type(exc).__name__}: {exc}",
+                    finished_at=_now(),
+                )
         finally:
             with self.lock:
                 if self.active == identifier:
@@ -290,16 +313,23 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         try:
             if path == "/api/health":
-                return self.json({"ok": True, "service": "tokenizer-lab",
-                                  "offline": os.environ.get("TOKENIZER_LAB_OFFLINE") == "1",
-                                  "offline_ready": True})
+                return self.json(
+                    {
+                        "ok": True,
+                        "service": "tokenizer-lab",
+                        "offline": os.environ.get("TOKENIZER_LAB_OFFLINE") == "1",
+                        "offline_ready": True,
+                    }
+                )
             if path == "/api/catalog":
                 from . import downloads
+
                 return self.json(downloads.catalog())
             if path.startswith("/api/runs/") and path.count("/") == 3:
                 return self.json(self.server.runs.get(self._job_id(path.rsplit("/", 1)[-1])))
             if path.startswith("/api/downloads/") and path.count("/") == 3:
                 from . import downloads
+
                 return self.json(downloads.get(self._job_id(path.rsplit("/", 1)[-1])))
             if path.startswith("/api/"):
                 return self.json({"error": "Unknown endpoint"}, 404)
@@ -327,6 +357,7 @@ class Handler(SimpleHTTPRequestHandler):
             payload = self._body()
             if path == "/api/convert":
                 from .conversion import convert
+
                 if set(payload) - {"source", "target", "text", "ids"}:
                     raise ValueError("Unknown conversion fields")
                 source, target = payload.get("source"), payload.get("target")
@@ -336,19 +367,35 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("Supply exactly one of text or source token IDs")
                 if "text" in payload and not isinstance(payload["text"], str):
                     raise ValueError("text must be a string")
-                if "ids" in payload and (not isinstance(payload["ids"], list)
-                    or not payload["ids"] or any(type(item) is not int or item < 0 for item in payload["ids"])):
+                if "ids" in payload and (
+                    not isinstance(payload["ids"], list)
+                    or not payload["ids"]
+                    or any(type(item) is not int or item < 0 for item in payload["ids"])
+                ):
                     raise ValueError("ids must be a nonempty array of nonnegative integers")
-                return self.json(convert(adapter(source), adapter(target), text=payload.get("text"), ids=payload.get("ids")))
+                return self.json(
+                    convert(adapter(source), adapter(target), text=payload.get("text"), ids=payload.get("ids"))
+                )
             if path == "/api/custom-tokenizers":
                 if set(payload) - {"path", "name"}:
                     raise ValueError("Unknown custom tokenizer fields")
                 path_value, name = payload.get("path"), payload.get("name")
-                if not isinstance(path_value, str) or len(path_value) > 4096 or "\x00" in path_value or not Path(path_value).is_absolute():
+                if (
+                    not isinstance(path_value, str)
+                    or len(path_value) > 4096
+                    or "\x00" in path_value
+                    or not Path(path_value).is_absolute()
+                ):
                     raise ValueError("Use an absolute path to a local tokenizer.json")
-                if not isinstance(name, str) or not name.strip() or len(name) > 100 or any(ord(char) < 32 for char in name):
+                if (
+                    not isinstance(name, str)
+                    or not name.strip()
+                    or len(name) > 100
+                    or any(ord(char) < 32 for char in name)
+                ):
                     raise ValueError("Supply a display name of 1–100 characters")
                 from .adapters import register_custom
+
                 result = register_custom(path_value, name.strip())
                 adapter.cache_clear()
                 return self.json(result, 201)
@@ -357,9 +404,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.json(self.server.runs.start(selection), 202)
             if path == "/api/downloads/plan":
                 from . import downloads
+
                 return self.json(downloads.plan(_selection(payload)))
             if path == "/api/downloads":
                 from . import downloads
+
                 return self.json(downloads.start(_selection(payload)), 202)
             match = re.fullmatch(r"/api/(downloads|runs)/([^/]+)/cancel", path)
             if match:
@@ -368,6 +417,7 @@ class Handler(SimpleHTTPRequestHandler):
                 identifier = self._job_id(match[2])
                 if match[1] == "downloads":
                     from . import downloads
+
                     return self.json(downloads.cancel(identifier))
                 return self.json(self.server.runs.cancel(identifier))
             return self.json({"error": "Unknown endpoint"}, 404)
@@ -381,10 +431,11 @@ class Handler(SimpleHTTPRequestHandler):
             if urlsplit(self.path).path != "/api/cache":
                 return self.json({"error": "Unknown endpoint"}, 404)
             from . import downloads
+
             selection = _selection(self._body())
             with self.server.runs.lock:
                 if self.server.runs.active is not None:
-                    raise RunConflict('Wait for the active benchmark before removing its cached inputs')
+                    raise RunConflict("Wait for the active benchmark before removing its cached inputs")
                 result = downloads.remove(selection)
             adapter.cache_clear()
             return self.json(result)

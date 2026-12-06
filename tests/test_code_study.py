@@ -1,9 +1,9 @@
 """Keep published code filters tied to disjoint groups and audited totals."""
-from copy import deepcopy
+
 import csv
 import gzip
-import io
 import re
+from copy import deepcopy
 
 import pytest
 
@@ -15,42 +15,101 @@ from tokenizer_lab.io import file_hash, read_json, write_json
 def study_root(tmp_path):
     config = {"languages": [{"id": "python", "name": "Python"}, {"id": "rust", "name": "Rust"}], "min_band_files": 100}
     write_json(tmp_path / "configs/code-realistic-v0.1.json", config)
-    source = {"files": 200, "config_sha256": file_hash(tmp_path / "configs/code-realistic-v0.1.json"),
-              "repositories": {"a": {}, "b": {}}, "languages": {key: {"files": 100, "splits": {"development": 20, "evaluation": 80},
-              "bands": {"le1k": 50, "1k-8k": 50}} for key in ("python", "rust")}}
-    ledger = {"at": "2026-10-21T00:00:00+00:00", "all_profiles_verified": 2,
-              "byte_exact_profiles_all_inputs": 1, "total_observations": 2400, "execution_errors": 0,
-              "checkpoint_files_verified": 24, "tests_passed": 89, "suites": [], "profiles": []}
+    source = {
+        "files": 200,
+        "config_sha256": file_hash(tmp_path / "configs/code-realistic-v0.1.json"),
+        "repositories": {"a": {}, "b": {}},
+        "languages": {
+            key: {"files": 100, "splits": {"development": 20, "evaluation": 80}, "bands": {"le1k": 50, "1k-8k": 50}}
+            for key in ("python", "rust")
+        },
+    }
+    ledger = {
+        "at": "2026-10-21T00:00:00+00:00",
+        "all_profiles_verified": 2,
+        "byte_exact_profiles_all_inputs": 1,
+        "total_observations": 2400,
+        "execution_errors": 0,
+        "checkpoint_files_verified": 24,
+        "tests_passed": 89,
+        "suites": [],
+        "profiles": [],
+    }
     for suite in ("code-realistic-v0.1", "code-scenarios-v0.1"):
         manifest = source if suite == "code-realistic-v0.1" else {"documents": 1000}
         path = tmp_path / f"benchmarks/{suite}/manifest.json"
         write_json(path, manifest)
         datasets = ["code-realistic-v0.1"] if suite == "code-realistic-v0.1" else list(code_study.WORKLOADS)[1:]
-        ledger["suites"].append({"suite": suite, "manifest_sha256": file_hash(path), "inputs_per_profile": 200 * len(datasets),
-                                 "observations": 400 * len(datasets), "errors": 0})
+        ledger["suites"].append(
+            {
+                "suite": suite,
+                "manifest_sha256": file_hash(path),
+                "inputs_per_profile": 200 * len(datasets),
+                "observations": 400 * len(datasets),
+                "errors": 0,
+            }
+        )
         for profile in ("exact", "normalizes"):
             rows = []
             for dataset in datasets:
                 for language in ("python", "rust"):
                     for split, count in (("development", 20), ("evaluation", 80)):
-                        changed = int(profile == "normalizes" and dataset == "code-realistic-v0.1" and language == "python" and split == "evaluation")
-                        row = {"tokenizer": profile, "dataset": dataset, "language": language, "split": split, "size_band": "all",
-                               "documents": count, "utf8_bytes": count * 10, "tokens": count * 2, "exact": count - changed,
-                               "canonical_only": changed, "mismatches": 0, "errors": 0, "unknown_emissions": 0,
-                               "utf16le_exact": count - changed, "utf16be_exact": count - changed}
+                        changed = int(
+                            profile == "normalizes"
+                            and dataset == "code-realistic-v0.1"
+                            and language == "python"
+                            and split == "evaluation"
+                        )
+                        row = {
+                            "tokenizer": profile,
+                            "dataset": dataset,
+                            "language": language,
+                            "split": split,
+                            "size_band": "all",
+                            "documents": count,
+                            "utf8_bytes": count * 10,
+                            "tokens": count * 2,
+                            "exact": count - changed,
+                            "canonical_only": changed,
+                            "mismatches": 0,
+                            "errors": 0,
+                            "unknown_emissions": 0,
+                            "utf16le_exact": count - changed,
+                            "utf16be_exact": count - changed,
+                        }
                         rows.append(row)
             # Size-band subtotals deliberately duplicate some inputs; exports must exclude them.
             rows.append({**rows[0], "size_band": "le1k"})
-            write_json(tmp_path / f"results/{suite}/{profile}.json", {"tokenizer": profile, "status": "completed", "manifest_sha256": file_hash(path), "benchmarks": rows})
+            write_json(
+                tmp_path / f"results/{suite}/{profile}.json",
+                {"tokenizer": profile, "status": "completed", "manifest_sha256": file_hash(path), "benchmarks": rows},
+            )
     for profile in ("exact", "normalizes"):
         changed = int(profile == "normalizes")
-        ledger["profiles"].append({"tokenizer": profile, "source_inputs": 200, "source_tokens": 400, "source_exact": 200 - changed,
-                                    "companion_inputs": 1000, "companion_tokens": 2000, "companion_exact": 1000,
-                                    "canonical_only": changed, "other_mismatches": 0, "execution_errors": 0})
+        ledger["profiles"].append(
+            {
+                "tokenizer": profile,
+                "source_inputs": 200,
+                "source_tokens": 400,
+                "source_exact": 200 - changed,
+                "companion_inputs": 1000,
+                "companion_tokens": 2000,
+                "companion_exact": 1000,
+                "canonical_only": changed,
+                "other_mismatches": 0,
+                "execution_errors": 0,
+            }
+        )
     write_json(tmp_path / "reports/code-realistic-v0.1-validation.json", ledger)
     report = tmp_path / "reports/code-realistic-v0.1.md"
     report.write_text("[Counts](code-realistic-v0.1-summary.csv) [Evidence](code-realistic-v0.1-validation.json)\n")
-    for name in ("reports/code-realistic-v0.1-summary.csv", "results/code-realistic-v0.1/REPORT.md", "results/code-realistic-v0.1/by-language.csv", "results/code-scenarios-v0.1/by-scenario.csv", "docs/CODE_BENCHMARK.md"):
+    for name in (
+        "reports/code-realistic-v0.1-summary.csv",
+        "results/code-realistic-v0.1/REPORT.md",
+        "results/code-realistic-v0.1/by-language.csv",
+        "results/code-scenarios-v0.1/by-scenario.csv",
+        "docs/CODE_BENCHMARK.md",
+    ):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("fixture\n")
@@ -75,7 +134,9 @@ def test_export_preserves_denominators_and_excludes_size_subtotals(study_root):
         assert (out / target).is_file()
 
 
-@pytest.mark.parametrize("mutation", ["missing", "duplicate", "different_bytes", "wrong_fidelity", "changed_tokens", "stale_manifest"])
+@pytest.mark.parametrize(
+    "mutation", ["missing", "duplicate", "different_bytes", "wrong_fidelity", "changed_tokens", "stale_manifest"]
+)
 def test_export_rejects_incomplete_or_changed_evidence(study_root, mutation):
     path = study_root / "results/code-realistic-v0.1/exact.json"
     result = read_json(path)

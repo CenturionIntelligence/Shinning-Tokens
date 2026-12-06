@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "validation_scope": "Static checks and CPU native tokenizer/upstream direct-text reference/byte/packing/scoring checks",
+  "device_tests_executed": false,
+  "model_training_executed": false,
+  "jax_imported": false,
+  "upstream_module_imported": false,
+  "notebook_schema": "PASS",
+  "embedded_runner_matches_file": true,
+  "deterministic_builder": true,
+  "dependency_pins_unchanged": true,
+  "model_controller_optimizer_profile_functions_unchanged": true,
+  "tokenizer_texts": 273,
+  "native_reserved_spellings": 256,
+  "named_configured_ids": 16,
+  "reference_parity": "PASS: audited upstream pattern and direct text-encoding/chunk methods",
+  "long_chunk_boundaries_tested": [
+    25000,
+    400000
+  ],
+  "packing_contexts": [
+    1024,
+    2048
+  ],
+  "packing_splits": [
+    "train",
+    "in_mix",
+    "wiki"
+  ],
+  "all_six_packings_preserve_targets_context_and_original_bytes": true,
+  "bpb_denominator": "PASS: 10 bits / 3 original UTF-8 bytes = 10/3 BPB",
+  "cache_identity": "Full native constructor and source hash set",
+  "native_ids": 163840,
+  "model_rows": 163843,
+  "parameters": 205185536,
+  "latest_family_checked_on": "2026-10-25",
+  "tokenizer": {
+    "reference": "moonshotai/Kimi-K3",
+    "revision": "f831ab66814297da540d832a5235f8e904f29d06",
+    "sha256": "b6c497a7469b33ced9c38afb1ad6e47f03f5e5dc05f15930799210ec050c5103",
+    "config_sha256": "5d0803c94db9cd78763499e0956c95fd5a225c14a727e5a6cf5db3f96f010a6e",
+    "source_sha256": "f28ea66e2d862a2a5814970b2ce40c2f7d8296ff09aed90a7e7def689b906944",
+    "license_sha256": "20c797ce19af0c17de52c6afb144644768a591c521655f5ebf5712c9850f2887",
+    "vocabulary_ids": 163840,
+    "mergeable_ids": 163584,
+    "model_rows": 163843,
+    "expected_parameters": 205185536
+  },
+  "notebook_sha256": "4a91565f85a081384fbc907c70b125265c2d3b1ee7cd090402f3fea0c8d2ca9d",
+  "runner_sha256": "2171238aa0cbfb6eff121f97ae1dc5d52cf441c391f63f6e0b8c520378bdec18"
+}

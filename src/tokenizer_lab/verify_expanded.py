@@ -1,12 +1,12 @@
 """Audit the full expanded observation matrix against frozen input identities."""
 
 from .engine import read_partition
-from .io import ROOT, file_hash, read_json, read_jsonl, write_json
+from .io import ROOT, file_hash, read_cohort_hub, read_json, read_jsonl, write_json
 from .metrics import aggregate
 
 
 def verify(version="v0.2", tokenizer_ids=None):
-    hub = read_json(ROOT / f"results/{version}/hub.json")
+    hub = read_cohort_hub(ROOT, version)
     catalog = read_json(ROOT / "benchmarks/catalog.json")
     parts = {(p["dataset"], p["language"]): p for p in catalog["partitions"]}
     observed = 0

@@ -48,7 +48,7 @@ The reference assembler `python -m tokenizer_lab.publish_references` expects the
 ## Inspect and audit evidence
 
 - `site/data/hub.json.gz`: current compact UI aggregate; **schema 2.0**.
-- `results/v0.4/hub.json`: current expanded aggregate, scientific provenance and per-profile result paths.
+- `results/v0.4/hub.json.gz`: current expanded aggregate (scientific provenance and per-profile result paths), gzipped. The plain `results/v0.4/hub.json` is a release asset; restore it with `python tools/fetch_cohorts.py`. See [DATA.md](../DATA.md) for the full tracked/untracked split.
 - `site/data/benchmarks.csv.gz`: **46,818** dataset/language/tokenizer aggregate rows.
 - `results/v0.4/verification.json`: the combined audit chain, with hashes linking prior verification.
 - `results/v0.4/verification-new.json`: the fresh **3,452,560-observation** Kimi audit.

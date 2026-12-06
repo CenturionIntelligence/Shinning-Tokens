@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import shutil
 import sys
 from pathlib import Path
 
-from .io import ROOT, file_hash, read_json, write_json
+from .io import ROOT, cohort_manifest, current_cohort_version, file_hash, read_cohort_hub, read_json, write_json
 
 
 def emit(value):
@@ -121,14 +120,19 @@ def main(argv=None):
         if hub["checks"]["failures"]:
             sys.exit(1)
     elif args.command == "build-site":
-        releases = [p for p in (ROOT / "results").glob("v*/hub.json") if re.fullmatch(r"v\d+(?:\.\d+)+", p.parent.name)]
-        releases.sort(key=lambda p: tuple(map(int, p.parent.name[1:].split("."))), reverse=True)
-        source = (
-            Path(args.results).expanduser() if args.results else next(iter(releases), ROOT / "results/v0.1/hub.json")
-        )
-        if not source.exists():
-            parser.error("Run measurements before building the site")
-        hub = read_json(source)
+        if args.results:
+            source = Path(args.results).expanduser()
+            if not source.exists():
+                parser.error("Run measurements before building the site")
+            hub = read_json(source)
+        else:
+            try:
+                version = current_cohort_version(ROOT)
+            except FileNotFoundError:
+                parser.error("Run measurements before building the site")
+            entry = next((c for c in cohort_manifest(ROOT)["cohorts"] if c["version"] == version), None)
+            source = ROOT / entry["compressed"] if entry else ROOT / f"results/{version}/hub.json"
+            hub = read_cohort_hub(ROOT, version)
         if hub.get("verification", {}).get("status") == "pending":
             parser.error("Complete the result audit before building the site")
         write_json(ROOT / "site/data/hub.json.gz", hub, compact=True)

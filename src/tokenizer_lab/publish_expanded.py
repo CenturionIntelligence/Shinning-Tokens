@@ -6,7 +6,7 @@ import datetime
 import itertools
 from collections import defaultdict
 
-from .io import ROOT, file_hash, read_json, write_json
+from .io import ROOT, file_hash, read_cohort_hub, read_json, write_json
 
 
 def assemble():
@@ -22,7 +22,7 @@ def assemble():
         if result.get("checks", {}).get("partitions") != 867:
             raise ValueError(f"Expanded run is incomplete: {spec['id']}")
         results.append(result)
-    old = read_json(ROOT / "results/v0.1/hub.json")
+    old = read_cohort_hub(ROOT, "v0.1")
     hub = {**old}
     hub.update(
         schema_version="2.0",

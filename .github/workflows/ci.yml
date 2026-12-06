@@ -31,7 +31,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
       - run: uv sync --frozen --extra test --extra dev
-      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff check src tests tools
       # The site ships plain ES modules; a syntax error there breaks the UI.
       - run: node --check site/app.js
       - run: node --check site/launcher.js
@@ -48,7 +48,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
       - run: uv sync --frozen --extra dev
-      - run: uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync ruff format --check src tests tools
 
   types:
     name: types (advisory)

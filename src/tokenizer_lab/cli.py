@@ -84,7 +84,7 @@ def main(argv=None):
         import importlib.metadata
 
         from .core.adapters import asset_path
-        from .downloads import catalog
+        from .corpora.downloads import catalog
 
         assets = []
         for spec in catalog()["tokenizers"]:
@@ -181,7 +181,7 @@ def main(argv=None):
         result = run_selection(value, output=args.output, vocabulary=args.vocabulary, runtime=args.runtime)
         emit(result["checks"])
     elif args.command == "prepare-expanded":
-        from .corpus_catalog import import_existing, prepare_flores, prepare_madlad
+        from .corpora.catalog import import_existing, prepare_flores, prepare_madlad
 
         emit(import_existing())
         if args.flores:

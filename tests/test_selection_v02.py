@@ -1,9 +1,9 @@
 import pytest
 
-from tokenizer_lab import downloads
 from tokenizer_lab.core import adapters, engine
 from tokenizer_lab.core.io import sha256, write_json
 from tokenizer_lab.core.transport import decode_input, probe, transport_sizes
+from tokenizer_lab.corpora import downloads
 
 
 @pytest.fixture

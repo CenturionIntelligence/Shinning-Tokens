@@ -322,13 +322,13 @@ class Handler(SimpleHTTPRequestHandler):
                     }
                 )
             if path == "/api/catalog":
-                from . import downloads
+                from .corpora import downloads
 
                 return self.json(downloads.catalog())
             if path.startswith("/api/runs/") and path.count("/") == 3:
                 return self.json(self.server.runs.get(self._job_id(path.rsplit("/", 1)[-1])))
             if path.startswith("/api/downloads/") and path.count("/") == 3:
-                from . import downloads
+                from .corpora import downloads
 
                 return self.json(downloads.get(self._job_id(path.rsplit("/", 1)[-1])))
             if path.startswith("/api/"):
@@ -403,11 +403,11 @@ class Handler(SimpleHTTPRequestHandler):
                 selection = _selection(payload, custom=True, require_all=True)
                 return self.json(self.server.runs.start(selection), 202)
             if path == "/api/downloads/plan":
-                from . import downloads
+                from .corpora import downloads
 
                 return self.json(downloads.plan(_selection(payload)))
             if path == "/api/downloads":
-                from . import downloads
+                from .corpora import downloads
 
                 return self.json(downloads.start(_selection(payload)), 202)
             match = re.fullmatch(r"/api/(downloads|runs)/([^/]+)/cancel", path)
@@ -416,7 +416,7 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("Cancellation body must be an empty JSON object")
                 identifier = self._job_id(match[2])
                 if match[1] == "downloads":
-                    from . import downloads
+                    from .corpora import downloads
 
                     return self.json(downloads.cancel(identifier))
                 return self.json(self.server.runs.cancel(identifier))
@@ -430,7 +430,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if urlsplit(self.path).path != "/api/cache":
                 return self.json({"error": "Unknown endpoint"}, 404)
-            from . import downloads
+            from .corpora import downloads
 
             selection = _selection(self._body())
             with self.server.runs.lock:

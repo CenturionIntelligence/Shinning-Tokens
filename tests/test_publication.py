@@ -122,7 +122,8 @@ def test_starter_source_fingerprint_ignores_its_download_index_but_detects_docs(
 def test_doctor_does_not_claim_an_uncached_native_encoding_is_installed(monkeypatch, capsys):
     import tiktoken
 
-    from tokenizer_lab import cli, downloads
+    from tokenizer_lab import cli
+    from tokenizer_lab.corpora import downloads
 
     monkeypatch.setattr(
         downloads, "catalog", lambda: {"tokenizers": [{"id": "uncached", "kind": "tiktoken", "cached": False}]}

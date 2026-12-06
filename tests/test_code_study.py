@@ -7,8 +7,9 @@ from copy import deepcopy
 
 import pytest
 
-from tokenizer_lab import code_study, offline, publication
+from tokenizer_lab import offline, publication
 from tokenizer_lab.core.io import file_hash, read_json, write_json
+from tokenizer_lab.studies import code_study
 
 
 @pytest.fixture

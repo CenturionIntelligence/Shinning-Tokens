@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import statistics
 
-from .core.io import file_hash, read_json
+from ..core.io import file_hash, read_json
 
 # Freeze the reference panel: adding a training run must not silently change scores.
 REFERENCE_PROFILES = (

@@ -4,7 +4,7 @@ import copy
 
 import pytest
 
-from tokenizer_lab.learning_scores import REFERENCE_PROFILES, _domain
+from tokenizer_lab.studies.learning_scores import REFERENCE_PROFILES, _domain
 
 
 @pytest.fixture

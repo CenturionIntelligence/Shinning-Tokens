@@ -11,7 +11,7 @@ import datetime
 import gzip
 import io
 
-from .io import ROOT, file_hash, read_json, write_json
+from .io import ROOT, cohort_hub_hash, file_hash, read_cohort_hub, read_json, write_json
 
 NEW_IDS = ("gpt2", "llama3")
 
@@ -19,7 +19,7 @@ NEW_IDS = ("gpt2", "llama3")
 def extend_pairs():
     from .vocabulary import compare_vocabularies
 
-    base = read_json(ROOT / "results/v0.2/hub.json")
+    base = read_cohort_hub(ROOT, "v0.2")
     pairs = list(base["pairs"])
     new = {id: read_json(ROOT / f"site/data/vocab/{id}.json.gz") for id in NEW_IDS}
     for profile in base["profiles"]:
@@ -34,7 +34,7 @@ def extend_pairs():
 
 
 def assemble():
-    base = read_json(ROOT / "results/v0.2/hub.json")
+    base = read_cohort_hub(ROOT, "v0.2")
     catalog = read_json(ROOT / "benchmarks/catalog.json")
     assert base["checks"]["input_manifest_hash"] == file_hash(ROOT / "benchmarks/catalog.json")
     parts = {(p["dataset"], p["language"]) for p in catalog["partitions"]}
@@ -113,7 +113,7 @@ def verify_extension():
     new = verify("v0.3", NEW_IDS)
     base_path = ROOT / "results/v0.2/verification.json"
     base = read_json(base_path)
-    oldhub = read_json(ROOT / "results/v0.2/hub.json")
+    oldhub = read_cohort_hub(ROOT, "v0.2")
     hub = read_json(ROOT / "results/v0.3/hub.json")
     assert base["status"] == "passed" and base["catalog_sha256"] == new["catalog_sha256"]
     assert hub["profiles"][: len(oldhub["profiles"])] == oldhub["profiles"]
@@ -123,7 +123,7 @@ def verify_extension():
         "tokenizers": base["tokenizers"] + new["tokenizers"],
         **{k: base[k] + new[k] for k in ["checkpoints", "observations", "errors", "malformed_transport_rejections"]},
         "scope": "1,734 new checkpoints independently audited. Frozen v0.2 aggregates and prior 38,148-checkpoint verification retained unchanged; historical checkpoints were not re-audited.",
-        "base_hub_sha256": file_hash(ROOT / "results/v0.2/hub.json"),
+        "base_hub_sha256": cohort_hub_hash(ROOT, "v0.2"),
         "base_verification_sha256": file_hash(base_path),
         "new_verification_sha256": file_hash(ROOT / "results/v0.3/verification-new.json"),
     }

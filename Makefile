@@ -6,13 +6,13 @@ sync:
 	uv sync --frozen --extra test --extra dev
 
 lint:
-	uv run ruff check src tests
+	uv run ruff check src tests tools
 
 fmt:
-	uv run ruff format src tests
+	uv run ruff format src tests tools
 
 fmt-check:
-	uv run ruff format --check src tests
+	uv run ruff format --check src tests tools
 
 # Advisory until the 25 pre-existing pyright errors reach zero; CI runs the
 # same command with continue-on-error. See docs/ENGINEERING_PLAN.md phase 1.

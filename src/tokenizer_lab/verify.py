@@ -2,11 +2,11 @@
 
 from collections import Counter
 
-from .io import ROOT, file_hash, read_json, read_jsonl, validate_text_record, write_json
+from .io import ROOT, file_hash, read_cohort_hub, read_json, read_jsonl, validate_text_record, write_json
 
 
 def verify():
-    hub = read_json(ROOT / "results/v0.1/hub.json")
+    hub = read_cohort_hub(ROOT, "v0.1")
     documents = []
     for path in ["benchmarks/fineweb-v0.1/corpus.jsonl.gz", "benchmarks/diagnostics/corpus.jsonl.gz"]:
         documents.extend(read_jsonl(ROOT / path))

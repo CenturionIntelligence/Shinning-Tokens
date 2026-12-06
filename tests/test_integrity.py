@@ -1,5 +1,9 @@
 import io
+import os
+import subprocess
+import sys
 import unicodedata
+from pathlib import Path
 from typing import ClassVar
 
 import numpy as np
@@ -33,6 +37,25 @@ class BytesAdapter:
 
     def pieces(self, ids):
         return [str(i) for i in ids]
+
+
+def test_root_is_a_workspace_checkout():
+    from tokenizer_lab.core.io import ROOT
+
+    assert (ROOT / "pyproject.toml").is_file()
+    assert (ROOT / "src" / "tokenizer_lab").is_dir()
+
+
+def test_root_env_override_wins():
+    env = {**os.environ, "TOKENIZER_LAB_ROOT": "/tmp"}
+    out = subprocess.run(
+        [sys.executable, "-c", "from tokenizer_lab.core.io import ROOT; print(ROOT)"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert Path(out.stdout.strip()) == Path("/tmp").resolve()
 
 
 def test_original_bytes_and_gzip_are_stable(tmp_path):

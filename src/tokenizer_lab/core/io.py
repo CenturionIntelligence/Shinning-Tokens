@@ -10,9 +10,26 @@ import os
 from collections.abc import Iterable
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-if not (ROOT / "pyproject.toml").exists():
-    ROOT = Path.cwd()
+ENV_ROOT = "TOKENIZER_LAB_ROOT"
+
+
+def _resolve_root() -> Path:
+    """The workspace that holds configs/, results/ and site/.
+
+    `TOKENIZER_LAB_ROOT` wins, so a wheel installed into a virtualenv can point at
+    a data workspace. Otherwise walk up from this module to the checkout root,
+    and fall back to the working directory for an installed package.
+    """
+    override = os.environ.get(ENV_ROOT)
+    if override:
+        return Path(override).expanduser().resolve()
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "pyproject.toml").is_file() and (parent / "src" / "tokenizer_lab").is_dir():
+            return parent
+    return Path.cwd().resolve()
+
+
+ROOT = _resolve_root()
 
 
 def sha256(data: bytes) -> str:

@@ -2,6 +2,16 @@
 
 A portable kit contains **one Python runtime, native packages, the selected tokenizers, compressed benchmark text, and the complete local interface**. It runs without Python, uv, an account, a model download, or an internet connection on the destination computer. Building or downloading a kit is the one online preparation step.
 
+## Where the lab reads its data
+
+Every command resolves a workspace root that must contain `pyproject.toml`, `configs/`, `results/` and `site/`. Resolution order:
+
+1. `TOKENIZER_LAB_ROOT`, if set — use this when running a wheel installed into a virtualenv and the data lives elsewhere.
+2. The checkout root, found by walking up from the installed package.
+3. The current working directory, for a package installed without a checkout.
+
+`python -c "from tokenizer_lab.core.io import ROOT; print(ROOT)"` prints the resolved value. A command that cannot find a workspace fails with "Run measurements before building the site" rather than silently reading the wrong directory.
+
 ## Supported kits
 
 The source explorer now includes **Realistic code**, a separate saved study with 32 programming languages and 2,419,200 observations. Rebuilt kits retain its small counts/provenance bundle without adding tokenizer assets or code-text payloads. Previously built kits are unchanged. Code-study reruns use the dedicated source-checkout runners and full dataset described in the [code benchmark guide](CODE_BENCHMARK.md); they are not selections in the historical Local runs catalog.

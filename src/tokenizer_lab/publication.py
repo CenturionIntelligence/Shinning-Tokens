@@ -132,6 +132,10 @@ def source_paths(root=ROOT):
                 or p.name == "integration-validation.json"
             ):
                 continue
+            # Plain aggregates are release assets; results/cohorts.json and the
+            # tracked hub.json.gz carry the evidence.
+            if p.name == "hub.json":
+                continue
             if p.suffix in [".json", ".py"] or p.name.endswith(".json.gz"):
                 paths.add(p)
     manifest = root / "results/cohorts.json"
@@ -362,8 +366,8 @@ def audit(root=ROOT, source_only=False):
         rb"(?:hf_[A-Za-z0-9]{25,}|gh[pousr]_[A-Za-z0-9]{25,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |OPENSSH )?PRIVATE KEY-----)"
     )
     for path in source_paths(root):
-        if path.stat().st_size >= 100 * 1024 * 1024:
-            failures.append("Regular Git/source file exceeds 100 MiB: " + str(path.relative_to(root)))
+        if path.stat().st_size >= 20 * 1024 * 1024:
+            failures.append("Regular Git/source file exceeds 20 MiB: " + str(path.relative_to(root)))
         if (
             not path.is_relative_to(root / "licenses")
             and path.suffix in [".py", ".js", ".md", ".json", ".yml", ".toml"]
@@ -374,8 +378,8 @@ def audit(root=ROOT, source_only=False):
         tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
         for relative in filter(None, tracked):
             path = root / relative
-            if path.is_file() and path.stat().st_size >= 100 * 1024 * 1024:
-                failures.append("Tracked file exceeds 100 MiB: " + relative)
+            if path.is_file() and path.stat().st_size >= 20 * 1024 * 1024:
+                failures.append("Tracked file exceeds 20 MiB: " + relative)
     if not source_only:
         index = read_json(root / "site/data/offline-index.json")
         if index["release"] != release or {k["target"] for k in index["kits"]} != set(TARGETS):

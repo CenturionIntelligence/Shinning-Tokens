@@ -147,10 +147,10 @@ def main(argv=None):
         writer.writerows(hub["benchmarks"])
         (ROOT / "site/data/benchmarks.csv.gz").write_bytes(gzip.compress(buffer.getvalue().encode(), mtime=0))
         shutil.copyfile(ROOT / "research/methods.json", ROOT / "site/data/methods.json")
-        from .code_study import build as build_code_study
+        from .studies.code_study import build as build_code_study
 
         code_study = build_code_study()
-        from .training_study import build as build_training_study
+        from .studies.training_study import build as build_training_study
 
         training_study = build_training_study()
         emit(

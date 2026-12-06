@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
-from .core.io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
+from ..core.io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
 
 CONFIG = ROOT / "configs/code-realistic-v0.1.json"
 CACHE = ROOT / ".cache/code-realistic-v0.1"
@@ -666,8 +666,8 @@ def worker(tokenizer):
 
     import psutil
 
-    from .core.adapters import load_adapter
-    from .core.metrics import aggregate, measure
+    from ..core.adapters import load_adapter
+    from ..core.metrics import aggregate, measure
 
     forbid_network()
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -793,7 +793,7 @@ def worker(tokenizer):
 
 
 def run_all():
-    from .core.adapters import registry
+    from ..core.adapters import registry
 
     audit()
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -865,7 +865,7 @@ def run_all():
 def report():
     import csv
 
-    from .core.adapters import registry
+    from ..core.adapters import registry
 
     manifest = read_json(CORPUS / "manifest.json")
     digest = file_hash(CORPUS / "manifest.json")

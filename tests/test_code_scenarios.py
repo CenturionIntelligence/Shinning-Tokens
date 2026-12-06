@@ -3,8 +3,8 @@ from collections import Counter
 
 import pytest
 
-from tokenizer_lab.code_scenarios import make_contexts, make_stresses
 from tokenizer_lab.core.io import file_hash, sha256, write_json, write_jsonl
+from tokenizer_lab.studies.code_scenarios import make_contexts, make_stresses
 
 
 def documents():
@@ -56,7 +56,7 @@ def test_stresses_keep_correlated_cases_explicit():
 
 @pytest.mark.parametrize("corrupt", [False, True])
 def test_edit_audit_checks_git_blob_provenance(tmp_path, monkeypatch, corrupt):
-    from tokenizer_lab import code_scenarios as s
+    from tokenizer_lab.studies import code_scenarios as s
 
     monkeypatch.setattr(s, "ROOT", tmp_path)
     monkeypatch.setattr(s, "CORPUS", tmp_path / "data")

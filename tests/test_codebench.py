@@ -7,8 +7,8 @@ from contextlib import contextmanager
 
 import pytest
 
-from tokenizer_lab import codebench
 from tokenizer_lab.core.io import file_hash, sha256, write_json, write_jsonl
+from tokenizer_lab.studies import codebench
 
 
 @pytest.fixture

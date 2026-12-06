@@ -10,7 +10,7 @@ import runpy
 import shutil
 from pathlib import Path
 
-from .core.io import ROOT, file_hash, read_json, write_json
+from ..core.io import ROOT, file_hash, read_json, write_json
 from .learning_scores import SCORE_FIELDS, add_learning_scores
 
 PROFILES = {

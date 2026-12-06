@@ -57,7 +57,7 @@ panel, per-language references, input counts, CVs and unrounded scores. The CSV
 preserves the original comparison columns and appends the three derived scores;
 the evidence comparison itself is unchanged.
 
-The interactive **BPB reduction vs. training tokens** chart shows all ten
+The interactive **BPB reduction vs. training tokens** chart shows all eleven
 recorded runs. Dots use distinct colors and small tokenizer labels. Click a dot
 or its legend name to inspect **(initial BPB − final BPB) per million processed
 training tokens**, total tokens and total BPB reduction. Keyboard users can select

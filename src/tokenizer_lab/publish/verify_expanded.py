@@ -1,8 +1,8 @@
 """Audit the full expanded observation matrix against frozen input identities."""
 
-from .core.engine import read_partition
-from .core.io import ROOT, file_hash, read_cohort_hub, read_json, read_jsonl, write_json
-from .core.metrics import aggregate
+from ..core.engine import read_partition
+from ..core.io import ROOT, file_hash, read_cohort_hub, read_json, read_jsonl, write_json
+from ..core.metrics import aggregate
 
 
 def verify(version="v0.2", tokenizer_ids=None):

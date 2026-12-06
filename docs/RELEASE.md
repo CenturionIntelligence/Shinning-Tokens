@@ -22,11 +22,11 @@ Generated distributions are release attachments, not regular Git files. GitHub b
 ```sh
 uv sync --frozen --extra test
 uv run --frozen pytest -q
-uv run --frozen python -m tokenizer_lab.publication starters
-uv run --frozen python -m tokenizer_lab.publication source
-uv run --frozen python -m tokenizer_lab.publication audit
-uv run --frozen python -m tokenizer_lab.publication package
-uv run --frozen python -m tokenizer_lab.publication verify
+uv run --frozen python -m tokenizer_lab.publish.publication starters
+uv run --frozen python -m tokenizer_lab.publish.publication source
+uv run --frozen python -m tokenizer_lab.publish.publication audit
+uv run --frozen python -m tokenizer_lab.publish.publication package
+uv run --frozen python -m tokenizer_lab.publish.publication verify
 ```
 
 The starter builder uses the pinned runtime archives and `uv.lock` wheels, reuses matching cached inputs, installs zero selected tokenizer/corpus payloads, and writes checksum-verified multipart downloads. It never substitutes a tokenizer or rewrites a frozen measurement cohort. A matching already-built starter is reused; stale source inputs trigger a fresh staged build rather than relabelling an old ZIP.

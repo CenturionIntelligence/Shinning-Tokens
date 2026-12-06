@@ -40,7 +40,7 @@ jobs:
           from tokenizers import Tokenizer, models, pre_tokenizers, decoders
           from tokenizer_lab.adapters import BYTE_DECODER
           from tokenizer_lab.io import ROOT, write_json, write_jsonl, file_hash, sha256
-          from tokenizer_lab.offline import build_bundle
+          from tokenizer_lab.publish.offline import build_bundle
           fixture = ROOT / 'artifacts/portability/tokenizer.json'
           fixture.parent.mkdir(parents=True, exist_ok=True)
           tokenizer = Tokenizer(models.BPE(vocab={char:i for i,char in enumerate(BYTE_DECODER)},merges=[]))
@@ -77,7 +77,7 @@ jobs:
           python = str(kit/os.environ['LAB_EXECUTABLE'])
           code = '''
           import socket
-          from tokenizer_lab.offline import verify_bundle
+          from tokenizer_lab.publish.offline import verify_bundle
           from tokenizer_lab.adapters import load_adapter
           from tokenizer_lab.engine import run_selection
           from tokenizer_lab.io import ROOT,read_jsonl

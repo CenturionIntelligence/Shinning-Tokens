@@ -129,7 +129,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
       - run: uv sync --frozen --extra test
-      - run: uv run --no-sync python -m tokenizer_lab.publication audit --source-only
+      - run: uv run --no-sync python -m tokenizer_lab.publish.publication audit --source-only
 
   build:
     name: build

@@ -50,13 +50,13 @@ UTF-16 checks compare the decoded text's UTF-16 code units against the original 
 From a prepared source checkout with uv installed and online access, build the Apple Silicon kit containing BLOOM and Qwen3 on the existing English and Arabic FineWeb partitions:
 
 ```sh
-uv run --frozen python -m tokenizer_lab.offline build macos-arm64 --tokenizers bloom qwen3 --languages eng_Latn arb_Arab --datasets fineweb-mixture-v0.1 --output artifacts/offline/tokenizer-lab-review-macos-arm64.zip
+uv run --frozen python -m tokenizer_lab.publish.offline build macos-arm64 --tokenizers bloom qwen3 --languages eng_Latn arb_Arab --datasets fineweb-mixture-v0.1 --output artifacts/offline/tokenizer-lab-review-macos-arm64.zip
 ```
 
 Use the dataset IDs listed by the local launcher or `benchmarks/catalog.json`; selections use exact IDs, while the interface also supports normal language names. `fineweb-mixture-v0.1` above is the existing FineWeb benchmark ID; a source checkout must already contain those pinned partitions. To include every prepared tokenizer and corpus partition, request that explicitly:
 
 ```sh
-uv run --frozen python -m tokenizer_lab.offline build windows-x86_64 --all-prepared --output artifacts/offline/tokenizer-lab-windows-x86_64.zip
+uv run --frozen python -m tokenizer_lab.publish.offline build windows-x86_64 --all-prepared --output artifacts/offline/tokenizer-lab-windows-x86_64.zip
 ```
 
 The builder rejects unknown selections, missing assets, corrupt input hashes, missing wheels, and existing output archives. It never silently substitutes a tokenizer, language, or operating-system build. Preparing more corpora or downloading tokenizer assets must happen before the kit is built. Agreements and notices in `licenses/`, runtime license files, and wheel package metadata are retained inside the kit.
@@ -64,7 +64,7 @@ The builder rejects unknown selections, missing assets, corrupt input hashes, mi
 The Python API is:
 
 ```python
-from tokenizer_lab.offline import build_bundle
+from tokenizer_lab.publish.offline import build_bundle
 result = build_bundle(
     target="macos-arm64",
     tokenizers=["bloom", "qwen3"],
@@ -82,7 +82,7 @@ No relocated virtual environment is shipped. The launcher directly runs the incl
 The kit's `offline-manifest.json` contains the size and SHA-256 of every packaged file. From its extracted folder, run the following on macOS or Linux:
 
 ```sh
-TOKENIZER_LAB_OFFLINE=1 PYTHONNOUSERSITE=1 PYTHONPATH=src:vendor runtime/bin/python3 -m tokenizer_lab.offline verify
+TOKENIZER_LAB_OFFLINE=1 PYTHONNOUSERSITE=1 PYTHONPATH=src:vendor runtime/bin/python3 -m tokenizer_lab.publish.offline verify
 ```
 
 On Windows, run:
@@ -91,7 +91,7 @@ On Windows, run:
 set TOKENIZER_LAB_OFFLINE=1
 set PYTHONNOUSERSITE=1
 set PYTHONPATH=src;vendor
-runtime\python.exe -m tokenizer_lab.offline verify
+runtime\python.exe -m tokenizer_lab.publish.offline verify
 ```
 
 Verification reports checked file count, corrupt or missing files, and whether the kit matches the current operating system and processor. A matching checksum proves file integrity; it does not prove execution on another operating system. Manual native portability checks are defined for all four required targets in `.github/workflows/portability.yml`, including relocation into a path containing spaces, actual Unicode encode/decode, UTF-16 code-unit equality, and blocked external DNS. The workflow runs only when dispatched manually. Its existence does not mean those remote jobs have already run.
@@ -101,7 +101,7 @@ Primary references: [Python Build Standalone release](https://github.com/astral-
 For a starter kit with **zero tokenizer or benchmark downloads**, pass empty selections explicitly. This includes the selected operating system's runtime, its native dependencies, interface, and small catalogs:
 
 ```sh
-uv run --frozen python -m tokenizer_lab.offline build macos-arm64 --tokenizers --languages --datasets --output artifacts/offline/tokenizer-lab-starter-macos-arm64.zip
+uv run --frozen python -m tokenizer_lab.publish.offline build macos-arm64 --tokenizers --languages --datasets --output artifacts/offline/tokenizer-lab-starter-macos-arm64.zip
 ```
 
 The command line defaults to zero selected payloads. Use `--all-prepared` only when you intend to include every prepared item. In the Python API, `None` means all prepared items and `[]` means none. The Python equivalent is `build_bundle("macos-arm64", tokenizers=[], languages=[], datasets=[])`. The builder never fetches missing tokenizer or language inputs on your behalf. The local manager can show the exact size and integrity information before an explicit later download. Network access must be enabled specifically for that preparation action; benchmark execution remains offline.

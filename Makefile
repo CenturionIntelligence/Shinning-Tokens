@@ -30,7 +30,7 @@ cov:
 	uv run coverage report
 
 audit:
-	uv run --frozen python -m tokenizer_lab.publication audit --source-only
+	uv run --frozen python -m tokenizer_lab.publish.publication audit --source-only
 
 paths:
 	uv run python tools/check_paths.py

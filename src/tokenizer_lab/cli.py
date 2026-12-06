@@ -217,7 +217,7 @@ def main(argv=None):
             _, b = inspect_vocabulary(load_adapter(args.target))
             emit(compare_vocabularies(a, b))
     elif args.command == "verify":
-        from .verify import verify
+        from .publish.verify import verify
 
         emit(verify())
     elif args.command == "build-expansion":
@@ -225,7 +225,7 @@ def main(argv=None):
 
         emit(build(args.parent, args.output))
     elif args.command == "install-experiment":
-        from .release import install_inputs
+        from .publish.release import install_inputs
 
         emit(install_inputs(args.bundle))
     elif args.command == "_runtime":

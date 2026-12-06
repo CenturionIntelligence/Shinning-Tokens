@@ -21,7 +21,7 @@ For changed vocabularies, follow [the experiment format](docs/experiments/README
 ```sh
 uv sync --frozen --extra test
 uv run --frozen pytest -q
-uv run --frozen python -m tokenizer_lab.publication audit --source-only
+uv run --frozen python -m tokenizer_lab.publish.publication audit --source-only
 ```
 
 Fresh checkouts skip integration tests whose explicit tokenizer assets/reference caches are absent. Report skips; never describe them as verified tokenizers. Core tests use local fixtures and should not download a model or full benchmark silently.

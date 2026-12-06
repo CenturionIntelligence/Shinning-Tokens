@@ -181,7 +181,7 @@ a result cohort appears as a portal dataset with versions and lineage.
 | `make check` | lint, types, unit tests, source audit |
 | `uv run pytest -q -m integration` | asset-dependent paths still work |
 | `uv build && twine check dist/*` | packaging and metadata |
-| `python -m tokenizer_lab.publication audit --source-only` | release scope |
+| `python -m tokenizer_lab.publish.publication audit --source-only` | release scope |
 | `git ls-files -z \| xargs -0 du -cb \| tail -1` | repository size budget |
 
 ## 7. Risks and rollback

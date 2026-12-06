@@ -8,8 +8,8 @@ import subprocess
 
 import pytest
 
-from tokenizer_lab import offline, publication
 from tokenizer_lab.core.io import ROOT, file_hash, read_json, write_json
+from tokenizer_lab.publish import offline, publication
 from tokenizer_lab.studies import training_study
 
 

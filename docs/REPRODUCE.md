@@ -38,12 +38,12 @@ The run is intentionally large: **23,304,780 observations**. The normal launcher
 `configs/reference-selection.json` selects GPT-2 and Llama 3. `configs/kimi-selection.json` selects the 8 Kimi/Moonlight profiles. After explicitly preparing the Kimi selection and full corpus:
 
 ```sh
-uv run --frozen python -m tokenizer_lab.publish_kimi --run
+uv run --frozen python -m tokenizer_lab.publish.publish_kimi --run
 ```
 
 This writes each profile separately under `results/v0.4/<id>`, saves measurement sources, checks all **6,936** new checkpoints, extends the frozen prior aggregate and updates the local explorer. It uses existing cached inputs and does not publish a website. To assemble and audit already completed per-profile outputs without re-running tokenization, omit `--run`.
 
-The reference assembler `python -m tokenizer_lab.publish_references` expects the separate completed `results/v0.3/gpt2/result.json` and `results/v0.3/llama3/result.json` files. Both assemblers depend on their frozen base aggregate and vocabulary inventories; a minimal source archive does not contain every generated inventory or observation checkpoint.
+The reference assembler `python -m tokenizer_lab.publish.publish_references` expects the separate completed `results/v0.3/gpt2/result.json` and `results/v0.3/llama3/result.json` files. Both assemblers depend on their frozen base aggregate and vocabulary inventories; a minimal source archive does not contain every generated inventory or observation checkpoint.
 
 ## Inspect and audit evidence
 
@@ -62,7 +62,7 @@ The audit chain retains earlier verified observations. It does not claim that al
 For release metadata, assets, doc links and integrity checks:
 
 ```sh
-uv run --frozen python -m tokenizer_lab.publication audit
+uv run --frozen python -m tokenizer_lab.publish.publication audit
 ```
 
 A source checkout or source archive is not the complete generated result payload. The explorer archive supplies saved inventories, maps and compressed text; complete observations can be regenerated from the pinned inputs. A local run never silently becomes a published result.

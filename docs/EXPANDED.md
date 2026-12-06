@@ -55,7 +55,7 @@ GPT-2 and original Llama 3 each ran the same **431,570 inputs / 867 partitions**
 
 GPT-2 uses native tiktoken with **50,256 ordinary pieces + 1 special ID**. Llama 3 uses native tiktoken with **128,000 ordinary pieces + 256 special IDs**. Its pinned public NousResearch redistribution matches Meta's official Git blobs; reconstructing the original rank file must reproduce Meta's original SHA-256 before the adapter loads. Meta's **400,000-character slice and 25,000-character consecutive-run limits** are retained. Neither profile normalizes text or inserts BOS/EOS. Literal special-token spellings are ordinary text.
 
-`configs/reference-selection.json` selects only these two profiles and the full corpus. `python -m tokenizer_lab.publish_references` combines their separate `results/v0.3/gpt2` and `results/v0.3/llama3` outputs with frozen v0.2 measurements, audits the new checkpoints, adds saved examples and updates the local explorer. New runtime rows use the identical frozen input hash; historical 44-profile timings were not rerun. Private website publication and native Windows/Linux/Intel Mac checks remain deferred.
+`configs/reference-selection.json` selects only these two profiles and the full corpus. `python -m tokenizer_lab.publish.publish_references` combines their separate `results/v0.3/gpt2` and `results/v0.3/llama3` outputs with frozen v0.2 measurements, audits the new checkpoints, adds saved examples and updates the local explorer. New runtime rows use the identical frozen input hash; historical 44-profile timings were not rerun. Private website publication and native Windows/Linux/Intel Mac checks remain deferred.
 
 ## Kimi extension v0.4
 
@@ -63,4 +63,4 @@ Eight Kimi/Moonlight profiles each ran the same **431,570 inputs / 867 partition
 
 The eight profiles share ordinary ranks but preserve different special-ID maps, reserved ranges and direct encode policies. Seven recognize literal special spellings; K2 Base encodes them as ordinary text. Four upstream wrappers expose **258 special IDs**, including two beyond their model configs' vocabulary rows. Full Transformers wrapper parity is not independently established. See [Kimi identities](KIMI.md) and [measured results](../reports/v0.4.md).
 
-With the selected assets and complete pinned corpus cached, `uv run --frozen python -m tokenizer_lab.publish_kimi --run` runs the eight profiles sequentially, preserves their measurement sources, audits new observations and updates the local explorer. This performs no implicit downloads and does not publish the website.
+With the selected assets and complete pinned corpus cached, `uv run --frozen python -m tokenizer_lab.publish.publish_kimi --run` runs the eight profiles sequentially, preserves their measurement sources, audits new observations and updates the local explorer. This performs no implicit downloads and does not publish the website.

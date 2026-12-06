@@ -35,7 +35,7 @@ Use `configs/kimi-selection.json` for these eight profiles, or select a smaller 
 After caching those eight profiles and the full pinned corpus, this command replays, audits and assembles the extension locally:
 
 ```sh
-uv run --frozen python -m tokenizer_lab.publish_kimi --run
+uv run --frozen python -m tokenizer_lab.publish.publish_kimi --run
 ```
 
 The two Kimi Audio speech pipelines and the MoonViT vision encoder are excluded. API-only Kimi models without an inspected public tokenizer artifact are not represented. This inventory describes the pinned official repositories inspected, not every API tokenizer or community conversion.

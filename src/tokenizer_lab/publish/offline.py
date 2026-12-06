@@ -24,7 +24,7 @@ import zipfile
 from email.parser import Parser
 from pathlib import Path, PurePosixPath
 
-from .core.io import ROOT, file_hash, read_json, read_jsonl, write_json
+from ..core.io import ROOT, file_hash, read_json, read_jsonl, write_json
 
 
 def host_target():

@@ -11,8 +11,8 @@ import tarfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .core.io import ROOT, file_hash, read_json, read_jsonl, sha256, validate_text_record, write_json, write_jsonl
-from .corpora import document
+from ..core.io import ROOT, file_hash, read_json, read_jsonl, sha256, validate_text_record, write_json, write_jsonl
+from .definitions import document
 
 DATASETS = {
     "fineweb-mixture-v0.1": "FineWeb pinned mixture",
@@ -151,7 +151,7 @@ def madlad_identity(code, rows):
     import langcodes
     import pycountry
 
-    from .vocabulary import Scripts
+    from ..vocabulary import Scripts
 
     bits = re.split(r"[_-]", code)
     base = bits[0]

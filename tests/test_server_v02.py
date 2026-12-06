@@ -32,10 +32,10 @@ def service(tmp_path, monkeypatch):
         cancel=lambda identifier: calls.append(("cancel", identifier)) or {"id": identifier, "status": "cancelled"},
         remove=lambda selection: calls.append(("remove", selection)) or {"removed_files": [], "freed_bytes": 0},
     )
-    import tokenizer_lab
+    from tokenizer_lab import corpora
 
-    monkeypatch.setitem(sys.modules, "tokenizer_lab.downloads", downloads)
-    monkeypatch.setattr(tokenizer_lab, "downloads", downloads, raising=False)
+    monkeypatch.setitem(sys.modules, "tokenizer_lab.corpora.downloads", downloads)
+    monkeypatch.setattr(corpora, "downloads", downloads, raising=False)
     httpd = server.LabServer(("127.0.0.1", 0), site_directory=site)
     thread = Thread(target=httpd.serve_forever, daemon=True)
     thread.start()

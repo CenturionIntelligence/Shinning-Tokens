@@ -4,11 +4,11 @@ import ast
 
 import pytest
 
-from tokenizer_lab import downloads
 from tokenizer_lab.core import adapters
 from tokenizer_lab.core.conversion import convert
 from tokenizer_lab.core.io import ROOT, file_hash, read_json
 from tokenizer_lab.core.transport import probe
+from tokenizer_lab.corpora import downloads
 
 IDS = read_json(ROOT / "configs/kimi-selection.json")["tokenizers"]
 

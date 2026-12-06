@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "current": "v0.4",
+  "note": "Frozen measurement cohorts. Contents are evidence: relocate them to release assets, never edit them. hub_sha256 covers the decompressed JSON so the inherited verification chain stays valid.",
+  "cohorts": [
+    {
+      "version": "v0.1",
+      "path": "results/v0.1/hub.json",
+      "compressed": "results/v0.1/hub.json.gz",
+      "bytes": 391044,
+      "compressed_bytes": 34495,
+      "hub_sha256": "7fee648f8b8ccc51b2a57b5a94bcec4d9cc2d3728d151881b4a66dd9321d1f88",
+      "observations": 115479,
+      "profiles": 7,
+      "pairs": 15,
+      "assets": []
+    },
+    {
+      "version": "v0.2",
+      "path": "results/v0.2/hub.json",
+      "compressed": "results/v0.2/hub.json.gz",
+      "bytes": 34923786,
+      "compressed_bytes": 2340109,
+      "hub_sha256": "3e319b571043c791b74070bda2ce026cce7df45b0bb00d832f711fa330260413",
+      "observations": 18989080,
+      "profiles": 44,
+      "pairs": 946,
+      "assets": []
+    },
+    {
+      "version": "v0.3",
+      "path": "results/v0.3/hub.json",
+      "compressed": "results/v0.3/hub.json.gz",
+      "bytes": 36792898,
+      "compressed_bytes": 2459557,
+      "hub_sha256": "e43ada41e144799f27435fbfd0aa081042ac9bd798c88a2a113625f88d070938",
+      "observations": 19852220,
+      "profiles": 46,
+      "pairs": 1035,
+      "assets": []
+    },
+    {
+      "version": "v0.4",
+      "path": "results/v0.4/hub.json",
+      "compressed": "results/v0.4/hub.json.gz",
+      "bytes": 44733218,
+      "compressed_bytes": 2867628,
+      "hub_sha256": "efb37dc77332e8c729e96ccc401d0923ead4d82ee0fb825bf78b992f116c7fe7",
+      "observations": 23304780,
+      "profiles": 54,
+      "pairs": 1431,
+      "assets": []
+    }
+  ]
+}

@@ -5,10 +5,10 @@ from typing import ClassVar
 import numpy as np
 import pytest
 
-from tokenizer_lab.conversion import convert
+from tokenizer_lab.core.conversion import convert
+from tokenizer_lab.core.io import file_hash, read_jsonl, validate_text_record, write_jsonl
+from tokenizer_lab.core.metrics import aggregate, measure, paired_bootstrap
 from tokenizer_lab.corpora import HTTPRangeFile, document
-from tokenizer_lab.io import file_hash, read_jsonl, validate_text_record, write_jsonl
-from tokenizer_lab.metrics import aggregate, measure, paired_bootstrap
 from tokenizer_lab.transfer import apply_mapping, mapping_metrics, ridge_mapping, subtoken_average
 from tokenizer_lab.vocabulary import Scripts, classify, compare_vocabularies
 

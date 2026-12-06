@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from .io import ROOT, file_hash, read_cohort_hub, read_json, read_jsonl, validate_text_record, write_json
+from .core.io import ROOT, file_hash, read_cohort_hub, read_json, read_jsonl, validate_text_record, write_json
 
 
 def verify():

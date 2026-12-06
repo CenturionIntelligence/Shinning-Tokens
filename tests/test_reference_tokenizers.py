@@ -4,10 +4,11 @@ import base64
 
 import pytest
 
-from tokenizer_lab import adapters, downloads
-from tokenizer_lab.conversion import convert
-from tokenizer_lab.io import read_json, sha256, write_json
-from tokenizer_lab.transport import probe
+from tokenizer_lab import downloads
+from tokenizer_lab.core import adapters
+from tokenizer_lab.core.conversion import convert
+from tokenizer_lab.core.io import read_json, sha256, write_json
+from tokenizer_lab.core.transport import probe
 
 
 @pytest.fixture(scope="module")

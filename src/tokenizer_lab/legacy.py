@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 
-from .io import sha256
+from .core.io import sha256
 
 
 class SentencePieceAdapter:
@@ -118,7 +118,7 @@ class GPT2Adapter:
     def __new__(cls, spec, path):
         from tokenizers import AddedToken, Tokenizer, decoders, models, pre_tokenizers
 
-        from .adapters import HFAdapter
+        from .core.adapters import HFAdapter
 
         native = spec["native_spec"]
         merges = path.parent / native["merges_file"]

@@ -7,7 +7,7 @@ import unicodedata as ud
 from bisect import bisect_right
 from collections import Counter
 
-from .io import ROOT, read_json, write_json
+from .core.io import ROOT, read_json, write_json
 
 KEYWORDS = set(
     [

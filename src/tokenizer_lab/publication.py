@@ -17,7 +17,7 @@ import zipfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from .io import ROOT, file_hash, read_json, sha256, write_json
+from .core.io import ROOT, file_hash, read_json, sha256, write_json
 
 TARGETS = ("macos-arm64", "macos-x86_64", "windows-x86_64", "linux-x86_64")
 STATIC_BUDGET = 24_000_000

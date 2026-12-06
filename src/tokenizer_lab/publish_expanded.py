@@ -6,11 +6,11 @@ import datetime
 import itertools
 from collections import defaultdict
 
-from .io import ROOT, file_hash, read_cohort_hub, read_json, write_json
+from .core.io import ROOT, file_hash, read_cohort_hub, read_json, write_json
 
 
 def assemble():
-    from .adapters import registry
+    from .core.adapters import registry
 
     specs = registry()
     results = []
@@ -170,7 +170,7 @@ def assemble():
 
 def overlap():
     """One set per profile; categories are intrinsic to exact byte pieces."""
-    from .adapters import registry
+    from .core.adapters import registry
     from .vocabulary import Scripts, classify
 
     specs = registry()

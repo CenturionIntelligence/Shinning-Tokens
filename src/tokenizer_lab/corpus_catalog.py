@@ -11,8 +11,8 @@ import tarfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .core.io import ROOT, file_hash, read_json, read_jsonl, sha256, validate_text_record, write_json, write_jsonl
 from .corpora import document
-from .io import ROOT, file_hash, read_json, read_jsonl, sha256, validate_text_record, write_json, write_jsonl
 
 DATASETS = {
     "fineweb-mixture-v0.1": "FineWeb pinned mixture",

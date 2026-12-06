@@ -9,7 +9,7 @@ import subprocess
 import pytest
 
 from tokenizer_lab import offline, publication, training_study
-from tokenizer_lab.io import ROOT, file_hash, read_json, write_json
+from tokenizer_lab.core.io import ROOT, file_hash, read_json, write_json
 
 
 @pytest.fixture

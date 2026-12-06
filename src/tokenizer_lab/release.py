@@ -5,7 +5,7 @@ import io
 import tarfile
 from pathlib import Path
 
-from .io import ROOT, file_hash, read_json, sha256, write_json
+from .core.io import ROOT, file_hash, read_json, sha256, write_json
 
 INPUTS = ["artifacts/gemma_v31/tokenizer.json", ".cache/assets/gemma3_parent/tokenizer.json"]
 

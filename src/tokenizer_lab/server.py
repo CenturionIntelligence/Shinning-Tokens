@@ -20,7 +20,7 @@ from threading import Event, Lock, Thread
 from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
-from .io import ROOT
+from .core.io import ROOT
 
 MAX_BODY_BYTES = 1_000_000
 JOB_ID = re.compile(r"[A-Za-z0-9_-]{1,100}\Z")
@@ -29,7 +29,7 @@ SELECTION_KEYS = {"tokenizers", "datasets", "languages", "custom_tokenizers"}
 
 @lru_cache(maxsize=2)
 def adapter(identifier):
-    from .adapters import load_adapter
+    from .core.adapters import load_adapter
 
     return load_adapter(identifier, download=False)
 
@@ -133,7 +133,7 @@ class RunManager:
         with self.lock:
             self.jobs[identifier].update(status="running", started_at=_now())
         try:
-            from .engine import run_selection
+            from .core.engine import run_selection
 
             result = run_selection(selection, progress=progress, cancel=cancel, vocabulary=True, runtime=True)
             result = json.loads(json.dumps(result, ensure_ascii=False, allow_nan=False))
@@ -356,7 +356,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             payload = self._body()
             if path == "/api/convert":
-                from .conversion import convert
+                from .core.conversion import convert
 
                 if set(payload) - {"source", "target", "text", "ids"}:
                     raise ValueError("Unknown conversion fields")
@@ -394,7 +394,7 @@ class Handler(SimpleHTTPRequestHandler):
                     or any(ord(char) < 32 for char in name)
                 ):
                     raise ValueError("Supply a display name of 1–100 characters")
-                from .adapters import register_custom
+                from .core.adapters import register_custom
 
                 result = register_custom(path_value, name.strip())
                 adapter.cache_clear()

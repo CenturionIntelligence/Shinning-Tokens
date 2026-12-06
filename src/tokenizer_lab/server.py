@@ -6,19 +6,19 @@ fetch missing assets; downloads use separate, explicit endpoints.
 
 from __future__ import annotations
 
-from copy import deepcopy
-from datetime import datetime, timezone
-from functools import lru_cache
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import ipaddress
 import json
 import os
-from pathlib import Path
 import re
+import webbrowser
+from copy import deepcopy
+from datetime import UTC, datetime
+from functools import lru_cache
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Event, Lock, Thread
 from urllib.parse import unquote, urlsplit
 from uuid import uuid4
-import webbrowser
 
 from .io import ROOT
 
@@ -35,7 +35,7 @@ def adapter(identifier):
 
 
 def _now():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _selection(payload, *, custom=False, require_all=False):

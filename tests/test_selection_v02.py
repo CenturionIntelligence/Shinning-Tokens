@@ -1,11 +1,8 @@
-import gzip
-import io
-import tarfile
-from pathlib import Path
 import pytest
-from tokenizer_lab import downloads, engine, adapters
-from tokenizer_lab.io import write_json, file_hash, sha256
-from tokenizer_lab.transport import decode_input, transport_sizes, probe
+
+from tokenizer_lab import adapters, downloads, engine
+from tokenizer_lab.io import sha256, write_json
+from tokenizer_lab.transport import decode_input, probe, transport_sizes
 
 
 @pytest.fixture
@@ -115,8 +112,11 @@ def test_restoration_checks_hash_before_installing_and_leaves_unselected(selecti
 
 def test_utf16_transport_probe_counts_all_cases():
     class Identity:
-        encode = lambda self, text: list(text.encode())
-        decode_bytes = lambda self, ids: bytes(ids)
+        def encode(self, text):
+            return list(text.encode())
+
+        def decode_bytes(self, ids):
+            return bytes(ids)
 
     rows = probe(Identity())
     assert len(rows) == 16

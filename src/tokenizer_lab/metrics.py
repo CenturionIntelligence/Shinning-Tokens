@@ -1,11 +1,13 @@
 """Direct measurements from identical original text; never remove failed text."""
 
 from __future__ import annotations
-from collections import Counter
+
 import unicodedata as ud
+
 import numpy as np
+
 from .io import sha256, validate_text_record
-from .transport import transport_sizes, fidelity
+from .transport import fidelity, transport_sizes
 
 
 def measure(adapter, documents):
@@ -16,7 +18,7 @@ def measure(adapter, documents):
             encoded = adapter.encode_batch([x["text"] for x in chunk])
         except Exception:
             encoded = [None] * len(chunk)
-        for doc, ids in zip(chunk, encoded):
+        for doc, ids in zip(chunk, encoded, strict=False):
             original = validate_text_record(doc)
             row = {k: doc.get(k) for k in ["id", "dataset", "language", "source_id", "domain", "sha256"]}
             row.update(

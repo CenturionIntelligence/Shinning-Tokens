@@ -95,7 +95,9 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
     assert kimi["final_short_batch"] == 3 and kimi["final_long_batch"] == 2
     assert kimi["sampled_peak_active_percent"] == 35.241
     assert kimi["finewiki_languages"]["jpn_Jpan"]["final"] == 1.589959
-    assert all(row["scoring_basis"] == "original" for key, row in rows.items() if key not in {"qwen3", "minimax_m3", "qwen25"})
+    assert all(
+        row["scoring_basis"] == "original" for key, row in rows.items() if key not in {"qwen3", "minimax_m3", "qwen25"}
+    )
     qwen25 = rows["qwen25"]
     assert qwen25["scoring_basis"] == "NFC"
     assert qwen25["training_tokenizer_reference"] == "Qwen/Qwen2.5-0.5B"
@@ -140,7 +142,7 @@ def test_training_export_matches_evidence_and_preserves_scoring_identity(trainin
     with (training_root / "site/data/model-training/comparison.csv").open() as stream:
         exported_csv = list(csv.DictReader(stream))
     assert len(original_csv) == len(exported_csv)
-    for original, exported in zip(original_csv, exported_csv):
+    for original, exported in zip(original_csv, exported_csv, strict=False):
         assert {key: exported[key] for key in original} == original
         run = next((row for row in rows.values() if row["version"] == original["version"]), None)
         for key in training_study.SCORE_FIELDS:

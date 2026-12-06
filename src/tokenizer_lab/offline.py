@@ -8,8 +8,6 @@ compressed benchmark partitions, and the browser UI. No model weights are used.
 from __future__ import annotations
 
 import argparse
-from email.parser import Parser
-import hashlib
 import json
 import os
 import platform
@@ -20,9 +18,10 @@ import tarfile
 import tempfile
 import time
 import tomllib
-import urllib.request
 import urllib.parse
+import urllib.request
 import zipfile
+from email.parser import Parser
 from pathlib import Path, PurePosixPath
 
 from .io import ROOT, file_hash, read_json, read_jsonl, write_json

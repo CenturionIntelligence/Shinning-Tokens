@@ -1,10 +1,12 @@
 """Reference IDs, independent encoders, transport and selective offline loading."""
 
 import base64
+
 import pytest
+
 from tokenizer_lab import adapters, downloads
-from tokenizer_lab.io import ROOT, read_json, write_json, sha256
 from tokenizer_lab.conversion import convert
+from tokenizer_lab.io import read_json, sha256, write_json
 from tokenizer_lab.transport import probe
 
 
@@ -18,13 +20,13 @@ def references():
 
 
 def test_published_reference_ids_and_capacity(references):
-    g, l = references["gpt2"], references["llama3"]
+    g, llama = references["gpt2"], references["llama3"]
     assert g.encode("Hello world!") == [15496, 995, 0]
-    assert l.encode("Hello world!") == [9906, 1917, 0]
+    assert llama.encode("Hello world!") == [9906, 1917, 0]
     assert (len(g.by_id), len(g.special_ids)) == (50257, 1)
-    assert (len(l.by_id), len(l.special_ids)) == (128256, 256)
-    assert l.tokenizer._special_tokens["<|begin_of_text|>"] == 128000
-    assert l.tokenizer._special_tokens["<|eot_id|>"] == 128009
+    assert (len(llama.by_id), len(llama.special_ids)) == (128256, 256)
+    assert llama.tokenizer._special_tokens["<|begin_of_text|>"] == 128000
+    assert llama.tokenizer._special_tokens["<|eot_id|>"] == 128009
 
 
 @pytest.mark.parametrize(
@@ -54,27 +56,27 @@ def test_reference_roundtrip_and_bidirectional_conversion(references, text):
 def test_llama_independent_huggingface_encoder_parity(references):
     from tokenizers import Tokenizer
 
-    l = references["llama3"]
-    raw = read_json(l.path)
+    llama = references["llama3"]
+    raw = read_json(llama.path)
     # Remove model-specific automatic special handling to compare ordinary text.
     raw["added_tokens"] = []
     raw["post_processor"] = None
     independent = Tokenizer.from_str(__import__("json").dumps(raw))
     for text in ["Hello world!", "e\u0301 你好 العربية नमस्ते", "\x00\r\n\t👩🏽‍💻", "1234567890 <|eot_id|>"]:
-        assert independent.encode(text, add_special_tokens=False).ids == l.encode(text)
+        assert independent.encode(text, add_special_tokens=False).ids == llama.encode(text)
 
 
 def test_reference_long_input_boundaries(references):
-    l = references["llama3"]
-    encode = l.tokenizer.encode_ordinary
+    llama = references["llama3"]
+    encode = llama.tokenizer.encode_ordinary
     for text, segments in [
         ("a" * 25001, ["a" * 25000, "a"]),
         (" " * 25001, [" " * 25000, " "]),
         ("a " * 200001, ["a " * 200000, "a "]),
         ("x" * 25000 + " " + "y" * 25001, ["x" * 25000 + " " + "y" * 25000, "y"]),
     ]:
-        assert l.encode(text) == [i for part in segments for i in encode(part)]
-        assert l.decode_bytes(l.encode(text)) == text.encode()
+        assert llama.encode(text) == [i for part in segments for i in encode(part)]
+        assert llama.decode_bytes(llama.encode(text)) == text.encode()
 
 
 def test_reference_malformed_transport_and_special_id_rejection(references):
@@ -108,8 +110,8 @@ def test_reference_selection_downloads_only_requested_tokenizer():
 
 
 def test_cached_reference_loading_never_calls_network(references, monkeypatch):
-    import tiktoken
     import huggingface_hub
+    import tiktoken
 
     def forbidden(*args, **kwargs):
         pytest.fail("Cached reference attempted a download")
@@ -122,8 +124,11 @@ def test_cached_reference_loading_never_calls_network(references, monkeypatch):
 
 
 def test_site_rebuild_keeps_latest_results_and_updates_csv(tmp_path, monkeypatch):
+    import csv
+    import gzip
+    import io
+
     from tokenizer_lab import cli
-    import csv, gzip, io
 
     monkeypatch.setattr(cli, "ROOT", tmp_path)
     write_json(tmp_path / "research/methods.json", {})

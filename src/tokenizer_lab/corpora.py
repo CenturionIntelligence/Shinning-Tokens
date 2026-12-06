@@ -1,13 +1,13 @@
 """Small frozen corpora with original UTF-8 bytes and inspectable selection."""
 
 from __future__ import annotations
+
 import io
 import json
 import random
 import unicodedata as ud
-from pathlib import Path
-import urllib.parse
-from .io import ROOT, sha256, file_hash, read_json, write_json, write_jsonl, read_jsonl
+
+from .io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
 
 LANGUAGES = {
     "eng_Latn": "English",
@@ -242,10 +242,10 @@ class HTTPRangeFile(io.RawIOBase):
                 content = r.raw.read(end - start + 2)
                 if len(content) != end - start + 1:
                     r.close()
-                    raise IOError("Server did not honor bounded byte-range request")
+                    raise OSError("Server did not honor bounded byte-range request")
                 if r.status_code != 206 and not (start == 0 and self.size <= self.block_size):
                     r.close()
-                    raise IOError("Server ignored Range; refusing full shard download")
+                    raise OSError("Server ignored Range; refusing full shard download")
                 self.blocks[block] = content
                 self.downloaded += len(content)
                 r.close()
@@ -261,8 +261,8 @@ class HTTPRangeFile(io.RawIOBase):
 
 
 def build_fineweb(*, bytes_per_language=1_000_000, seed=20261019):
-    import requests
     import pyarrow.parquet as pq
+    import requests
 
     session = requests.Session()
     session.headers["User-Agent"] = "TokenizerLab/0.1 reproducible-research"

@@ -5,11 +5,13 @@ Run after GPT-2 and Llama 3 complete the selection in expanded-selection.json:
 """
 
 from __future__ import annotations
+
 import csv
 import datetime
 import gzip
 import io
-from .io import ROOT, read_json, write_json, file_hash
+
+from .io import ROOT, file_hash, read_json, write_json
 
 NEW_IDS = ("gpt2", "llama3")
 
@@ -37,7 +39,7 @@ def assemble():
     assert base["checks"]["input_manifest_hash"] == file_hash(ROOT / "benchmarks/catalog.json")
     parts = {(p["dataset"], p["language"]) for p in catalog["partitions"]}
     results = [read_json(ROOT / f"results/v0.3/{id}/result.json") for id in NEW_IDS]
-    for id, result in zip(NEW_IDS, results):
+    for id, result in zip(NEW_IDS, results, strict=False):
         assert result["selection"]["tokenizers"] == [id]
         assert {(b["dataset"], b["language"]) for b in result["benchmarks"]} == parts
         assert result["network_downloads"] == 0
@@ -45,7 +47,7 @@ def assemble():
         assert result["runtime"][0]["input_sha256"] == base["runtime"][0]["input_sha256"]
     hub = {
         **base,
-        "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "generated_at": datetime.datetime.now(datetime.UTC).isoformat(),
         "profiles": base["profiles"] + [p for r in results for p in r["profiles"]],
         "benchmarks": base["benchmarks"] + [b for r in results for b in r["benchmarks"]],
         "runtime": base["runtime"]
@@ -59,7 +61,7 @@ def assemble():
             for t in r["runtime"]
         ],
         "transport_probes": base["transport_probes"]
-        | {id: r["transport_probes"][id] for id, r in zip(NEW_IDS, results)},
+        | {id: r["transport_probes"][id] for id, r in zip(NEW_IDS, results, strict=False)},
         "pairs": read_json(ROOT / "results/v0.3/pairs.json"),
     }
     ids = [p["id"] for p in hub["profiles"]]
@@ -72,7 +74,7 @@ def assemble():
     hub["measurement_sources"].update(
         {
             id: {"directory": "results/v0.3/measurement-code", "hashes": r["measurement_code"]}
-            for id, r in zip(NEW_IDS, results)
+            for id, r in zip(NEW_IDS, results, strict=False)
         }
     )
     docs = sum(p["documents"] for p in catalog["partitions"])
@@ -155,7 +157,10 @@ def publish_local(hub):
         v = p["vocabulary"]
         b = [b for b in hub["benchmarks"] if b["tokenizer"] == id]
         r = next(r for r in hub["runtime"] if r["tokenizer"] == id)
-        bad = lambda key: sum(x["documents"] - x[key] for x in b)
+
+        def bad(key, b=b):
+            return sum(x["documents"] - x[key] for x in b)
+
         lines.append(
             f"| {p['name']} | {v['total']:,} | {v['ordinary']:,} / {v['special']:,} | {bad('exact'):,} | {bad('utf16le_exact'):,} / {bad('utf16be_exact'):,} | {r['encode_mbps']:.3f} | {r['decode_mbps']:.3f} | {r['loaded_rss_bytes'] / 1e6:.2f} |"
         )
@@ -169,7 +174,7 @@ def publish_local(hub):
     for dataset in ["fineweb-mixture-v0.1", "flores200-devtest", "madlad400-sample-v0.2"]:
         rows = [[b for b in hub["benchmarks"] if b["tokenizer"] == id and b["dataset"] == dataset] for id in NEW_IDS]
         tokens = [sum(b["tokens"] for b in group) for group in rows]
-        ratios = [sum(b["utf8_bytes"] for b in group) / n for group, n in zip(rows, tokens)]
+        ratios = [sum(b["utf8_bytes"] for b in group) / n for group, n in zip(rows, tokens, strict=False)]
         lines.append(
             f"| {dataset} | {tokens[0]:,} | {tokens[1]:,} | {ratios[0]:.4f} | {ratios[1]:.4f} | {100 * (1 - tokens[1] / tokens[0]):.2f}% |"
         )

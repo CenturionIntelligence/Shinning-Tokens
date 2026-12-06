@@ -1,14 +1,97 @@
 """Versioned vocabulary properties. Categories describe pieces, not abilities."""
 
 from __future__ import annotations
-from bisect import bisect_right
-from collections import Counter
+
 import re
 import unicodedata as ud
+from bisect import bisect_right
+from collections import Counter
+
 from .io import ROOT, read_json, write_json
 
 KEYWORDS = set(
-    "if else elif for while return def class import from as try except finally with yield async await lambda pass break continue True False None null true false function const let var new this public private static void int char float double struct enum typedef sizeof switch case default SELECT FROM WHERE JOIN INSERT UPDATE DELETE CREATE TABLE AND OR NOT NULL SELECT DISTINCT GROUP ORDER BY LIMIT print console require export interface extends implements package include namespace using std".split()
+    [
+        "if",
+        "else",
+        "elif",
+        "for",
+        "while",
+        "return",
+        "def",
+        "class",
+        "import",
+        "from",
+        "as",
+        "try",
+        "except",
+        "finally",
+        "with",
+        "yield",
+        "async",
+        "await",
+        "lambda",
+        "pass",
+        "break",
+        "continue",
+        "True",
+        "False",
+        "None",
+        "null",
+        "true",
+        "false",
+        "function",
+        "const",
+        "let",
+        "var",
+        "new",
+        "this",
+        "public",
+        "private",
+        "static",
+        "void",
+        "int",
+        "char",
+        "float",
+        "double",
+        "struct",
+        "enum",
+        "typedef",
+        "sizeof",
+        "switch",
+        "case",
+        "default",
+        "SELECT",
+        "FROM",
+        "WHERE",
+        "JOIN",
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "CREATE",
+        "TABLE",
+        "AND",
+        "OR",
+        "NOT",
+        "NULL",
+        "SELECT",
+        "DISTINCT",
+        "GROUP",
+        "ORDER",
+        "BY",
+        "LIMIT",
+        "print",
+        "console",
+        "require",
+        "export",
+        "interface",
+        "extends",
+        "implements",
+        "package",
+        "include",
+        "namespace",
+        "using",
+        "std",
+    ]
 )
 NUMBER = re.compile(r"^[+−-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$")
 
@@ -170,7 +253,7 @@ def inspect_vocabulary(adapter, *, output=None):
 def vocabulary_sets(payload):
     by_bytes = {}
     by_category = {}
-    for i, surface, h, script, types, length in payload["rows"]:
+    for i, _surface, h, script, types, _length in payload["rows"]:
         if h is None:
             continue
         by_bytes.setdefault(h, []).append(i)

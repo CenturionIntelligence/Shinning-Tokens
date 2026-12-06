@@ -1,6 +1,7 @@
 """Run, checkpoint, and export measured evidence into the explorer."""
 
 from __future__ import annotations
+
 import datetime
 import importlib.metadata
 import itertools
@@ -11,11 +12,12 @@ import shutil
 import subprocess
 import sys
 from collections import Counter
-from .io import ROOT, read_json, write_json, read_jsonl, write_jsonl, file_hash, sha256
-from .adapters import load_adapter, registry
-from .vocabulary import inspect_vocabulary, compare_vocabularies
-from .metrics import measure, aggregate, paired_bootstrap
+
+from .adapters import load_adapter
 from .conversion import map_vocabulary
+from .io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
+from .metrics import aggregate, measure, paired_bootstrap
+from .vocabulary import compare_vocabularies, inspect_vocabulary
 
 
 def run(config_path="configs/launch.json", *, skip_maps=False, skip_runtime=False):
@@ -159,7 +161,7 @@ def run(config_path="configs/launch.json", *, skip_maps=False, skip_runtime=Fals
     benchmarks = aggregate(all_rows)
     hub = {
         "schema_version": "1.0",
-        "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "generated_at": datetime.datetime.now(datetime.UTC).isoformat(),
         "profiles": profiles,
         "benchmarks": benchmarks,
         "runtime": runtime,

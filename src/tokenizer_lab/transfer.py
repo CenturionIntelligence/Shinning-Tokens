@@ -1,6 +1,7 @@
 """Small, explicit embedding transfer baselines; no implicit model downloads."""
 
 from __future__ import annotations
+
 import numpy as np
 
 

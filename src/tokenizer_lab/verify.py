@@ -1,7 +1,8 @@
 """Independent consistency audit of the generated release bundle."""
 
 from collections import Counter
-from .io import ROOT, read_json, read_jsonl, validate_text_record, file_hash, write_json
+
+from .io import ROOT, file_hash, read_json, read_jsonl, validate_text_record, write_json
 
 
 def verify():

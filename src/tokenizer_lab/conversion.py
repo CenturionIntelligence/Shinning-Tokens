@@ -1,6 +1,7 @@
 """Verified full-sequence conversion and context-labelled vocabulary maps."""
 
 from __future__ import annotations
+
 from .io import sha256
 
 
@@ -64,7 +65,7 @@ def map_vocabulary(source, target, payload):
     texts = []
     positions = []
     for row in payload["rows"]:
-        i, surface, h, script, types, length = row
+        i, surface, h, _script, _types, _length = row
         item = {"source_id": i, "source_surface": surface, "bytes_hex": h}
         if h is None:
             item.update(status="special_or_unavailable", target_ids=None)

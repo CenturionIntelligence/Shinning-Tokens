@@ -1,9 +1,9 @@
 """Exercise an actual native byte-level decoder without downloading assets."""
 
-import json
 import pytest
-from tokenizers import Tokenizer, models, pre_tokenizers, decoders, normalizers
-from tokenizer_lab.adapters import HFAdapter, BYTE_DECODER
+from tokenizers import Tokenizer, decoders, models, normalizers, pre_tokenizers
+
+from tokenizer_lab.adapters import BYTE_DECODER, HFAdapter
 from tokenizer_lab.conversion import convert
 
 

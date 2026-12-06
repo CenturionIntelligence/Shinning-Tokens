@@ -1,10 +1,12 @@
 """Assemble completed v0.2 measurements without replacing the frozen v0.1 run."""
 
 from __future__ import annotations
+
 import datetime
 import itertools
-from collections import Counter, defaultdict
-from .io import ROOT, read_json, write_json, file_hash
+from collections import defaultdict
+
+from .io import ROOT, file_hash, read_json, write_json
 
 
 def assemble():
@@ -24,7 +26,7 @@ def assemble():
     hub = {**old}
     hub.update(
         schema_version="2.0",
-        generated_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        generated_at=datetime.datetime.now(datetime.UTC).isoformat(),
         profiles=[p for r in results for p in r["profiles"]],
         benchmarks=[b for r in results for b in r["benchmarks"]],
         runtime=[],
@@ -126,7 +128,9 @@ def assemble():
     write_json(ROOT / "site/data/hub.json.gz", hub, compact=True)
     if (ROOT / "site/data/hub.json").stat().st_size > 24_000_000:
         (ROOT / "site/data/hub.json").unlink()
-    import csv, gzip, io
+    import csv
+    import gzip
+    import io
 
     fields = list(hub["benchmarks"][0])
     buffer = io.StringIO()
@@ -134,7 +138,7 @@ def assemble():
     writer.writeheader()
     writer.writerows(hub["benchmarks"])
     (ROOT / "site/data/benchmarks.csv.gz").write_bytes(gzip.compress(buffer.getvalue().encode("utf-8"), mtime=0))
-    names = {p["id"]: p["name"] for p in hub["profiles"]}
+    {p["id"]: p["name"] for p in hub["profiles"]}
     runtime = {r["tokenizer"]: r for r in hub["runtime"]}
     lines = [
         "# Expanded measured results v0.2",
@@ -167,11 +171,10 @@ def assemble():
 def overlap():
     """One set per profile; categories are intrinsic to exact byte pieces."""
     from .adapters import registry
-    from .vocabulary import classify, Scripts
+    from .vocabulary import Scripts, classify
 
     specs = registry()
     sets = {}
-    category = {}
     scripts = Scripts()
     # Intern each byte string once. Integer IDs keep 44 vocabulary sets small.
     intern = {}
@@ -179,7 +182,7 @@ def overlap():
     for s in specs:
         payload = read_json(ROOT / f"site/data/vocab/{s['id']}.json.gz")
         values = set()
-        for _, _, hexbytes, script, types, _ in payload["rows"]:
+        for _, _, hexbytes, script, _types, _ in payload["rows"]:
             if hexbytes is None:
                 continue
             key = bytes.fromhex(hexbytes)

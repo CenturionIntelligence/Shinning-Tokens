@@ -1,13 +1,15 @@
 """Assemble the Kimi extension without overwriting frozen v0.2/v0.3 runs."""
 
 from __future__ import annotations
+
 import copy
 import csv
 import datetime
 import gzip
 import io
 import itertools
-from .io import ROOT, read_json, write_json, file_hash
+
+from .io import ROOT, file_hash, read_json, write_json
 
 BASE = "v0.3"
 VERSION = "v0.4"
@@ -60,7 +62,7 @@ def assemble():
         assert len(r["profiles"]) == len(r["runtime"]) == 1
         assert r["runtime"][0]["input_sha256"] == base["runtime"][0]["input_sha256"]
     hub = copy.deepcopy(base)
-    hub["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    hub["generated_at"] = datetime.datetime.now(datetime.UTC).isoformat()
     hub["profiles"] += [p for r in results.values() for p in r["profiles"]]
     hub["benchmarks"] += [b for r in results.values() for b in r["benchmarks"]]
     hub["runtime"] += [
@@ -126,10 +128,10 @@ def verify_extension():
     hub = read_json(ROOT / f"results/{VERSION}/hub.json")
     assert base["status"] == "passed" and base["catalog_sha256"] == new["catalog_sha256"]
     assert hub["benchmarks"][: len(old["benchmarks"])] == old["benchmarks"]
-    for before, after in zip(old["profiles"], hub["profiles"]):
+    for before, after in zip(old["profiles"], hub["profiles"], strict=False):
         update = hub["profile_metadata_updates"].get(before["id"], {})
         assert before | update == after
-    for id, r in [(id, read_json(ROOT / f"results/{VERSION}/{id}/result.json")) for id in ids]:
+    for _id, r in [(id, read_json(ROOT / f"results/{VERSION}/{id}/result.json")) for id in ids]:
         for name, digest in r["measurement_code"].items():
             assert file_hash(ROOT / f"results/{VERSION}/measurement-code" / name) == digest
     combined = {
@@ -171,7 +173,10 @@ def publish_local(hub):
         v = p["vocabulary"]
         r = next(r for r in hub["runtime"] if r["tokenizer"] == id)
         b = [b for b in rows if b["tokenizer"] == id]
-        bad = lambda key: sum(x["documents"] - x[key] for x in b)
+
+        def bad(key, b=b):
+            return sum(x["documents"] - x[key] for x in b)
+
         lines.append(
             f"| {p['name']} | {len(p['aliases'])} | {v['ordinary']:,} / {v['special']:,} | {v['total']:,} | {bad('exact'):,} | {bad('utf16le_exact'):,} / {bad('utf16be_exact'):,} | {r['encode_mbps']:.3f} | {r['decode_mbps']:.3f} | {r['loaded_rss_bytes'] / 1e6:.2f} |"
         )
@@ -230,7 +235,9 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     if args.run:
-        import os, shutil
+        import os
+        import shutil
+
         from .engine import run_selection
 
         os.environ.update(TOKENIZER_LAB_OFFLINE="1", TOKENIZERS_PARALLELISM="false")

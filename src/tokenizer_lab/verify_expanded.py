@@ -1,7 +1,7 @@
 """Audit the full expanded observation matrix against frozen input identities."""
 
-from .io import ROOT, read_json, read_jsonl, file_hash, write_json
 from .engine import read_partition
+from .io import ROOT, file_hash, read_json, read_jsonl, write_json
 from .metrics import aggregate
 
 

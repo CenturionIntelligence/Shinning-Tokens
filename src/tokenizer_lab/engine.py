@@ -1,12 +1,14 @@
 """Selected, cached-only measurements with one corpus partition in memory."""
 
 from __future__ import annotations
+
 import datetime
 import importlib.metadata
 import os
 import threading
 import uuid
-from .io import ROOT, read_json, write_json, read_jsonl, write_jsonl, file_hash, sha256
+
+from .io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
 
 
 def selection(value):
@@ -56,8 +58,8 @@ def read_partition(part):
 
 
 def run_selection(value, *, progress=None, cancel=None, output=None, vocabulary=False, runtime=False):
-    from .adapters import load_adapter, registry, register_custom
-    from .metrics import measure, aggregate
+    from .adapters import load_adapter, register_custom, registry
+    from .metrics import aggregate, measure
     from .transport import probe
 
     value = selection(value)
@@ -90,7 +92,7 @@ def run_selection(value, *, progress=None, cancel=None, output=None, vocabulary=
     packages = {p: importlib.metadata.version(p) for p in ["tokenizers", "tiktoken", "sentencepiece"]}
     result = {
         "schema_version": "2.0",
-        "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "generated_at": datetime.datetime.now(datetime.UTC).isoformat(),
         "selection": value,
         "benchmarks": [],
         "profiles": [],
@@ -164,7 +166,10 @@ def run_selection(value, *, progress=None, cancel=None, output=None, vocabulary=
                 }
             )
         if runtime:
-            import subprocess, sys, json, itertools
+            import itertools
+            import json
+            import subprocess
+            import sys
 
             groups = [read_partition(p) for p in parts if p["dataset"] == "fineweb-mixture-v0.1"]
             if not groups:

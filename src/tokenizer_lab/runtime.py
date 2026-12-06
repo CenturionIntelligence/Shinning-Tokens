@@ -1,13 +1,14 @@
 """Isolated native-tokenizer runtime measurement, separate from inventory analysis."""
 
 from __future__ import annotations
+
 import gc
-import importlib.metadata
 import os
 import platform
 import statistics
 import threading
 import time
+
 from .adapters import registry, resolve_asset
 
 
@@ -37,21 +38,32 @@ def measure_runtime(tokenizer_id, texts, *, repeats=5):
 
         tok = TikAdapter(spec, download=False, inventory=False)
         encode = tok.encode_batch
-        decode = lambda values: [tok.decode_bytes(ids) for ids in values]
+
+        def decode(values):
+            return [tok.decode_bytes(ids) for ids in values]
+
     elif spec["kind"] in ["sentencepiece", "legacy_gpt2"]:
         from .adapters import load_adapter
 
         tok = load_adapter(tokenizer_id, download=False)
         encode = tok.encode_batch
-        decode = lambda values: [tok.decode_bytes(ids) for ids in values]
+
+        def decode(values):
+            return [tok.decode_bytes(ids) for ids in values]
+
     else:
         from tokenizers import Tokenizer
 
         tok = Tokenizer.from_file(str(resolve_asset(spec)))
         tok.no_padding()
         tok.no_truncation()
-        encode = lambda values: [x.ids for x in tok.encode_batch(values, add_special_tokens=False)]
-        decode = lambda values: [x.encode("utf-8") for x in tok.decode_batch(values, skip_special_tokens=False)]
+
+        def encode(texts):
+            return [x.ids for x in tok.encode_batch(texts, add_special_tokens=False)]
+
+        def decode(values):
+            return [x.encode("utf-8") for x in tok.decode_batch(values, skip_special_tokens=False)]
+
     load = time.perf_counter() - start
     gc.collect()
     loaded = process.memory_info().rss
@@ -96,7 +108,7 @@ def measure_runtime(tokenizer_id, texts, *, repeats=5):
         "utf8_bytes": size,
         "documents": len(texts),
         "repeats": repeats,
-        "roundtrip_exact_documents": sum(a.encode() == b for a, b in zip(texts, decoded)),
+        "roundtrip_exact_documents": sum(a.encode() == b for a, b in zip(texts, decoded, strict=False)),
         "hardware": hardware(),
         "implementation_kind": spec["kind"],
         "memory_scope": "Fresh process, excluding vocabulary classification. Native JSON/tiktoken engines; legacy ports include their adapter lookup structures. Process RSS and incremental RSS reported; peak sampled every 5 ms.",

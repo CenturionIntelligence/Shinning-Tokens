@@ -1,7 +1,7 @@
 """Source-byte integrity, duplicate leakage and corpus accounting checks."""
 
-import re
 import io
+import re
 import tarfile
 from contextlib import contextmanager
 

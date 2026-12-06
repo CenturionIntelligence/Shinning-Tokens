@@ -1,22 +1,23 @@
 """Build and audit local publication candidates. Never pushes or deploys."""
 
 from __future__ import annotations
+
 import argparse
 import gzip
 import hashlib
 import io
 import json
-import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tarfile
 import tempfile
 import tomllib
-from urllib.parse import unquote, urlsplit
 import zipfile
-from .io import ROOT, file_hash, read_json, write_json, sha256
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from .io import ROOT, file_hash, read_json, sha256, write_json
 
 TARGETS = ("macos-arm64", "macos-x86_64", "windows-x86_64", "linux-x86_64")
 STATIC_BUDGET = 24_000_000
@@ -297,7 +298,6 @@ def build_starters(root=ROOT):
 
 
 def audit(root=ROOT, source_only=False):
-    from .adapters import registry
 
     failures = []
     release = version(root)

@@ -1,9 +1,10 @@
-from collections import Counter
 import hashlib
+from collections import Counter
+
 import pytest
 
 from tokenizer_lab.code_scenarios import make_contexts, make_stresses
-from tokenizer_lab.io import sha256, write_json, write_jsonl, file_hash
+from tokenizer_lab.io import file_hash, sha256, write_json, write_jsonl
 
 
 def documents():

@@ -1,12 +1,13 @@
 """Native adapters. IDs, vocabulary pieces and decoded bytes are distinct."""
 
 from __future__ import annotations
-import importlib.metadata
+
+import base64
 import json
 import os
-import base64
-from pathlib import Path
 import re
+from pathlib import Path
+
 from .io import ROOT, file_hash, read_json, sha256, write_json
 
 
@@ -19,7 +20,7 @@ def byte_alphabet():
             bs.append(b)
             cs.append(256 + n)
             n += 1
-    return {chr(c): b for b, c in zip(bs, cs)}
+    return {chr(c): b for b, c in zip(bs, cs, strict=False)}
 
 
 BYTE_DECODER = byte_alphabet()

@@ -1,9 +1,11 @@
 """Data-only ports of pinned legacy tokenizer settings; no remote Python."""
 
 from __future__ import annotations
+
 import json
 import re
-from .io import file_hash, sha256
+
+from .io import sha256
 
 
 class SentencePieceAdapter:
@@ -114,7 +116,8 @@ class SentencePieceAdapter:
 
 class GPT2Adapter:
     def __new__(cls, spec, path):
-        from tokenizers import Tokenizer, models, pre_tokenizers, decoders, AddedToken
+        from tokenizers import AddedToken, Tokenizer, decoders, models, pre_tokenizers
+
         from .adapters import HFAdapter
 
         native = spec["native_spec"]

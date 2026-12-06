@@ -1,20 +1,23 @@
 import io
 import unicodedata
+from typing import ClassVar
+
 import numpy as np
 import pytest
-from tokenizer_lab.io import write_jsonl, read_jsonl, file_hash, validate_text_record
-from tokenizer_lab.corpora import document, HTTPRangeFile
-from tokenizer_lab.metrics import measure, aggregate, paired_bootstrap
+
 from tokenizer_lab.conversion import convert
-from tokenizer_lab.vocabulary import compare_vocabularies, Scripts, classify
-from tokenizer_lab.transfer import subtoken_average, ridge_mapping, apply_mapping, mapping_metrics
+from tokenizer_lab.corpora import HTTPRangeFile, document
+from tokenizer_lab.io import file_hash, read_jsonl, validate_text_record, write_jsonl
+from tokenizer_lab.metrics import aggregate, measure, paired_bootstrap
+from tokenizer_lab.transfer import apply_mapping, mapping_metrics, ridge_mapping, subtoken_average
+from tokenizer_lab.vocabulary import Scripts, classify, compare_vocabularies
 
 
 class BytesAdapter:
     id = "toy"
-    special_ids = {256}
+    special_ids: ClassVar[set[int]] = {256}
     unknown_id = None
-    by_id = {i: str(i) for i in range(257)}
+    by_id: ClassVar[dict[int, str]] = {i: str(i) for i in range(257)}
 
     def encode(self, text):
         return list(text.encode())

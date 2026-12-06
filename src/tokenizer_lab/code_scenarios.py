@@ -3,19 +3,18 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import json
 import hashlib
 import os
-from pathlib import Path
 import random
 import re
 import shutil
 import subprocess
 import sys
-from threading import Condition
 import time
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+from threading import Condition
 
 from . import codebench
 from .io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
@@ -508,6 +507,7 @@ def run():
 
 def report():
     import csv
+
     from .adapters import registry
 
     m = read_json(CORPUS / "manifest.json")

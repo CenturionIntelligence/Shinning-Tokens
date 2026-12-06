@@ -1,17 +1,19 @@
 """Package the exact expansion inputs with their upstream notices."""
 
-from pathlib import Path
 import gzip
 import io
 import tarfile
-from .io import ROOT, read_json, write_json, file_hash, sha256
+from pathlib import Path
+
+from .io import ROOT, file_hash, read_json, sha256, write_json
 
 INPUTS = ["artifacts/gemma_v31/tokenizer.json", ".cache/assets/gemma3_parent/tokenizer.json"]
 
 
 def package_inputs():
     path = ROOT / "site/data/gemma-v31-inputs.tar.gz"
-    members = INPUTS + [
+    members = [
+        *INPUTS,
         "licenses/NOTICE-GEMMA.txt",
         "licenses/Gemma-3-Terms.html",
         "licenses/Gemma-3-Prohibited-Use.html",
@@ -19,15 +21,17 @@ def package_inputs():
         "experiments/gemma-v31/identity.json",
         "experiments/gemma-v31/additions.jsonl",
     ]
-    with path.open("wb") as output:
-        with gzip.GzipFile(fileobj=output, filename="", mode="wb", mtime=0) as gz:
-            with tarfile.open(fileobj=gz, mode="w") as archive:
-                for name in members:
-                    raw = (ROOT / name).read_bytes()
-                    info = tarfile.TarInfo(name)
-                    info.size = len(raw)
-                    info.mode = 0o644
-                    archive.addfile(info, io.BytesIO(raw))
+    with (
+        path.open("wb") as output,
+        gzip.GzipFile(fileobj=output, filename="", mode="wb", mtime=0) as gz,
+        tarfile.open(fileobj=gz, mode="w") as archive,
+    ):
+        for name in members:
+            raw = (ROOT / name).read_bytes()
+            info = tarfile.TarInfo(name)
+            info.size = len(raw)
+            info.mode = 0o644
+            archive.addfile(info, io.BytesIO(raw))
     manifest = {
         "schema_version": "1.0",
         "file": "gemma-v31-inputs.tar.gz",

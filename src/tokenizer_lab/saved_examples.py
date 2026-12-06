@@ -1,8 +1,9 @@
 """Small saved token visualizations, separate from canonical benchmark text."""
 
 from collections import defaultdict
-from .io import ROOT, read_json, write_json, file_hash
+
 from .engine import read_partition
+from .io import ROOT, file_hash, read_json, write_json
 
 
 def build(tokenizer_ids=None):

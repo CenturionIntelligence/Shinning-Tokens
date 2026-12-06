@@ -2,10 +2,11 @@
 
 import json
 import tarfile
-from pathlib import Path
+
 import pytest
+
 from tokenizer_lab import offline, publication
-from tokenizer_lab.io import write_json, file_hash, sha256
+from tokenizer_lab.io import file_hash, sha256, write_json
 
 
 def kit_inputs(root):
@@ -119,8 +120,9 @@ def test_starter_source_fingerprint_ignores_its_download_index_but_detects_docs(
 
 
 def test_doctor_does_not_claim_an_uncached_native_encoding_is_installed(monkeypatch, capsys):
-    from tokenizer_lab import cli, downloads
     import tiktoken
+
+    from tokenizer_lab import cli, downloads
 
     monkeypatch.setattr(
         downloads, "catalog", lambda: {"tokenizers": [{"id": "uncached", "kind": "tiktoken", "cached": False}]}

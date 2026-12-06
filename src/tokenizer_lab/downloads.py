@@ -1,16 +1,19 @@
 """Explicit selections, verified payloads, cancellable network workers."""
 
 from __future__ import annotations
+
+import contextlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import threading
 import uuid
-from .io import ROOT, read_json, write_json, file_hash
-from .engine import selection, selected_partitions
-from .adapters import registry, asset_path
+from pathlib import Path
+
+from .adapters import asset_path, registry
+from .engine import selected_partitions, selection
+from .io import ROOT, file_hash, read_json, write_json
 
 _jobs = {}
 _lock = threading.RLock()
@@ -83,9 +86,8 @@ def plan(value):
         for item in records:
             target = _safe_path(item["path"])
             cached = _cached(target, item["sha256"])
-            if cached or item.get("bytes") is None:
-                if target.exists():
-                    item["bytes"] = target.stat().st_size
+            if (cached or item.get("bytes") is None) and target.exists():
+                item["bytes"] = target.stat().st_size
             row = item | {
                 "id": id + ":" + Path(item["path"]).name,
                 "tokenizer": id,
@@ -154,7 +156,10 @@ def plan(value):
     needed = [f for f in files if not f["cached"]]
     cached = [f for f in files if f["cached"]]
     unknown_network = any(f["kind"] == "corpus" or f.get("native_encoding") for f in needed)
-    total = lambda rows: sum(f["bytes"] for f in rows) if all(isinstance(f.get("bytes"), int) for f in rows) else None
+
+    def total(rows):
+        return sum(f["bytes"] for f in rows) if all(isinstance(f.get("bytes"), int) for f in rows) else None
+
     flores = any(f.get("dataset", "").startswith("flores200-") for f in needed)
     return {
         "selection": value,
@@ -188,10 +193,8 @@ def get(id):
         job = _jobs[id]
         status = ROOT / job["_status"]
         if status.exists():
-            try:
+            with contextlib.suppress(OSError, json.JSONDecodeError):
                 job.update(read_json(status))
-            except (OSError, json.JSONDecodeError):
-                pass
         code = job["_process"].poll()
         if code is not None and job["status"] in ["queued", "running"]:
             job.update(status="failed", error="Download worker stopped before completion")
@@ -264,7 +267,10 @@ def remove(value):
 
 def _replay_corpus(item, work, session):
     """Restore exactly the frozen recipe; reject changed data by final hash."""
-    import gzip, tarfile, random
+    import gzip
+    import random
+    import tarfile
+
     from .corpora import document
 
     dataset = item["dataset"]
@@ -346,6 +352,7 @@ def _replay_corpus(item, work, session):
         return rows
     if dataset == "fineweb-mixture-v0.1":
         import pyarrow.parquet as pq
+
         from .corpora import HTTPRangeFile
         from .io import sha256
 

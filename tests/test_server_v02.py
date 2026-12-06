@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from http.client import HTTPConnection
 import json
-from pathlib import Path
 import sys
-from threading import Event, Thread
 import time
+from http.client import HTTPConnection
+from threading import Event, Thread
 from types import SimpleNamespace
 
 import pytest

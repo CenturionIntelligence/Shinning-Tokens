@@ -1,13 +1,14 @@
 """Canonical records and atomic outputs. Never normalize text implicitly."""
 
 from __future__ import annotations
+
 import gzip
-import io
 import hashlib
+import io
 import json
 import os
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 ROOT = Path(__file__).resolve().parents[2]
 if not (ROOT / "pyproject.toml").exists():

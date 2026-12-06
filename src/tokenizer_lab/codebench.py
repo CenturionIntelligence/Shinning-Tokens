@@ -7,18 +7,18 @@ The benchmark worker is a separate cached-only process for each tokenizer.
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path, PurePosixPath
 import random
 import re
 import subprocess
 import sys
 import tarfile
 import time
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import UTC, datetime
+from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 from .io import ROOT, file_hash, read_json, read_jsonl, sha256, write_json, write_jsonl
@@ -80,7 +80,7 @@ LICENSES = {
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def event(kind, **fields):
@@ -663,7 +663,9 @@ def restore():
 def worker(tokenizer):
     import importlib.metadata
     import platform
+
     import psutil
+
     from .adapters import load_adapter
     from .metrics import aggregate, measure
 
@@ -711,7 +713,7 @@ def worker(tokenizer):
                 measured = measure(adapter, chunk)
                 if len(measured) != len(chunk) or [r["id"] for r in measured] != [r["id"] for r in chunk]:
                     raise ValueError("Adapter returned incomplete input coverage")
-                for row, doc in zip(measured, chunk):
+                for row, doc in zip(measured, chunk, strict=False):
                     row.update(
                         split=doc["split"],
                         repository=doc["repository"],
@@ -862,6 +864,7 @@ def run_all():
 
 def report():
     import csv
+
     from .adapters import registry
 
     manifest = read_json(CORPUS / "manifest.json")

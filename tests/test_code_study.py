@@ -1,10 +1,9 @@
 """Keep published code filters tied to disjoint groups and audited totals."""
 
-from copy import deepcopy
 import csv
 import gzip
-import io
 import re
+from copy import deepcopy
 
 import pytest
 

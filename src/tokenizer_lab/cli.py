@@ -1,13 +1,15 @@
 """Public command line. Commands print structured evidence, not estimated scores."""
 
 from __future__ import annotations
+
 import argparse
 import json
 import re
 import shutil
 import sys
 from pathlib import Path
-from .io import ROOT, read_json, write_json, file_hash
+
+from .io import ROOT, file_hash, read_json, write_json
 
 
 def emit(value):
@@ -81,6 +83,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "doctor":
         import importlib.metadata
+
         from .adapters import asset_path
         from .downloads import catalog
 
@@ -130,7 +133,9 @@ def main(argv=None):
             parser.error("Complete the result audit before building the site")
         write_json(ROOT / "site/data/hub.json.gz", hub, compact=True)
         (ROOT / "site/data/hub.json").unlink(missing_ok=True)
-        import csv, gzip, io
+        import csv
+        import gzip
+        import io
 
         buffer = io.StringIO()
         writer = csv.DictWriter(buffer, fieldnames=list(hub["benchmarks"][0]))
@@ -202,7 +207,7 @@ def main(argv=None):
             )
             emit(profile)
         else:
-            from .vocabulary import inspect_vocabulary, compare_vocabularies
+            from .vocabulary import compare_vocabularies, inspect_vocabulary
 
             _, a = inspect_vocabulary(load_adapter(args.source))
             _, b = inspect_vocabulary(load_adapter(args.target))
@@ -225,7 +230,8 @@ def main(argv=None):
         emit(measure_runtime(args.tokenizer, read_json(args.input), repeats=args.repeats))
     elif args.command.startswith("transfer-"):
         import numpy as np
-        from .transfer import subtoken_average, ridge_mapping, apply_mapping
+
+        from .transfer import apply_mapping, ridge_mapping, subtoken_average
 
         if args.command == "transfer-average":
             np.save(

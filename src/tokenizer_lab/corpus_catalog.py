@@ -1,16 +1,18 @@
 """Partitioned corpus preparation and small searchable language metadata."""
 
 from __future__ import annotations
+
 import concurrent.futures
-from collections import Counter, defaultdict
 import csv
 import gzip
 import json
 import re
 import tarfile
+from collections import Counter, defaultdict
 from pathlib import Path
-from .io import ROOT, read_json, write_json, read_jsonl, write_jsonl, file_hash, validate_text_record, sha256
+
 from .corpora import document
+from .io import ROOT, file_hash, read_json, read_jsonl, sha256, validate_text_record, write_json, write_jsonl
 
 DATASETS = {
     "fineweb-mixture-v0.1": "FineWeb pinned mixture",
@@ -146,7 +148,9 @@ def prepare_flores(archive=None):
 
 
 def madlad_identity(code, rows):
-    import langcodes, pycountry
+    import langcodes
+    import pycountry
+
     from .vocabulary import Scripts
 
     bits = re.split(r"[_-]", code)
@@ -362,7 +366,8 @@ def export_texts(catalog):
 
 
 def build_languages(catalog):
-    import langcodes, pycountry
+    import langcodes
+    import pycountry
     from langcodes.data_dicts import LIKELY_SUBTAGS
 
     by_id = {}
@@ -438,7 +443,7 @@ def build_languages(catalog):
                 region = langcodes.Language.get(LIKELY_SUBTAGS[lang.language]).territory
                 if region in region_map:
                     continents.add(region_map[region])
-            aliases = autonyms.get(base, []) + [lang.display_name(lang.language), base, id]
+            aliases = [*autonyms.get(base, []), lang.display_name(lang.language), base, id]
         except Exception:
             name = names.get(id, id)
             aliases = [id]

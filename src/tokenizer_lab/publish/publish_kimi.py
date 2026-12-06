@@ -9,7 +9,7 @@ import gzip
 import io
 import itertools
 
-from .core.io import ROOT, file_hash, read_json, write_json
+from ..core.io import ROOT, file_hash, read_json, write_json
 
 BASE = "v0.3"
 VERSION = "v0.4"
@@ -20,8 +20,8 @@ def new_ids():
 
 
 def extend_pairs():
-    from .core.adapters import registry
-    from .vocabulary import compare_vocabularies
+    from ..core.adapters import registry
+    from ..vocabulary import compare_vocabularies
 
     base = read_json(ROOT / f"results/{BASE}/hub.json")
     ids = new_ids()
@@ -47,7 +47,7 @@ def extend_pairs():
 
 
 def assemble():
-    from .core.adapters import registry
+    from ..core.adapters import registry
 
     base = read_json(ROOT / f"results/{BASE}/hub.json")
     catalog = read_json(ROOT / "benchmarks/catalog.json")
@@ -219,7 +219,7 @@ def publish_local(hub):
         "",
         "Direct text encode/decode methods were inspected and their ranks, regex, special maps and 400,000/25,000-character safeguards reproduced without trust_remote_code. Full Transformers wrapper parity is not independently established. Chat rendering, images and audio were not benchmarked.",
         "",
-        "Reproduce from explicit cached inputs with `configs/kimi-selection.json`. Run each selected tokenizer separately into `results/v0.4/<id>` with vocabulary/runtime enabled; `python -m tokenizer_lab.publish_kimi` assembles and audits those results. Exact revisions, artifact hashes, alias identities and exclusions: `configs/kimi-candidates.json`.",
+        "Reproduce from explicit cached inputs with `configs/kimi-selection.json`. Run each selected tokenizer separately into `results/v0.4/<id>` with vocabulary/runtime enabled; `python -m tokenizer_lab.publish.publish_kimi` assembles and audits those results. Exact revisions, artifact hashes, alias identities and exclusions: `configs/kimi-candidates.json`.",
         "",
         "Audit: `results/v0.4/verification-new.json`; combined audit chain: `results/v0.4/verification.json`. Frozen v0.2/v0.3 measurements remain intact. The Qwen 2.5 label/aliases are the only historical profile metadata changes. Website publishing and native Windows/Linux/Intel Mac checks remain deferred. Existing 0.2.1 starter ZIPs have not been rebuilt.",
     ]
@@ -238,7 +238,7 @@ def main(argv=None):
         import os
         import shutil
 
-        from .core.engine import run_selection
+        from ..core.engine import run_selection
 
         os.environ.update(TOKENIZER_LAB_OFFLINE="1", TOKENIZERS_PARALLELISM="false")
         selection = read_json(ROOT / "configs/kimi-selection.json")

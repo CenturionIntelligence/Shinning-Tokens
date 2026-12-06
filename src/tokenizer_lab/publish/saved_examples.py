@@ -2,12 +2,12 @@
 
 from collections import defaultdict
 
-from .core.engine import read_partition
-from .core.io import ROOT, file_hash, read_json, write_json
+from ..core.engine import read_partition
+from ..core.io import ROOT, file_hash, read_json, write_json
 
 
 def build(tokenizer_ids=None):
-    from .core.adapters import load_adapter, registry
+    from ..core.adapters import load_adapter, registry
 
     catalog = read_json(ROOT / "benchmarks/catalog.json")
     groups = defaultdict(dict)

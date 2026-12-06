@@ -5,8 +5,8 @@ import tarfile
 
 import pytest
 
-from tokenizer_lab import offline, publication
 from tokenizer_lab.core.io import file_hash, sha256, write_json
+from tokenizer_lab.publish import offline, publication
 
 
 def kit_inputs(root):

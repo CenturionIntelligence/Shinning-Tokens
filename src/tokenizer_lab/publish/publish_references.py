@@ -1,7 +1,7 @@
 """Add reference tokenizers while retaining the frozen 44-profile v0.2 run.
 
 Run after GPT-2 and Llama 3 complete the selection in expanded-selection.json:
-    python -m tokenizer_lab.publish_references
+    python -m tokenizer_lab.publish.publish_references
 """
 
 from __future__ import annotations
@@ -11,13 +11,13 @@ import datetime
 import gzip
 import io
 
-from .core.io import ROOT, cohort_hub_hash, file_hash, read_cohort_hub, read_json, write_json
+from ..core.io import ROOT, cohort_hub_hash, file_hash, read_cohort_hub, read_json, write_json
 
 NEW_IDS = ("gpt2", "llama3")
 
 
 def extend_pairs():
-    from .vocabulary import compare_vocabularies
+    from ..vocabulary import compare_vocabularies
 
     base = read_cohort_hub(ROOT, "v0.2")
     pairs = list(base["pairs"])

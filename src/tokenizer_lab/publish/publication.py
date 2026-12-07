@@ -27,7 +27,7 @@ PUBLIC_DIRS = (
     "tests",
     "docs",
     "configs",
-    "scripts",
+    "tools",
     ".github",
     "research",
     "licenses",

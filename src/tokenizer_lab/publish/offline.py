@@ -26,6 +26,13 @@ from pathlib import Path, PurePosixPath
 
 from ..core.io import ROOT, file_hash, read_json, read_jsonl, write_json
 
+# The source checkout keeps the launcher templates in tools/launchers, following
+# the phase 3 layout. Every kit still ships them at scripts/ because that path is
+# user-visible in already extracted kits and is what the generated Launch
+# shortcuts and docs/OFFLINE.md call.
+LAUNCHER_TEMPLATES = ("launch.cmd", "launch.command", "launch.ps1", "launch.sh")
+KIT_LAUNCHER_DIR = "scripts"
+
 
 def host_target():
     machine = platform.machine().lower()
@@ -435,6 +442,19 @@ def _deduplicated_text(root, partitions):
     return replacements
 
 
+def _copy_launchers(root, kit):
+    """Copy the launcher templates from tools/launchers to the kit's scripts/."""
+    source = root / "tools/launchers"
+    if not source.is_dir():
+        return
+    directory = kit / KIT_LAUNCHER_DIR
+    directory.mkdir(parents=True, exist_ok=True)
+    for name in LAUNCHER_TEMPLATES:
+        template = source / name
+        if template.is_file():
+            shutil.copy2(template, directory / name)
+
+
 def _write_entrypoints(kit, target):
     # Root shortcuts keep the documented launch action independent of cwd.
     if target.startswith("windows"):
@@ -443,7 +463,7 @@ def _write_entrypoints(kit, target):
         name = "Launch Tokenizer Lab.command" if target.startswith("macos") else "launch-tokenizer-lab.sh"
         path = kit / name
         path.write_text(
-            '#!/bin/sh\nset -eu\nLAB_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec /bin/sh "$LAB_ROOT/scripts/launch.sh" "$@"\n',
+            f'#!/bin/sh\nset -eu\nLAB_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec /bin/sh "$LAB_ROOT/{KIT_LAUNCHER_DIR}/launch.sh" "$@"\n',
             encoding="utf-8",
         )
         path.chmod(0o755)
@@ -535,13 +555,14 @@ def build_bundle(target, tokenizers=None, languages=None, datasets=None, output=
         kit = Path(work) / "Tokenizer Lab"
         kit.mkdir()
         _extract_runtime(runtime_archive, kit)
-        for directory in ("src", "docs", "licenses", "research", "scripts"):
+        for directory in ("src", "docs", "licenses", "research"):
             if (root / directory).is_dir():
                 shutil.copytree(
                     root / directory,
                     kit / directory,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"),
                 )
+        _copy_launchers(root, kit)
         for name in (
             "pyproject.toml",
             "uv.lock",

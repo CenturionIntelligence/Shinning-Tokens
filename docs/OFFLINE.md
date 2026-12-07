@@ -45,6 +45,8 @@ If a ZIP extractor discards executable permissions on macOS or Linux, open a ter
 sh scripts/launch.sh
 ```
 
+Every kit ships its launchers at `scripts/`. A source checkout keeps the launcher originals in `tools/launchers/`, and the kit builder copies them into each archive, so the `scripts/launch.*` path above is stable for extracted kits.
+
 macOS may require the normal **Open** action for a downloaded unsigned launcher. The kit is a Python application rather than a signed macOS installer. A kit should be extracted to a user-owned folder because benchmark results are written locally.
 
 ## Custom tokenizers

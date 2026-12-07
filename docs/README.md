@@ -12,6 +12,7 @@ Start here if you are new: [Onboarding](ONBOARDING.md) gets you running in five 
 | [Glossary](GLOSSARY.md) | Profile, cohort, partition, observation, BPB and the other recurring terms |
 | [Data card](DATA_CARD.md) | Corpora, cohort sizes, provenance, licences and limitations |
 | [Onboarding](ONBOARDING.md) | Clone, sync, run, test, and the conventions for changes |
+| [Branching and PRs](BRANCHING.md) | Branch names, PR expectations, merge policy, verified `main` protection |
 | [Engineering plan](ENGINEERING_PLAN.md) | Phases for turning the repository into a maintained codebase |
 | [Decisions (ADRs)](adr/README.md) | Recorded architectural decisions |
 

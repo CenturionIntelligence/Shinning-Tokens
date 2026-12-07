@@ -15,3 +15,9 @@
 - [ ] Data/large files: nothing new above 20 MB; assets go to Releases
 - [ ] Docs updated (ARCHITECTURE, DATA_CARD, CHANGELOG) where behaviour changed
 - [ ] Skips reported as skips, never as passes
+
+## Review (reviewer)
+
+- [ ] One concern only; the scope matches the description
+- [ ] `make check` green on this head (or CI green) and any skip is explained
+- [ ] No edits to frozen cohorts/results and no new file above 20 MB

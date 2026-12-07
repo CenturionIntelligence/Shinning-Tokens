@@ -2,6 +2,10 @@
 
 Start with one measurable question. Keep frozen inputs/results intact; put new corpus or tokenizer semantics in a new versioned cohort or explicit local run.
 
+Work one change per branch and open a pull request. Naming, the merge policy, the
+review checklist and the branch-retirement steps are in
+[Branching and pull requests](docs/BRANCHING.md).
+
 ## Tokenizer or family
 
 1. Pin the official repository revision, exact artifact hashes and upstream terms in the registry/catalog. Download data assets only; do not fetch weights or enable `trust_remote_code`.
@@ -18,14 +22,22 @@ For changed vocabularies, follow [the experiment format](docs/experiments/README
 
 ## Development checks
 
+`make check` is the required local gate before you push:
+
 ```sh
-uv sync --frozen --extra test
-uv run --frozen pytest -q
-uv run --frozen python -m tokenizer_lab.publish.publication audit --source-only
+uv sync --frozen --extra test --extra dev
+make check   # lint, fmt-check, types, test, audit, paths, secrets, licenses
 ```
 
 Fresh checkouts skip integration tests whose explicit tokenizer assets/reference caches are absent. Report skips; never describe them as verified tokenizers. Core tests use local fixtures and should not download a model or full benchmark silently.
 
+What GitHub enforces today: **no required status checks, no required reviews and no
+branch protection on `main`**. The only ruleset (`Basic_Rules`) is marked active but
+its target condition is empty, and classic protection returns `404`, so CI is
+advisory. This was verified read-only on 2026-12-07; the commands and results are in
+[Branching and pull requests](docs/BRANCHING.md). Do not treat a green PR as
+platform-gated — run `make check` yourself.
+
 Before release, follow [release preparation](docs/RELEASE.md), run asset integrity checks and regenerate the source/explorer distributions. Native portability checks are manual; their workflow definition is not evidence that a platform has been exercised. Local user files and unrelated experiments must not enter a release by accident.
 
-Include a concrete before/after number, an affected example or a sharply defined new question in a pull request. File a [bug report](https://github.com/godkdf/Shinning-Tokens/issues) with release, platform, selected IDs and reproducible steps. Follow [SECURITY.md](SECURITY.md) for sensitive reports.
+Include a concrete before/after number, an affected example or a sharply defined new question in a pull request. File a [bug report](https://github.com/CenturionIntelligence/Shinning-Tokens/issues) with release, platform, selected IDs and reproducible steps. Follow [SECURITY.md](SECURITY.md) for sensitive reports.

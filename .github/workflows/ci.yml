@@ -39,6 +39,8 @@ jobs:
       # Absolute workstation paths in tracked evidence make records machine-specific.
       - run: uv run --no-sync python tools/check_paths.py
       - run: uv run --no-sync python tools/check_secrets.py
+      # Version strings must agree with pyproject.toml before a release is cut.
+      - run: uv run --no-sync python tools/release/bump.py --check
 
   format:
     name: format

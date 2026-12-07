@@ -1,6 +1,6 @@
 # Shinning-Tokens / Tokenizer Lab — local task runner.
 # CI runs the same commands; keep them in sync with .github/workflows/ci.yml.
-.PHONY: sync lint fmt fmt-check types test integration cov audit paths secrets licenses build wheel check
+.PHONY: sync lint fmt fmt-check types release-check test integration cov audit paths secrets licenses build wheel check
 
 sync:
 	uv sync --frozen --extra test --extra dev
@@ -18,6 +18,9 @@ fmt-check:
 # same command with continue-on-error. See docs/ENGINEERING_PLAN.md phase 1.
 types:
 	@uv run pyright || echo "target types: advisory, pre-existing pyright errors (gate opens when the count is zero)"
+
+release-check:
+	uv run python tools/release/bump.py --check
 
 test:
 	uv run pytest -q -m "not integration"
@@ -51,4 +54,4 @@ wheel: build
 	uv pip install -q --no-deps --python /tmp/tokenizer-lab-wheel/bin/python dist/*.whl
 	cd /tmp && /tmp/tokenizer-lab-wheel/bin/tokenizer-lab --help
 
-check: lint fmt-check types test audit paths secrets licenses
+check: lint fmt-check types release-check test audit paths secrets licenses

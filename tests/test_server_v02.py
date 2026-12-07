@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tokenizer_lab import server
+from tokenizer_lab.server import web
 
 
 @pytest.fixture
@@ -36,7 +36,7 @@ def service(tmp_path, monkeypatch):
 
     monkeypatch.setitem(sys.modules, "tokenizer_lab.corpora.downloads", downloads)
     monkeypatch.setattr(corpora, "downloads", downloads, raising=False)
-    httpd = server.LabServer(("127.0.0.1", 0), site_directory=site)
+    httpd = web.LabServer(("127.0.0.1", 0), site_directory=site)
     thread = Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     address = f"127.0.0.1:{httpd.server_port}"
@@ -66,7 +66,7 @@ def service(tmp_path, monkeypatch):
     httpd.shutdown()
     httpd.server_close()
     thread.join(timeout=3)
-    server.adapter.cache_clear()
+    web.adapter.cache_clear()
 
 
 def install_engine(monkeypatch, function):
@@ -188,7 +188,7 @@ def test_conversion_only_loads_cached_adapters(service, monkeypatch):
     monkeypatch.setattr(
         conversion, "convert", lambda source, target, **kwargs: {"source": source, "target": target, **kwargs}
     )
-    server.adapter.cache_clear()
+    web.adapter.cache_clear()
     status, result = service.request("POST", "/api/convert", {"source": "one", "target": "two", "text": "🧪 e\u0301"})
     assert status == 200 and result["text"] == "🧪 e\u0301"
     assert loaded == [("one", {"download": False}), ("two", {"download": False})]
@@ -289,9 +289,9 @@ def test_serve_opens_launcher_after_successful_binding(monkeypatch, capsys):
         def server_close(self):
             calls.append(("close",))
 
-    monkeypatch.setattr(server, "LabServer", FakeServer)
-    monkeypatch.setattr(server.webbrowser, "open", lambda url: calls.append(("browser", url)))
-    server.serve(0, launch=True)
+    monkeypatch.setattr(web, "LabServer", FakeServer)
+    monkeypatch.setattr(web.webbrowser, "open", lambda url: calls.append(("browser", url)))
+    web.serve(0, launch=True)
     assert calls == [
         ("bind", ("127.0.0.1", 0)),
         ("browser", "http://localhost:12345/launcher.html"),

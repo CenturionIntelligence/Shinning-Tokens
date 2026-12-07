@@ -20,7 +20,7 @@ from threading import Event, Lock, Thread
 from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
-from .core.io import ROOT
+from ..core.io import ROOT
 
 MAX_BODY_BYTES = 1_000_000
 JOB_ID = re.compile(r"[A-Za-z0-9_-]{1,100}\Z")
@@ -29,7 +29,7 @@ SELECTION_KEYS = {"tokenizers", "datasets", "languages", "custom_tokenizers"}
 
 @lru_cache(maxsize=2)
 def adapter(identifier):
-    from .core.adapters import load_adapter
+    from ..core.adapters import load_adapter
 
     return load_adapter(identifier, download=False)
 
@@ -133,7 +133,7 @@ class RunManager:
         with self.lock:
             self.jobs[identifier].update(status="running", started_at=_now())
         try:
-            from .core.engine import run_selection
+            from ..core.engine import run_selection
 
             result = run_selection(selection, progress=progress, cancel=cancel, vocabulary=True, runtime=True)
             result = json.loads(json.dumps(result, ensure_ascii=False, allow_nan=False))
@@ -322,13 +322,13 @@ class Handler(SimpleHTTPRequestHandler):
                     }
                 )
             if path == "/api/catalog":
-                from .corpora import downloads
+                from ..corpora import downloads
 
                 return self.json(downloads.catalog())
             if path.startswith("/api/runs/") and path.count("/") == 3:
                 return self.json(self.server.runs.get(self._job_id(path.rsplit("/", 1)[-1])))
             if path.startswith("/api/downloads/") and path.count("/") == 3:
-                from .corpora import downloads
+                from ..corpora import downloads
 
                 return self.json(downloads.get(self._job_id(path.rsplit("/", 1)[-1])))
             if path.startswith("/api/"):
@@ -356,7 +356,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             payload = self._body()
             if path == "/api/convert":
-                from .core.conversion import convert
+                from ..core.conversion import convert
 
                 if set(payload) - {"source", "target", "text", "ids"}:
                     raise ValueError("Unknown conversion fields")
@@ -394,7 +394,7 @@ class Handler(SimpleHTTPRequestHandler):
                     or any(ord(char) < 32 for char in name)
                 ):
                     raise ValueError("Supply a display name of 1–100 characters")
-                from .core.adapters import register_custom
+                from ..core.adapters import register_custom
 
                 result = register_custom(path_value, name.strip())
                 adapter.cache_clear()
@@ -403,11 +403,11 @@ class Handler(SimpleHTTPRequestHandler):
                 selection = _selection(payload, custom=True, require_all=True)
                 return self.json(self.server.runs.start(selection), 202)
             if path == "/api/downloads/plan":
-                from .corpora import downloads
+                from ..corpora import downloads
 
                 return self.json(downloads.plan(_selection(payload)))
             if path == "/api/downloads":
-                from .corpora import downloads
+                from ..corpora import downloads
 
                 return self.json(downloads.start(_selection(payload)), 202)
             match = re.fullmatch(r"/api/(downloads|runs)/([^/]+)/cancel", path)
@@ -416,7 +416,7 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("Cancellation body must be an empty JSON object")
                 identifier = self._job_id(match[2])
                 if match[1] == "downloads":
-                    from .corpora import downloads
+                    from ..corpora import downloads
 
                     return self.json(downloads.cancel(identifier))
                 return self.json(self.server.runs.cancel(identifier))
@@ -430,7 +430,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if urlsplit(self.path).path != "/api/cache":
                 return self.json({"error": "Unknown endpoint"}, 404)
-            from .corpora import downloads
+            from ..corpora import downloads
 
             selection = _selection(self._body())
             with self.server.runs.lock:

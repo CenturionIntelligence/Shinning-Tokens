@@ -9,7 +9,7 @@ models, loads no weights, and needs no network once assets are cached.
 
 - `tokenizer-lab <command>` — the CLI (`src/tokenizer_lab/cli.py`). Commands print
   structured evidence; see the [glossary](GLOSSARY.md) for terms used in output.
-- `tokenizer-lab launch` / `serve` — a loopback-only local UI (`src/tokenizer_lab/server.py`)
+- `tokenizer-lab launch` / `serve` — a loopback-only local UI (`src/tokenizer_lab/server/`)
   that serves `site/` and the on-demand asset endpoints.
 - `tokenizer-lab build-site` — rebuilds `site/data/` from the latest completed cohort.
 

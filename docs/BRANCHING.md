@@ -206,3 +206,8 @@ old (last touched 2026-10-23 and 2026-11-28) and predate the naming convention; 
 belong in the delete list above. Re-run
 `git branch -r --no-merged origin/main` and `gh pr list --state all` before a cleanup
 sweep, because this table ages.
+
+Shortly after this snapshot, parallel work opened PR #25 (`refactor/server-package`)
+and PR #26 (`refactor/tools-launchers`); both are open and unmerged — keep them.
+Branches appear and disappear as work proceeds, so treat this section as a dated
+observation, not a live list.

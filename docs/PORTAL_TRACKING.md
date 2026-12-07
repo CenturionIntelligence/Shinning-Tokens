@@ -1,9 +1,11 @@
 # Portal run tracking
 
-The Centurion portal is the lab's read model. Its ingestion API is the only write
-path (portal ADR 0005), and the Shinning-Tokens repository now uses it to record
-Gemma-270M training pilots as portal runs: status, metric points, tokenizer
-registry id, notebook and git revision.
+The Centurion portal is the lab's read model. Its ingestion and runner APIs are
+the only write paths (portal ADR 0005), and the Shinning-Tokens repository now
+uses them to record Gemma-270M training pilots as portal runs: status, metric
+points, tokenizer registry id, notebook and git revision. The runner API is what
+a managed Colab launch uses; the ingestion API is the generic path for any
+client holding a portal token.
 
 The portal stores **metadata only**. Weights, corpus text, notebook contents and
 credentials never leave the machine; the run points at the evidence in this
@@ -91,6 +93,75 @@ tracker.finish(gpu_hours=1.23)      # or finish("failed") / finish("killed")
 queue file survives a Colab session only if it is on mounted Drive; upload the
 file there if a lost session must not lose its run record.
 
+## Runner API (managed Colab launch)
+
+A managed launch creates the run in the portal and issues a run-scoped `tr_`
+token. The launch exports the runtime's environment and the notebook reports
+through the runner API; the token, not the body, identifies the run.
+
+| Variable | Value |
+|---|---|
+| `CENTURION_RUN_TOKEN` | the run token (`tr_…`); authorises one run only |
+| `CENTURION_RUNNER_URL` | the runner endpoint, e.g. `https://…/api/v1/runner` |
+| `CENTURION_RUN_ID` | the portal run id, for display in notebook output |
+| `CENTURION_RUNNER_QUEUE` | optional offline queue path, default `.tokenizer-lab/runner-queue.jsonl` |
+
+| Call | Body | Answer |
+|---|---|---|
+| `POST /heartbeat` | `status` (`queued`/`running`, optional), `message`, `colab_runtime_id`, `colab_session_id`, `colab_execution_id` | `{ok, status}` |
+| `POST /metrics` | `{"points": [{"metric_name", "step", "ts", "value"}]}`, at most 5,000 points | `{ok, accepted}` |
+| `POST /events` | `kind`, `message` (at most 2,000 characters) | `{ok, status}` |
+| `POST /complete` | `result`, a JSON object of at most 8 KiB | `{ok, status: "completed"}` |
+| `POST /fail` | `error`, `result` (optional) | `{ok, status: "failed"}` |
+
+`complete` and `fail` end the run and revoke the token. A later report is
+`409` and names the final status — the client stops, it never retries a
+finished run. Any other 4xx is permanent; only an unreachable portal is queued
+and replayed with `runs runner flush`. Metric samples are idempotent per
+`(run, metric_name, step)`; a retried heartbeat or event can appear twice.
+
+```bash
+export CENTURION_RUN_TOKEN='tr_…'
+export CENTURION_RUNNER_URL='https://centurion-intelligence-internal-portal.fly.dev/api/v1/runner'
+
+uv run tokenizer-lab runs runner heartbeat --status running --message "notebook started"
+uv run tokenizer-lab runs runner metric --name finewiki_bpb --step 1200 --value 1.941
+uv run tokenizer-lab runs runner event --kind phase --message training
+uv run tokenizer-lab runs runner complete --result '{"bpb": 1.941}'
+uv run tokenizer-lab runs runner fail --error "training stopped"
+uv run tokenizer-lab runs runner flush
+```
+
+### Notebook reporting
+
+`experiments/gemma-270m-colab/v4_10_1/build_suite.py` embeds a reporter cell in
+every notebook it generates, so a managed launch reports without editing the
+notebook:
+
+- the reporter starts after the cell that reads `HF_TOKEN`, before preparation;
+- it posts a heartbeat every 120 seconds and replays the offline queue when the
+  network returns;
+- the closing cell posts the run's metrics (`finewiki_bpb`,
+  `mean_text_token_loss`, `in_mix_bpb`, `tokens_per_second`, `training_seconds`,
+  `scored_tokens`, `updates`) and completes the run with a small summary.
+
+The reporter is inline and the notebook stays single-file. Without
+`CENTURION_RUN_TOKEN` it prints `Centurion reporting disabled` and is a no-op,
+so a manual run is unchanged. To report from a notebook that was not built by
+the current `build_suite.py` — the 54 pinned V4.10.1 notebooks, for example —
+instrument a copy:
+
+```bash
+uv run python experiments/gemma-270m-colab/portal_tracking.py \
+  experiments/gemma-270m-colab/v4_10_1/Tokenizer_Lab_V4_10_1_notebooks/notebooks/gemma_270m_colab_v5e1_V4_10_1__qwen25.ipynb
+# writes gemma_270m_colab_v5e1_V4_10_1__qwen25_portal.ipynb
+```
+
+A managed launch patches the pinned notebook itself, so this is the path for a
+hand-launched copy. `tests/test_portal_runner.py` runs that path — instrument
+the tracked qwen25 notebook, execute the inserted cell against a loopback fake
+runner, report and complete — without live credentials.
+
 ## Lifecycle and mapping
 
 | Portal status | When |
@@ -124,10 +195,16 @@ network failure is queued for replay.
 
 ## Testing
 
-`tests/test_portal.py` runs the client, CLI and Colab helper against a loopback
-fake portal: payload shapes, idempotency header, transient-500 retry, missing
-token, offline queue and flush, and the `--dry-run` path. Run it with:
+`tests/test_portal.py` runs the ingestion client, CLI and Colab helper against a
+loopback fake portal: payload shapes, idempotency header, transient-500 retry,
+missing token, offline queue and flush, and the `--dry-run` path.
+
+`tests/test_portal_runner.py` does the same for the runner path: heartbeat,
+metrics, events, complete and fail payloads, the `409` finished semantics, the
+offline queue, the `runs runner` CLI, the Colab `RunnerTracker`, and the
+notebook reporter cell (including one real pinned notebook instrumented and
+run against a fake runner).
 
 ```bash
-uv run pytest -q tests/test_portal.py
+uv run pytest -q tests/test_portal.py tests/test_portal_runner.py
 ```

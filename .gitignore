@@ -1,5 +1,6 @@
 .venv/
 .cache/
+.agents/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -47,3 +48,6 @@ experiments/gemma-270m-colab/v4_10_1/
 .coverage.*
 htmlcov/
 /sbom.json
+
+# Local portal run state and offline queue (see docs/PORTAL_TRACKING.md).
+.tokenizer-lab/

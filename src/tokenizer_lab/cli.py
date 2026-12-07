@@ -116,6 +116,35 @@ def main(argv=None):
     runs_status.add_argument("--status", default="")
     runs_status.add_argument("--limit", type=int, default=20)
     runs_sub.add_parser("flush", help="Replay writes queued while offline")
+    runs_runner = runs_sub.add_parser(
+        "runner", help="Report through the run-scoped runner API (tr_ token from a managed launch)"
+    )
+    runner_sub = runs_runner.add_subparsers(dest="runner_command", required=True)
+    runner_heartbeat = runner_sub.add_parser("heartbeat", help="Post a heartbeat; move a queued run to running")
+    runner_heartbeat.add_argument("--status", choices=["queued", "running"])
+    runner_heartbeat.add_argument("--message")
+    runner_heartbeat.add_argument("--runtime-id", help="Colab runtime name, e.g. runtimes/<id>")
+    runner_heartbeat.add_argument("--session-id", help="Colab session name")
+    runner_heartbeat.add_argument("--execution-id", help="Colab execution id")
+    runner_heartbeat.add_argument("--dry-run", action="store_true")
+    runner_metric = runner_sub.add_parser("metric", help="Report one metric point")
+    runner_metric.add_argument("--name", required=True)
+    runner_metric.add_argument("--step", type=int, required=True)
+    runner_metric.add_argument("--value", type=float, required=True)
+    runner_metric.add_argument("--ts", help="RFC 3339 timestamp; defaults to now")
+    runner_metric.add_argument("--dry-run", action="store_true")
+    runner_event = runner_sub.add_parser("event", help="Append a lifecycle event")
+    runner_event.add_argument("--kind", required=True)
+    runner_event.add_argument("--message", default="")
+    runner_event.add_argument("--dry-run", action="store_true")
+    runner_complete = runner_sub.add_parser("complete", help="Finish the run as completed")
+    runner_complete.add_argument("--result", help="Closing summary: a JSON object or @file")
+    runner_complete.add_argument("--dry-run", action="store_true")
+    runner_fail = runner_sub.add_parser("fail", help="Finish the run as failed")
+    runner_fail.add_argument("--error", required=True)
+    runner_fail.add_argument("--result", help="Closing summary: a JSON object or @file")
+    runner_fail.add_argument("--dry-run", action="store_true")
+    runner_sub.add_parser("flush", help="Replay runner reports queued while offline")
     args = parser.parse_args(argv)
     if args.command == "doctor":
         import importlib.metadata
@@ -296,6 +325,42 @@ def main(argv=None):
                 "scope": "Embedding initialization only; input/output heads and subsequent training must be evaluated separately.",
             }
         )
+    elif args.command == "runs" and args.runs_command == "runner":
+        from .portal import PortalError, RunnerClient
+
+        def result_argument(value):
+            if not value:
+                return None
+            if value.startswith("@"):
+                return read_json(Path(value[1:]).expanduser())
+            return json.loads(value)
+
+        try:
+            client = RunnerClient()
+            if args.runner_command == "heartbeat":
+                emit(
+                    client.heartbeat(
+                        status=args.status,
+                        message=args.message,
+                        colab_runtime_id=args.runtime_id,
+                        colab_session_id=args.session_id,
+                        colab_execution_id=args.execution_id,
+                        dry_run=args.dry_run,
+                    )
+                )
+            elif args.runner_command == "metric":
+                emit(client.metric(args.name, args.step, args.value, ts=args.ts, dry_run=args.dry_run))
+            elif args.runner_command == "event":
+                emit(client.event(args.kind, args.message, dry_run=args.dry_run))
+            elif args.runner_command == "complete":
+                emit(client.complete(result_argument(args.result), dry_run=args.dry_run))
+            elif args.runner_command == "fail":
+                emit(client.fail(args.error, result_argument(args.result), dry_run=args.dry_run))
+            else:
+                emit(client.flush())
+        except (PortalError, ValueError, json.JSONDecodeError, OSError) as exc:
+            emit({"error": str(exc)})
+            sys.exit(2)
     elif args.command == "runs":
         from .portal import PortalClient, PortalError, RunTracker, utc_now
 

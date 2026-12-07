@@ -42,7 +42,9 @@ benchmarks/partitions/
 site/data/text/
 site/data/encodings/
 site/data/observations.jsonl.gz
-experiments/gemma-270m-colab/v4_10_1/
+# The generated V4.10.1 suite ships as a release asset; only its builder is tracked.
+experiments/gemma-270m-colab/v4_10_1/*
+!experiments/gemma-270m-colab/v4_10_1/build_suite.py
 # Coverage artifacts
 .coverage
 .coverage.*

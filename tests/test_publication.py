@@ -60,6 +60,23 @@ def test_portable_site_omits_recursive_and_stale_distribution_indexes(tmp_path):
     assert not (kit / "site/data/source-release.json").exists()
 
 
+def test_kit_ships_launchers_at_stable_scripts_path(tmp_path):
+    root = tmp_path / "source"
+    launchers = root / "tools/launchers"
+    launchers.mkdir(parents=True)
+    for name in offline.LAUNCHER_TEMPLATES:
+        (launchers / name).write_text(f"{name}\n")
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    offline._copy_launchers(root, kit)
+    for name in offline.LAUNCHER_TEMPLATES:
+        assert (kit / "scripts" / name).read_text() == f"{name}\n"
+    offline._write_entrypoints(kit, "linux-x86_64")
+    assert "scripts/launch.sh" in (kit / "launch-tokenizer-lab.sh").read_text()
+    offline._write_entrypoints(kit, "windows-x86_64")
+    assert "scripts\\launch.cmd" in (kit / "Launch Tokenizer Lab.cmd").read_text()
+
+
 def source_fixture(root):
     (root / "site/data").mkdir(parents=True)
     (root / "pyproject.toml").write_text('[project]\nname="fixture"\nversion="0.2.3"\n')

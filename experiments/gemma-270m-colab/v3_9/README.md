@@ -63,6 +63,6 @@ performs the source-access, configuration, quota and runtime checks.
 
 References reviewed: [TPU recipes](https://github.com/AI-Hypercomputer/tpu-recipes/tree/main/training),
 [MaxText setup](https://github.com/AI-Hypercomputer/tpu-recipes/blob/main/training/MAXTEXT_README.md),
-[Shinning-Tokens](https://github.com/godkdf/Shinning-Tokens/).
+[Shinning-Tokens](https://github.com/CenturionIntelligence/Shinning-Tokens/).
 The recipe setup supports pinned Python 3.12 environments; this notebook keeps
 its existing single-chip Colab stack rather than adding GKE orchestration.

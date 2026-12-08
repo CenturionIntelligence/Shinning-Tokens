@@ -105,7 +105,7 @@ No checkpoint restoration checks were performed, as requested.
 Two runs have machine-readable reports; eight use original supplied cell outputs
 and retain displayed precision. The source reports, parser, hashes, incomplete
 Gemma 4 attempt and full comparison are in the
-[training evidence directory](https://github.com/godkdf/Shinning-Tokens/tree/main/experiments/gemma-270m-colab/training-results).
+[training evidence directory](https://github.com/CenturionIntelligence/Shinning-Tokens/tree/main/experiments/gemma-270m-colab/training-results).
 Source evidence links need internet access. The app's JSON, CSV and this guide
 are included in new source and portable bundles for offline viewing; existing
 downloaded bundles need rebuilding or replacing to receive the update.

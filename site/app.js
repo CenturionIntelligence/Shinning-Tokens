@@ -2,7 +2,7 @@ import {summarizeCodeRows, codeStudyCSV} from './code-study.js?v=20261022.1';
 import {trainingRunsForProfile, selectTrainingRuns} from './model-training.js?v=20261026.1';
 import {mountTrainingChart} from './training-chart.js?v=20261025.3';
 function replace(target,...children){target.replaceChildren(...children.filter(child=>child!==null&&child!==undefined&&child!==false));}
-const REPO = 'https://github.com/godkdf/Shinning-Tokens';
+const REPO = 'https://github.com/CenturionIntelligence/Shinning-Tokens';
 const main = document.querySelector('#main');
 const nav = document.querySelector('#navigation');
 const menuButton = document.querySelector('.mobile-menu');

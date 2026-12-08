@@ -5,6 +5,6 @@ type: software
 version: 0.2.3
 date-released: 2026-10-21
 license: Apache-2.0
-repository-code: "https://github.com/godkdf/Shinning-Tokens"
+repository-code: "https://github.com/CenturionIntelligence/Shinning-Tokens"
 authors:
   - name: "Shinning-Tokens contributors"

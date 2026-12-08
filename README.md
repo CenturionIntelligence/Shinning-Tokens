@@ -14,9 +14,11 @@ These are single-run pilot observations, with source evidence and limitations re
 
 In the updated app, open **Model training** for all eleven saved runs, filters, per-language BPB and downloads. Recorded training results also appear in **Compare tokenizers** and **Vocabulary explorer**. Qwen3 and MiniMax-M3 share a separate NFC scoring table; the Gemma 3 parent shows a related-run identity notice. [Viewing, offline availability and evidence](docs/MODEL_TRAINING.md). Existing downloaded app bundles need rebuilding or replacing to receive this update.
 
+Training pilots can also be recorded as **Centurion portal runs**. The `tokenizer-lab runs` commands submit status, metric points, tokenizer id, notebook name and git revision, and queue writes while offline. The portal stores **metadata only**: weights, corpus text, notebook contents and credentials never leave the machine, and each run points back to the evidence in this repository. [Portal run tracking](docs/PORTAL_TRACKING.md).
+
 ## Start the local app
 
-1. Download the **0.2.3 starter ZIP for your computer** from the project's [release assets](https://github.com/godkdf/Shinning-Tokens/releases).
+1. Download the **0.2.3 starter ZIP for your computer** from the project's [release assets](https://github.com/CenturionIntelligence/Shinning-Tokens/releases).
 2. Extract the complete ZIP. On Windows open **Launch Tokenizer Lab.cmd**; on either Mac architecture open **Launch Tokenizer Lab.command**; on Linux run **launch-tokenizer-lab.sh**.
 3. In **Downloads & storage**, select only the tokenizers, benchmarks and languages you need. Review the sizes, then download explicitly.
 4. Run the selected benchmark, compare saved results, inspect vocabularies, or convert text between installed tokenizers.
@@ -32,7 +34,7 @@ Custom tokenizers: import a local Hugging Face-compatible **tokenizer.json**, gi
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/). The project runs from its source checkout rather than as a standalone PyPI installation.
 
 ```sh
-git clone https://github.com/godkdf/Shinning-Tokens.git
+git clone https://github.com/CenturionIntelligence/Shinning-Tokens.git
 cd Shinning-Tokens
 uv sync --frozen --extra test
 uv run --frozen tokenizer-lab launch

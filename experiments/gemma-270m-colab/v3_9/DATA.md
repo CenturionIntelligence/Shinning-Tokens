@@ -84,7 +84,7 @@ and longer training prevent a controlled comparison with V3.5/V3.8.
 
 References: [TPU recipes](https://github.com/AI-Hypercomputer/tpu-recipes/tree/main/training),
 [MaxText setup guidance](https://github.com/AI-Hypercomputer/tpu-recipes/blob/main/training/MAXTEXT_README.md),
-[Shinning-Tokens](https://github.com/godkdf/Shinning-Tokens/),
+[Shinning-Tokens](https://github.com/CenturionIntelligence/Shinning-Tokens/),
 [FineWeb2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2),
 [Stack-smol](https://huggingface.co/datasets/bigcode/the-stack-smol).
 The TPU recipes are largely GKE/multichip setup guidance. V3.9 keeps the pinned

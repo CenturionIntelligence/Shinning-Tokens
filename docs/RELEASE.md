@@ -107,7 +107,7 @@ Run in order; the first four lines are local, the rest need a human with reposit
 ## Publish the prepared candidate
 
 1. Review `validation.json`, `SHA256SUMS`, this release's diff and the upstream notices. The known wrapper, sampling and normalization limits are in the release notes. These files exist only after the build above.
-2. Sign in to the correct GitHub account and verify write access to `CenturionIntelligence/Shinning-Tokens`. The repository is **public** (visibility checked 2026-12-07); some older documents and metadata still carry the former `godkdf/Shinning-Tokens` URL, which only the owner should confirm and update.
+2. Sign in to the correct GitHub account and verify write access to `CenturionIntelligence/Shinning-Tokens`. The repository is **public** (visibility checked 2026-12-07). That URL is the canonical repository address across the documentation, metadata and site content; the former `godkdf/Shinning-Tokens` address still redirects, but do not reintroduce it in new files.
 3. Push the reviewed source commit to the existing repository. Do **not** create a second tag for `0.2.3`: it is already tagged. For the next release, create `v<version>` from that exact commit and a draft GitHub release using `RELEASE_NOTES.md`.
 4. Attach all files listed by `release-manifest.json`, plus its manifest/checksums/validation/notes. Verify the uploaded hashes before publishing the draft. The builder does not create a remote release or change visibility.
 5. Repository visibility is an explicit owner decision. Prepare and review in private if required, but do not change visibility as part of a release run.

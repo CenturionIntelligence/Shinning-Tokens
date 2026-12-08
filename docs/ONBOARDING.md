@@ -7,7 +7,7 @@ Five minutes from clone to a running explorer.
 Python 3.11+ and [uv](https://docs.astral.sh/uv/). No model weights are needed.
 
 ```sh
-git clone https://github.com/godkdf/Shinning-Tokens.git
+git clone https://github.com/CenturionIntelligence/Shinning-Tokens.git
 cd Shinning-Tokens
 uv sync --frozen --extra test
 ```

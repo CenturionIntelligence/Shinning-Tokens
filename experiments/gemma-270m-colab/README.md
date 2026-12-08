@@ -85,7 +85,7 @@ Running a delivered notebook or runner does not require historical notebooks.
 
 At the user's request on **23 October 2026**, **18 pre-V4 notebooks** from this
 Colab training series were removed from the current files. They remain at
-commit [`d1143a10cf5ecef2ed4b8eeb8cdfe5f2edc74a81`](https://github.com/godkdf/Shinning-Tokens/tree/d1143a10cf5ecef2ed4b8eeb8cdfe5f2edc74a81/experiments/gemma-270m-colab).
+commit [`d1143a10cf5ecef2ed4b8eeb8cdfe5f2edc74a81`](https://github.com/CenturionIntelligence/Shinning-Tokens/tree/d1143a10cf5ecef2ed4b8eeb8cdfe5f2edc74a81/experiments/gemma-270m-colab).
 Earlier source/helper folders remain historical engineering material; their
 notebook references refer to that history. Other intrinsic tokenizer studies
 and their notebook/version names are separate experiments.

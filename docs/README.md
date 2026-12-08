@@ -25,6 +25,7 @@ Start here if you are new: [Onboarding](ONBOARDING.md) gets you running in five 
 | [Reproduce](REPRODUCE.md) | Rerunning the measurements |
 | [Code benchmark](CODE_BENCHMARK.md) | The realistic-code study |
 | [Model training](MODEL_TRAINING.md) | The Gemma-270M vocabulary training pilots |
+| [Portal run tracking](PORTAL_TRACKING.md) | Recording training pilots as Centurion portal runs |
 | [Benchmark v0.3 plan](BENCHMARK_V03_PLAN.md) | Planned protocol changes |
 
 ## Tokenizers and identities

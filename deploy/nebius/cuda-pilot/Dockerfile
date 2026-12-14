@@ -24,11 +24,17 @@ COPY nebius_cuda_pilot ./nebius_cuda_pilot
 # The pilot must never initialize JAX/TPU or mount Google Drive.
 RUN python - <<'PY'
 import importlib.util, sys
-assert importlib.util.find_spec("jax") is None, "JAX must not be installed in the CUDA image"
-assert importlib.util.find_spec("flax") is None, "Flax must not be installed in the CUDA image"
-assert importlib.util.find_spec("optax") is None, "Optax must not be installed in the CUDA image"
-assert importlib.util.find_spec("gemma") is None, "gemma/TPU package must not be installed in the CUDA image"
-assert importlib.util.find_spec("google.colab") is None, "google.colab must not be installed in the CUDA image"
+def absent(name):
+    try:
+        return importlib.util.find_spec(name) is None
+    except ModuleNotFoundError:
+        return True
+
+assert absent("jax"), "JAX must not be installed in the CUDA image"
+assert absent("flax"), "Flax must not be installed in the CUDA image"
+assert absent("optax"), "Optax must not be installed in the CUDA image"
+assert absent("gemma"), "gemma/TPU package must not be installed in the CUDA image"
+assert absent("google.colab"), "google.colab must not be installed in the CUDA image"
 from nebius_cuda_pilot import model, schedule, telemetry, artifacts, config, train, cli
 assert "jax" not in sys.modules
 print("CUDA pilot import check passed; no JAX/Flax/Colab")

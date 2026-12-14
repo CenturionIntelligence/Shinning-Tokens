@@ -77,7 +77,7 @@ workspace because `~/.docker` is sandbox-protected:
 
 ```sh
 export DOCKER_CONFIG="$PWD/../../../.docker-config"
-export DOCKER_HOST=unix:///Users/ketsiledikobe/.docker/run/docker.sock
+export DOCKER_HOST=unix://$HOME/.docker/run/docker.sock
 ln -sf /Applications/Docker.app/Contents/Resources/cli-plugins/docker-buildx \
   "$DOCKER_CONFIG/cli-plugins/docker-buildx"
 ```
@@ -221,9 +221,9 @@ prefix.
 * **Source branch**: `feature/nebius-phase0-cuda-pilot` off `origin/main`
   (`3e293e9`), pushed to `CenturionIntelligence/Shinning-Tokens`; cloned into
   the writable portal workspace because the session
-  sandbox denies writes to `/Users/ketsiledikobe/Shinning-Tokens` (a worktree
-  inside the primary checkout could not be created). No primary checkout or
-  other branch was modified.
+  sandbox denies writes outside the workspace (the primary checkout under the
+  user's home directory could not be used for new files). No primary checkout
+  or other branch was modified.
 * **Pinned base digest**:
   `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime@sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385`
   (linux/amd64, CUDA 12.8, cuDNN 9, PyTorch 2.9.1, Python 3.12).

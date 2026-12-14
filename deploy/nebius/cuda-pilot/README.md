@@ -219,7 +219,8 @@ prefix.
 ## Local build status (this attempt) and remaining human/cloud gates
 
 * **Source branch**: `feature/nebius-phase0-cuda-pilot` off `origin/main`
-  (`3e293e9`), cloned into the writable portal workspace because the session
+  (`3e293e9`), pushed to `CenturionIntelligence/Shinning-Tokens`; cloned into
+  the writable portal workspace because the session
   sandbox denies writes to `/Users/ketsiledikobe/Shinning-Tokens` (a worktree
   inside the primary checkout could not be created). No primary checkout or
   other branch was modified.
@@ -232,10 +233,12 @@ prefix.
 * **Local linux/amd64 build**: started with
   `docker buildx build --platform linux/amd64 -t nebius-cuda-pilot:phase0-local --load .`
   using a workspace `DOCKER_CONFIG` (because `~/.docker` is sandbox-protected).
-  The 4.4 GB `pytorch/pytorch` base layer downloads at about **0.5 MB/s** on
-  this host (~360 MB after ~11 min), so the image did **not** finish within
-  this work turn; no local image digest is claimed. Resume on a faster host or
-  build remotely with the same Dockerfile and pinned base digest. The
+  The 4.4 GB `pytorch/pytorch` base layer was measured at about **0.5 MB/s**
+  aggregate on this host (~470 MB after ~13 min, ~10%; six parallel range
+  requests share the same ~0.45 MB/s cap), so the build was stopped and the
+  image did **not** finish within this work turn; no local image digest is
+  claimed. Resume on a faster host or build remotely with the same Dockerfile
+  and pinned base digest. The
   Dockerfile's build-time import check asserts no JAX/Flax/optax/gemma/Colab.
 * **Registry push**: human-gated (IAM credentials). Path:
   `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:<tag>`; exact

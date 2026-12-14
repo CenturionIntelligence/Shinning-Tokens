@@ -1,0 +1,262 @@
+# Nebius Phase 0 — CUDA deepseek_v41 Gemma-270M pilot
+
+A minimal, reproducible CUDA container that runs the **V4.10.1 deepseek_v41
+Gemma-270M tokenizer-screening pilot** on one NVIDIA GPU (Phase 0 profile:
+RTX6000-a, uk-south2) without installing JAX/Flax, initializing a TPU client,
+mounting Google Drive, or using a Colab runtime.
+
+Source notebook/runner: `experiments/gemma-270m-colab/v4_10_1/notebooks/gemma_270m_colab_v5e1_V4_10_1__deepseek_v41.ipynb`
+and `experiments/gemma-270m-colab/v4_10_1/runners/deepseek_v41.py`.
+`nebius_cuda_pilot/v4101_reference.py` is a byte copy of the pinned runner
+(SHA-256 `2032732a23ec440ef0a4e041802e8daf99a4c5a4c3717e85deee821baaea6488`);
+its NumPy corpus/tokenizer preparation functions are reused unchanged. Its
+JAX accelerator functions are never imported or called, and JAX/Flax/optax/gemma
+are not installed in the image (the Dockerfile asserts this at build time).
+
+## Files
+
+| Path | Purpose |
+|---|---|
+| `Dockerfile` | linux/amd64 image on `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime@sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385` |
+| `requirements.txt` / `requirements.lock` | direct pins from the V4.10.1 notebook lock + boto3; full transitive lock with hashes for Python 3.12 / x86_64-manylinux |
+| `nebius_cuda_pilot/model.py` | torch Gemma3_270M: 18 layers, width 640, hidden 2048, 4 query / 1 KV heads, head_dim 256, QK-norm, 5 local(512)/1 global RoPE, tied embedding, GELU-tanh gated MLP, BF16 compute / FP32 master weights |
+| `nebius_cuda_pilot/schedule.py` | V4.10.1 3M-short/1M-long cycle, lr warmup, bounded dispatch, delayed batch discovery and OOM fallback |
+| `nebius_cuda_pilot/data_prep.py` | pinned tokenizer asset + corpus/tokenization/packing reuse; prepared-cache verification/loading |
+| `nebius_cuda_pilot/train.py` | 1,200 s training loop, evaluation, checkpoint, result JSON |
+| `nebius_cuda_pilot/telemetry.py` | direct `/api/v1/runner` heartbeat/metrics/events/complete/fail client (`CENTURION_RUNNER_TOKEN`, `CENTURION_PORTAL_URL`) |
+| `nebius_cuda_pilot/artifacts.py` | large outputs under `CENTURION_ARTIFACT_PREFIX` (local mount, `file://`, `s3://`, or bucket+prefix env) |
+| `nebius_cuda_pilot/cli.py` | bounded entrypoint (`--phase preflight|prepare|train|all`, `--max-seconds`, `--max-updates`) |
+
+## Protocol kept faithful
+
+* **Model**: Gemma3_270M transformer/norm parameters **100,326,016**; tied
+  input/output table **129,283 × 640**; total **183,067,136** parameters.
+  Random FP32 master weights, seed 42, zero pretrained weights.
+* **Optimizer**: AdamW, lr **0.0003**, 5-update linear warmup then constant
+  (optax `linear_schedule(0, lr, 5)` + `constant_schedule`), global grad-norm
+  clip **1.0**, weight decay **0.01 masked to ndim > 1**, β=(0.9, 0.999),
+  ε=1e-8, BF16 compute.
+* **Training window**: one **1,200 s** timed attempt (no retry/restore),
+  initial batches **3×1024 / 1×2048**, 16 updates per dispatch, exact
+  3M-short / 1M-long token cycle boundary dispatch, minimum 5 updates.
+* **Delayed discovery**: starts after **1,000** updates (or earlier after a
+  recoverable OOM fallback), 16-update measurement windows, +1 candidates,
+  2% useful tokens/s acceptance, lock once, 85% memory admission, safety cap
+  32, **256-update** discovery budget, lock on <60 s remaining.
+* **Data**: frozen 256 MiB V4.10.1 expanded corpus, 16-language FineWiki
+  holdout + in-mix eval, native deepseek_v41 encoding once, exact byte
+  ownership, packed 1,024 and 2,048 contexts, fixed 1,024-context eval.
+* **Checkpoint**: one weights-only FP32 artifact, optimizer resume not
+  supported, no restore check.
+* **Telemetry**: runner API heartbeat thread, `loss`/`tokens_per_second`/
+  `gradient_norm` metrics, phase events, terminal `complete`/`fail`; a `409`
+  response (cancelled/terminal run) stops training and exits 130. The runner
+  token is never logged or written into outputs.
+
+## Container image
+
+Base (digest pinned in `Dockerfile`):
+`pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime@sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385`
+(CUDA 12.8, cuDNN 9, PyTorch 2.9.1, Python 3.12; supports Ada sm_89 and
+Blackwell sm_120). Dependency lock: `requirements.lock` (46 packages, all
+SHA-256 pinned). No JAX/JAXLIB/Flax/optax/gemma/google-colab packages.
+
+Local image: `nebius-cuda-pilot:phase0-local` (see **Evidence** for image ID /
+digest; push is human-gated by registry credentials).
+
+### Build (linux/amd64)
+
+```sh
+cd deploy/nebius/cuda-pilot
+docker buildx build --platform linux/amd64 \
+  -t nebius-cuda-pilot:phase0-local --load .
+```
+
+On this Mac the Docker config directory had to live under the writable
+workspace because `~/.docker` is sandbox-protected:
+
+```sh
+export DOCKER_CONFIG="$PWD/../../../.docker-config"
+export DOCKER_HOST=unix:///Users/ketsiledikobe/.docker/run/docker.sock
+ln -sf /Applications/Docker.app/Contents/Resources/cli-plugins/docker-buildx \
+  "$DOCKER_CONFIG/cli-plugins/docker-buildx"
+```
+
+### Approved registry push (human-gated)
+
+Nebius Container Registry: `registry-e05ga5wwkds4c0yceb`, project
+`project-e05xrakdln00g42fwqx8gs`, region uk-south2. Push path:
+`cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:<tag>`.
+
+```sh
+# human with IAM credentials (do not paste tokens into chat/logs)
+~/.nebius/bin/nebius registry configure-helper
+docker tag nebius-cuda-pilot:phase0-local \
+  cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-<sha>
+docker push cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-<sha>
+# digest for the job spec:
+docker image inspect --format '{{index .RepoDigests 0}}' \
+  cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-<sha>
+```
+
+If push is delayed, hand the image over as a tar:
+
+```sh
+docker save -o nebius-cuda-pilot-phase0.tar nebius-cuda-pilot:phase0-local
+```
+
+### Run (Serverless job / Devlab)
+
+Required environment (never bake into the image or logs):
+
+* `HF_TOKEN` — Hugging Face token with access to the gated Stack-smol corpus.
+* `CENTURION_PORTAL_URL`, `CENTURION_RUNNER_TOKEN` (`tr_...` run token) —
+  telemetry; optional but expected for live proof.
+* `CENTURION_ARTIFACT_PREFIX` — e.g. mounted bucket
+  `CENTURION_ARTIFACT_PREFIX=runs/<run_id>/<attempt_id>/` with the bucket
+  mounted at `/artifacts`; or
+  `CENTURION_ARTIFACT_BUCKET=centurion-training-phase0-artifacts`,
+  `CENTURION_ARTIFACT_ENDPOINT=https://storage.uk-south2.nebius.cloud`,
+  `CENTURION_ARTIFACT_PREFIX=runs/<run_id>/<attempt_id>/`, with
+  `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` from the per-run SecretStash
+  volume/env (path-style S3 default; override with
+  `CENTURION_ARTIFACT_ADDRESSING_STYLE`).
+
+Smoke (bounded, no claim of full protocol; prep + 8 updates):
+
+```sh
+docker run --rm --gpus all \
+  -e HF_TOKEN -e CENTURION_PORTAL_URL -e CENTURION_RUNNER_TOKEN \
+  -e CENTURION_ARTIFACT_BUCKET -e CENTURION_ARTIFACT_ENDPOINT \
+  -e CENTURION_ARTIFACT_PREFIX=runs/<run_id>/<attempt_id>/ \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  nebius-cuda-pilot:phase0-local \
+  --phase all --max-updates 8 --max-seconds 900
+```
+
+Faithful 1,200 s pilot:
+
+```sh
+nebius-cuda-pilot:phase0-local --phase all
+# or split phases (prepared corpus can be reused on a persistent /work volume):
+nebius-cuda-pilot:phase0-local --phase prepare
+nebius-cuda-pilot:phase0-local --phase train
+```
+
+`--phase preflight` runs `nvidia-smi` (if present), torch/CUDA/device
+inspection, HF/telemetry/artifact env-presence booleans, and asserts JAX was
+never imported; it never logs secret values. Bounded args: `--phase`,
+`--max-seconds` (0 < t <= 1200), `--max-updates` (>= 1). CPU training is
+refused unless `--allow-cpu` is combined with a bounded smoke budget.
+
+Artifacts written under the prefix: `training.jsonl`, `batch_checks.jsonl`,
+`weights.pt`, `result.full.json`, `result.json`, `batch_policy.json`,
+`context_transitions.json`, `training_memory.json`, `checkpoint_manifest.json`,
+`environment.json`, `config.json`, and phase/status/failure JSON. The local
+output directory holds only small `result.json`, `attempt_status.json`,
+`preflight.json`, `failure.json`, `timed_training.started.json` and markers.
+Nothing is written to Google Drive; no large output goes outside the artifact
+prefix.
+
+## Expected wall-clock and resource notes
+
+* Container base is ~4.4 GB compressed (pulled once; local build download is
+  the main build-time cost).
+* Corpus preparation downloads/streams the V4.10.1 source prefixes (256 MiB
+  final train text plus eval/holdouts), encodes once and packs both contexts:
+  expect roughly **10–25 minutes** on a job node with the pinned HF token and
+  network access (longer on cold HF caches / slow egress; Stack-smol terms
+  must be accepted by the HF account).
+* Training is fixed at **1,200 s** plus initial/final 1,024-context evaluation,
+  checkpoint save and upload: expect **~22–30 minutes** total training phase.
+  Full `--phase all` job wall-clock is therefore roughly **35–55 minutes**
+  (plus image pull and job scheduling) if preparation is not cached.
+* Host RAM: prepared arrays are held in NumPy (~2–4 GB per context; peak
+  ~7–10 GB during loading/shuffling). Disk for `/work`: ~8–12 GB free
+  recommended. GPU: model + optimizer state ~3 GB, full-vocab logits ~1–2 GB
+  fp32 per 3×1024 batch; a 48 GB RTX6000 profile has headroom and discovery
+  admission stops before the 85% budget. These are estimates to be replaced by
+  the live t4 job measurements.
+
+## Deviations from V4.10.1 (also recorded in `result.json`)
+
+1. **Backend**: torch/CUDA replaces JAX/Flax on TPU v5e-1. BF16 compute and
+   FP32 master weights are kept; Flax parameter/RNG bit-exactness and XLA
+   compiler memory analysis are not reproduced.
+2. **Initialisation**: random init uses PyTorch's CPU generator (seed 42,
+   normal std 0.01, norms 1.0); the Flax shared-backbone digest does not apply
+   across frameworks, so a CUDA-specific `initial_backbone_sha256` is recorded.
+3. **Discovery memory admission**: torch CUDA allocator high-water mark with
+   linear activation scaling and 10% margin under the same 85% budget replaces
+   XLA `memory_analysis`. Regime/2%/window/cap/budget/lock semantics unchanged.
+4. **Input staging**: training arrays stay in host NumPy and batches move to
+   GPU per update; token/byte/cursor accounting is identical.
+5. **Telemetry**: direct runner API from the container replaces the Colab
+   `telemetry.jsonl` spool polled by the portal. A 409 stops the run promptly.
+6. **Outputs**: artifact prefix replaces Google Drive; tokenizer asset is
+   fetched at the pinned HF revision and verified against the pinned SHA-256
+   instead of embedded base64.
+7. **Profiling**: no XProf diagnostic updates; `profiling_status` is
+   `unavailable_for_cuda`. The protocol engineering checks are retained.
+8. **N_CUDA_DEVICE**: the original `002_ONE_V5E` TPU check is replaced by
+   `002_ONE_CUDA_DEVICE` (exactly one visible CUDA device).
+
+## Evidence checklist (local, offline)
+
+* `python3 -m pytest tests/test_nebius_cuda_pilot.py -q` → **10 passed**
+  (protocol constants; no top-level JAX/Colab imports; phase/lr/bounded
+  dispatch; discovery state machine; runner telemetry with loopback server and
+  409 cancellation; artifact prefix writes; CLI bounds; torch model parameter
+  count 100,326,016 + 129,283×640 = 183,067,136; tiny BF16/FP32 forward,
+  backward, training step and evaluation).
+* `python3 tools/check_paths.py`, `tools/check_secrets.py`,
+  `tools/check_licenses.py` → passed (see task evidence).
+* `ruff check` / `ruff format --check` on the new test file → see evidence.
+* Image build / preflight / nvidia-smi / GPU smoke: see final task report;
+  GPU smoke requires a running RTX6000-a job (t4 after registry push) and is
+  **not** claimed as completed in this commit.
+
+## Local build status (this attempt) and remaining human/cloud gates
+
+* **Source branch**: `feature/nebius-phase0-cuda-pilot` off `origin/main`
+  (`3e293e9`), cloned into the writable portal workspace because the session
+  sandbox denies writes to `/Users/ketsiledikobe/Shinning-Tokens` (a worktree
+  inside the primary checkout could not be created). No primary checkout or
+  other branch was modified.
+* **Pinned base digest**:
+  `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime@sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385`
+  (linux/amd64, CUDA 12.8, cuDNN 9, PyTorch 2.9.1, Python 3.12).
+* **Dependency lock**: `requirements.lock` generated with
+  `uv pip compile requirements.txt --python-version 3.12 --python-platform x86_64-manylinux_2_28 --generate-hashes`
+  (46 packages, all `--hash` pinned; torch supplied by the base image).
+* **Local linux/amd64 build**: started with
+  `docker buildx build --platform linux/amd64 -t nebius-cuda-pilot:phase0-local --load .`
+  using a workspace `DOCKER_CONFIG` (because `~/.docker` is sandbox-protected).
+  The 4.4 GB `pytorch/pytorch` base layer downloads at about **0.5 MB/s** on
+  this host (~360 MB after ~11 min), so the image did **not** finish within
+  this work turn; no local image digest is claimed. Resume on a faster host or
+  build remotely with the same Dockerfile and pinned base digest. The
+  Dockerfile's build-time import check asserts no JAX/Flax/optax/gemma/Colab.
+* **Registry push**: human-gated (IAM credentials). Path:
+  `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:<tag>`; exact
+  commands above. Record the pushed digest with
+  `docker image inspect --format '{{index .RepoDigests 0}}' <tag>` and give it
+  to t4 for the job spec.
+* **GPU smoke / nvidia-smi**: **not yet run** — no GPU Devlab/job was running
+  at the time of this attempt and cloud/t4 will launch one after the image is
+  pushed and the captain approves the Tier B job create. Local preflight
+  (`python3 -m nebius_cuda_pilot --phase preflight`) shows host macOS/CPU,
+  `jax_installed=false`, `jax_imported=false`, `google_colab_installed=false`.
+  The t4 job should run `--phase preflight` (writes nvidia-smi + CUDA device)
+  and then `--phase all --max-updates 8 --max-seconds 900` under the
+  `runs/<run_id>/<attempt_id>/` artifact prefix.
+* **Local verification (run)**:
+  * `python3 -m pytest tests/test_nebius_cuda_pilot.py -q` → **10 passed**.
+  * `python3 tools/check_paths.py` → `ok: 57 baselined file(s), no new absolute paths`.
+  * `python3 tools/check_secrets.py` → `ok: no credential-shaped content in 1177 file(s)`.
+  * `python3 tools/check_licenses.py` → `ok` (existing license policy).
+  * `ruff` could not be executed in this sandbox: the uv-cached arm64 ruff
+    binary was killed (exit 137) and `uvx` could not complete a tool install
+    on the throttled network. The new test file follows the repo's existing
+    style; run `uv run ruff check tests/test_nebius_cuda_pilot.py` and
+    `ruff format --check` on a normal dev host before merge.

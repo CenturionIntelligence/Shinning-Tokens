@@ -15,6 +15,7 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -122,7 +123,7 @@ def test_delayed_batch_discovery_state_machine():
     def measure(mode: str, seconds: float) -> None:
         tokens = 3 * 1024 if mode == "short" else 1 * 2048
         for _ in range(16):
-            assert finder.observe(mode, {"updates": 1, "tokens": tokens}, seconds / 16) is (False if _ < 15 else True)
+            assert finder.observe(mode, {"updates": 1, "tokens": tokens}, seconds / 16) is (_ >= 15)
 
     measure("short", 1.0)
     check = finder.choose("short", {"step": 1000}, remaining_seconds=500.0, elapsed=10.0, memory_probe=probe)
@@ -167,24 +168,30 @@ def test_delayed_batch_discovery_state_machine():
 
     no_memory = schedule.BatchDiscovery(config)
     no_memory.observe("short", {"updates": 16, "tokens": 16 * 3 * 1024}, 1.0)
-    check = no_memory.choose("short", {"step": 1000}, remaining_seconds=500.0, elapsed=1.0,
-                             memory_probe=lambda mode, batch: {"device_capacity_bytes": None,
-                                                               "projected_next_peak_bytes": None})
+    check = no_memory.choose(
+        "short",
+        {"step": 1000},
+        remaining_seconds=500.0,
+        elapsed=1.0,
+        memory_probe=lambda mode, batch: {"device_capacity_bytes": None, "projected_next_peak_bytes": None},
+    )
     assert check["action"] == "lock"
 
 
 class _RunnerHandler(BaseHTTPRequestHandler):
-    calls = []
+    calls: ClassVar[list[dict]] = []
     status_code = 200
 
-    def do_POST(self):  # noqa: N802
+    def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
-        type(self).calls.append({
-            "path": self.path,
-            "authorization": self.headers.get("Authorization"),
-            "body": body,
-        })
+        type(self).calls.append(
+            {
+                "path": self.path,
+                "authorization": self.headers.get("Authorization"),
+                "body": body,
+            }
+        )
         payload = json.dumps({"ok": True, "status": "running"}).encode("utf-8")
         self.send_response(type(self).status_code)
         self.send_header("Content-Type", "application/json")
@@ -220,8 +227,12 @@ def test_runner_telemetry_client_paths_and_409_cancellation():
         client.flush_metrics()
         client.complete({"updates": 3, "final_loss": 1.25})
         paths = [call["path"] for call in _RunnerHandler.calls]
-        assert paths == ["/api/v1/runner/heartbeat", "/api/v1/runner/events",
-                         "/api/v1/runner/metrics", "/api/v1/runner/complete"]
+        assert paths == [
+            "/api/v1/runner/heartbeat",
+            "/api/v1/runner/events",
+            "/api/v1/runner/metrics",
+            "/api/v1/runner/complete",
+        ]
         assert all(call["authorization"] == "Bearer " + token for call in _RunnerHandler.calls)
         assert _RunnerHandler.calls[0]["body"]["status"] == "running"
         assert _RunnerHandler.calls[1]["body"] == {"kind": "phase", "message": "training started"}
@@ -287,8 +298,14 @@ def test_torch_gemma3_270m_parameter_count_and_tiny_forward():
     assert backbone + full_config.vocab_size * full_config.embed_dim == config_module.EXPECTED_TOTAL_PARAMETERS
     assert model_module.verify_native_protocol()["passed"] is True
     small_config = model_module.Gemma3Config(
-        vocab_size=128, embed_dim=64, hidden_dim=128, num_heads=2, head_dim=32,
-        num_kv_heads=1, num_layers=2, sliding_window=4,
+        vocab_size=128,
+        embed_dim=64,
+        hidden_dim=128,
+        num_heads=2,
+        head_dim=32,
+        num_kv_heads=1,
+        num_layers=2,
+        sliding_window=4,
     )
     model = model_module.Gemma3_270M(small_config, seed=1)
     summary = model.parameter_summary()
@@ -303,7 +320,7 @@ def test_torch_gemma3_270m_parameter_count_and_tiny_forward():
     assert tuple(logits.shape) == (2, 8, 128)
     loss = logits.float().logsumexp(-1).mean()
     loss.backward()
-    norm = torch.sqrt(sum((parameter.grad ** 2).sum() for parameter in model.parameters()))
+    norm = torch.sqrt(sum((parameter.grad**2).sum() for parameter in model.parameters()))
     assert torch.isfinite(norm)
     model.set_compute_dtype(torch.bfloat16)
     bf16_logits = model(tokens, positions, segment_ids)
@@ -318,8 +335,14 @@ def test_torch_training_step_and_evaluation_smoke(tmp_path):
     schedule_module = load("schedule")
     config = copy.deepcopy(load("config").PROTOCOL_CONFIG)
     small_config = model_module.Gemma3Config(
-        vocab_size=256, embed_dim=64, hidden_dim=128, num_heads=2, head_dim=32,
-        num_kv_heads=1, num_layers=2, sliding_window=4,
+        vocab_size=256,
+        embed_dim=64,
+        hidden_dim=128,
+        num_heads=2,
+        head_dim=32,
+        num_kv_heads=1,
+        num_layers=2,
+        sliding_window=4,
     )
     model = model_module.Gemma3_270M(small_config, seed=7)
     model.set_compute_dtype(torch.float32)
@@ -328,7 +351,9 @@ def test_torch_training_step_and_evaluation_smoke(tmp_path):
             {"params": [p for p in model.parameters() if p.ndim > 1], "weight_decay": config["weight_decay"]},
             {"params": [p for p in model.parameters() if p.ndim == 1], "weight_decay": 0.0},
         ],
-        lr=config["learning_rate"], betas=(0.9, 0.999), eps=1e-8,
+        lr=config["learning_rate"],
+        betas=(0.9, 0.999),
+        eps=1e-8,
     )
     rng = __import__("numpy").random.default_rng(3)
     rows = 6
@@ -343,8 +368,9 @@ def test_torch_training_step_and_evaluation_smoke(tmp_path):
         }
     }
     state = {"step": 0, "short_rows": 0, "long_rows": 0, "data_position": 0}
-    metrics = train_module.run_dispatch(model, optimizer, host, state, "short", 2, 2, length,
-                                        torch.device("cpu"), config, None)
+    metrics = train_module.run_dispatch(
+        model, optimizer, host, state, "short", 2, 2, length, torch.device("cpu"), config, None
+    )
     assert metrics["updates"] == 2
     assert metrics["finite"] is True
     assert metrics["tokens"] == 2 * 2 * length
@@ -365,12 +391,12 @@ def test_torch_training_step_and_evaluation_smoke(tmp_path):
             "language_ids": __import__("numpy").zeros((2, length), dtype="int32"),
             "domain_ids": __import__("numpy").zeros((2, length), dtype="int32"),
         }
-    tokenization = {"splits": {"in_mix": {"text_tokens": 2 * length},
-                               "wiki": {"text_tokens": 2 * length}}}
+    tokenization = {"splits": {"in_mix": {"text_tokens": 2 * length}, "wiki": {"text_tokens": 2 * length}}}
     manifest = {"original_bytes": {"in_mix": 2 * length, "wiki": 2 * length}}
     eval_config = {"sequence_length": length, "bpb_available": True, "scoring_text_form": "original"}
-    report = train_module.evaluate(model, eval_parts, torch.device("cpu"), tokenization,
-                                   manifest, eval_config, batch_size=1)
+    report = train_module.evaluate(
+        model, eval_parts, torch.device("cpu"), tokenization, manifest, eval_config, batch_size=1
+    )
     assert set(report) == {"in_mix", "wiki"}
     assert report["wiki"]["bpb_status"] == "available"
     assert report["wiki"]["original_utf8_bytes"] == 2 * length

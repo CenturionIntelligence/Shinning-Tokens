@@ -1,10 +1,11 @@
 # Direct runtime dependencies for the CUDA pilot, pinned to the V4.10.1
-# notebook lock where the package is shared (Python 3.12, manylinux x86_64).
-# The base image supplies torch==2.9.1+cu128 and CUDA 12.8/cuDNN 9.
+# notebook lock where the package is shared. The pinned base image supplies
+# Python 3.11, torch==2.9.1+cu128 and CUDA 12.8/cuDNN 9; numpy is held at
+# 2.4.6 because 2.5.x requires Python >=3.12.
 datasets==5.1.0
 huggingface-hub==2.2.0
 tokenizers==0.23.3
-numpy==2.5.4
+numpy==2.4.6
 pyarrow==26.0.0
 regex==2026.9.29
 requests==2.34.2

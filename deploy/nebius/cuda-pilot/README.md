@@ -18,7 +18,7 @@ are not installed in the image (the Dockerfile asserts this at build time).
 | Path | Purpose |
 |---|---|
 | `Dockerfile` | linux/amd64 image on `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime@sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385` |
-| `requirements.txt` / `requirements.lock` | direct pins from the V4.10.1 notebook lock + boto3; full transitive lock with hashes for Python 3.12 / x86_64-manylinux |
+| `requirements.txt` / `requirements.lock` | direct pins from the V4.10.1 notebook lock + boto3 (numpy 2.4.6 for Python 3.11); full transitive lock with hashes for Python 3.11 / x86_64-manylinux |
 | `nebius_cuda_pilot/model.py` | torch Gemma3_270M: 18 layers, width 640, hidden 2048, 4 query / 1 KV heads, head_dim 256, QK-norm, 5 local(512)/1 global RoPE, tied embedding, GELU-tanh gated MLP, BF16 compute / FP32 master weights |
 | `nebius_cuda_pilot/schedule.py` | V4.10.1 3M-short/1M-long cycle, lr warmup, bounded dispatch, delayed batch discovery and OOM fallback |
 | `nebius_cuda_pilot/data_prep.py` | pinned tokenizer asset + corpus/tokenization/packing reuse; prepared-cache verification/loading |
@@ -57,7 +57,7 @@ are not installed in the image (the Dockerfile asserts this at build time).
 
 Base (digest pinned in `Dockerfile`):
 `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime@sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385`
-(CUDA 12.8, cuDNN 9, PyTorch 2.9.1, Python 3.12; supports Ada sm_89 and
+(CUDA 12.8, cuDNN 9, PyTorch 2.9.1, Python 3.11; supports Ada sm_89 and
 Blackwell sm_120). Dependency lock: `requirements.lock` (46 packages, all
 SHA-256 pinned). No JAX/JAXLIB/Flax/optax/gemma/google-colab packages.
 
@@ -198,6 +198,10 @@ prefix.
    instead of embedded base64.
 7. **Profiling**: no XProf diagnostic updates; `profiling_status` is
    `unavailable_for_cuda`. The protocol engineering checks are retained.
+8. **Dependencies**: the pinned PyTorch base image supplies Python 3.11, so
+   `requirements.lock` is resolved for Python 3.11 and `numpy` is held at
+   `2.4.6` (2.5.x requires Python >=3.12). The other direct pins match the
+   V4.10.1 notebook lock.
 8. **N_CUDA_DEVICE**: the original `002_ONE_V5E` TPU check is replaced by
    `002_ONE_CUDA_DEVICE` (exactly one visible CUDA device).
 
@@ -226,9 +230,9 @@ prefix.
   or other branch was modified.
 * **Pinned base digest**:
   `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime@sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385`
-  (linux/amd64, CUDA 12.8, cuDNN 9, PyTorch 2.9.1, Python 3.12).
+  (linux/amd64, CUDA 12.8, cuDNN 9, PyTorch 2.9.1, Python 3.11).
 * **Dependency lock**: `requirements.lock` generated with
-  `uv pip compile requirements.txt --python-version 3.12 --python-platform x86_64-manylinux_2_28 --generate-hashes`
+  `uv pip compile requirements.txt --python-version 3.11 --python-platform x86_64-manylinux_2_28 --generate-hashes`
   (46 packages, all `--hash` pinned; torch supplied by the base image).
 * **Local linux/amd64 build**: started with
   `docker buildx build --platform linux/amd64 -t nebius-cuda-pilot:phase0-local --load .`

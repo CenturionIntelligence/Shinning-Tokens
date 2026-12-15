@@ -61,7 +61,7 @@ Base (digest pinned in `Dockerfile`):
 Blackwell sm_120). Dependency lock: `requirements.lock` (46 packages, all
 SHA-256 pinned). No JAX/JAXLIB/Flax/optax/gemma/google-colab packages.
 
-Current image (use this one; push is human-gated):
+Current image (use this one; pushed and confirmed from the registry 2026-12-15):
 
 * Tag: `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`
 * Local tag: `nebius-cuda-pilot:phase0-2-local`
@@ -73,12 +73,15 @@ Current image (use this one; push is human-gated):
 * In-container preflight verification (amd64 emulation, no GPU): exit 0, no
   `ModuleNotFoundError`; `jax_installed=false`, `jax_imported=false`,
   `google_colab_installed=false`; torch `2.9.1+cu128`, CUDA 12.8, Python 3.11.14
-* Push command: `~/.nebius/bin/nebius registry configure-helper`,
+* Registry confirmation (read-only, by cloud): artifact
+  `artifact-e05jghnvnsvbpjcp7z`, name `e05ga5wwkds4c0yceb/cuda-pilot`, tag
+  `phase0-2`, digest `sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8`,
+  status ACTIVE, size 4,592,074,854 bytes, created 2026-12-15T04:28:15.903Z
+* Push command (already executed by the human):
+  `~/.nebius/bin/nebius registry configure-helper`,
   `docker tag nebius-cuda-pilot:phase0-2-local cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`,
   `docker push cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`;
   verify with `docker image inspect --format '{{index .RepoDigests 0}}'`.
-  **Push is pending user/captain execution; the digest above is the local
-  build's OCI index digest and should match the registry RepoDigest.**
 
 Superseded image (do **not** use):
 
@@ -290,9 +293,12 @@ prefix.
   The rebuilt image from main `f2cdaaf` is
   `sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8`
   (local tag `nebius-cuda-pilot:phase0-2-local`, target tag `phase0-2`) and
-  its container preflight ran cleanly on amd64 emulation. Push of `phase0-2`
-  is human-gated and still pending user/captain execution; use `phase0-2`,
-  never `phase0`, for the next t4 job.
+  its container preflight ran cleanly on amd64 emulation. The human push of
+  `phase0-2` completed and cloud verified the registry artifact read-only
+  (`artifact-e05jghnvnsvbpjcp7z`, digest `e4ca01cf...`, ACTIVE, created
+  2026-12-15T04:28:15.903Z); the new eu-south1 pilot job command with that
+  digest passed validation. Use `phase0-2`, never `phase0`, for the next t4
+  job.
 * **GPU smoke / nvidia-smi**: **not run in t3** — no GPU Devlab/job was
   running while the image was built (build-time and local checks are CPU/host
   only). The t4 live proof job (pending user Tier B confirmation) runs

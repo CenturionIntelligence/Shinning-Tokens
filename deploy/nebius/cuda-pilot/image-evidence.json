@@ -1,6 +1,6 @@
 {
   "schema": "nebius-phase0-cuda-pilot-image-evidence-2",
-  "recorded_at_utc": "2026-12-15T04:35:00Z",
+  "recorded_at_utc": "2026-12-15T05:05:00Z",
   "pilot": "deepseek_v41",
   "protocol": {
     "training_seconds": 1200.0,
@@ -31,7 +31,7 @@
     "platform": "linux/amd64",
     "local_size_bytes": 4592071232,
     "built_from_commit": "f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01",
-    "push_status": "built locally; human-gated push pending user/captain (`docker push cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`)",
+    "push_status": "pushed and confirmed from registry read-only by cloud on 2026-12-15",
     "container_preflight": {
       "exit_code": 0,
       "command": "docker run --rm nebius-cuda-pilot:phase0-2-local --phase preflight --work-dir /tmp/pf --output-dir /tmp/pf/out",
@@ -43,7 +43,13 @@
       "torch_cuda_version": "12.8",
       "cudnn_version": 91002,
       "python": "3.11.14"
-    }
+    },
+    "registry_artifact_id": "artifact-e05jghnvnsvbpjcp7z",
+    "registry_status": "ACTIVE",
+    "registry_size_bytes": 4592074854,
+    "registry_created_at_utc": "2026-12-15T04:28:15.903Z",
+    "registry_digest": "sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8",
+    "push_confirmation": "read-only registry list by cloud; eu-south1 pilot job dry-run validation succeeded"
   },
   "superseded_images": [
     {
@@ -105,12 +111,11 @@
     "ci": "PR #32, #33, #34, #35 CI green before merge",
     "build_import_check": "CUDA pilot import check passed; no JAX/Flax/Colab",
     "container_preflight": "phase0-2 image preflight exit 0 with jax_installed=false, google_colab_installed=false",
-    "gpu_smoke": "not run in t3; t4 live job runs preflight/nvidia-smi and bounded 8-update smoke after the phase0-2 image is pushed and Tier B is approved"
+    "gpu_smoke": "not run in t3; t4 live job runs preflight/nvidia-smi and bounded 8-update smoke after Tier B approval; new eu-south1 job command with digest e4ca01cf... passed dry-run validation"
   },
   "blockers": [
-    "Push of phase0-2 digest e4ca01cf... is human-gated and pending user/captain execution.",
     "GPU smoke/nvidia-smi awaits t4 Serverless job (Tier B user confirmation and per-run SecretStash/run IDs).",
-    "Artifact bucket PutObject standard-quota issue is separate and handled by cloud/captain."
+    "Artifact bucket PutObject is fixed (bucket ENHANCED_THROUGHPUT rv3, artifact quota applied); verify uploads on the live job."
   ],
   "deviations_ref": "README.md (Deviations from V4.10.1)"
 }

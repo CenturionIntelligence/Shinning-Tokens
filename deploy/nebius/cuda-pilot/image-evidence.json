@@ -1,6 +1,6 @@
 {
-  "schema": "nebius-phase0-cuda-pilot-image-evidence-2",
-  "recorded_at_utc": "2026-12-15T05:05:00Z",
+  "schema": "nebius-phase0-cuda-pilot-image-evidence-3",
+  "recorded_at_utc": "2026-12-15T05:55:00Z",
   "pilot": "deepseek_v41",
   "protocol": {
     "training_seconds": 1200.0,
@@ -24,17 +24,21 @@
     "tokenizer_sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b"
   },
   "current_image": {
-    "tag": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2",
-    "local_tag": "nebius-cuda-pilot:phase0-2-local",
-    "local_image_id": "sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8",
-    "oci_index_digest": "sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8",
+    "tag": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-3",
+    "local_tag": "nebius-cuda-pilot:phase0-3-local",
+    "local_image_id": "sha256:bcecf8825abec9d58915177520a1003fb1bd127edbf5e7047cb90f3dbb8d4366",
+    "oci_index_digest": "sha256:bcecf8825abec9d58915177520a1003fb1bd127edbf5e7047cb90f3dbb8d4366",
     "platform": "linux/amd64",
-    "local_size_bytes": 4592071232,
-    "built_from_commit": "f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01",
-    "push_status": "pushed and confirmed from registry read-only by cloud on 2026-12-15",
-    "container_preflight": {
-      "exit_code": 0,
-      "command": "docker run --rm nebius-cuda-pilot:phase0-2-local --phase preflight --work-dir /tmp/pf --output-dir /tmp/pf/out",
+    "local_size_bytes": 4592072584,
+    "built_from_commit": "7ad1f68a51e4d1d529861eaf16bf42dbf01ffe1d",
+    "push_status": "built locally; human-gated push pending user/captain (`docker push cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-3`)",
+    "container_checks": {
+      "pipeline_package_versions": {
+        "sentencepiece": null,
+        "tiktoken": null,
+        "tokenizers": "0.23.3"
+      },
+      "preflight_exit_code": 0,
       "module_not_found": false,
       "jax_installed": false,
       "jax_imported": false,
@@ -43,23 +47,26 @@
       "torch_cuda_version": "12.8",
       "cudnn_version": 91002,
       "python": "3.11.14"
-    },
-    "registry_artifact_id": "artifact-e05jghnvnsvbpjcp7z",
-    "registry_status": "ACTIVE",
-    "registry_size_bytes": 4592074854,
-    "registry_created_at_utc": "2026-12-15T04:28:15.903Z",
-    "registry_digest": "sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8",
-    "push_confirmation": "read-only registry list by cloud; eu-south1 pilot job dry-run validation succeeded"
+    }
   },
   "superseded_images": [
+    {
+      "tag": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2",
+      "oci_index_digest": "sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8",
+      "size_bytes": 4592074854,
+      "registry_artifact_id": "artifact-e05jghnvnsvbpjcp7z",
+      "registry_status": "ACTIVE",
+      "built_from_commit": "f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01",
+      "reason": "Preflight passed live on RTX PRO 6000 Blackwell and artifacts/heartbeat worked, but prepare failed with PackageNotFoundError for tiktoken from prepare_tokenizer metadata. Fixed by PR #38; do not use."
+    },
     {
       "tag": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0",
       "oci_index_digest": "sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541",
       "size_bytes": 4592073780,
-      "built_from_commit": "6a4c892",
       "registry_artifact_id": "artifact-e05hae50pmpwq4wkz0",
       "registry_status": "ACTIVE",
-      "reason": "Failed live t4 preflight: ModuleNotFoundError: No module named 'google' from importlib.util.find_spec('google.colab') with no google parent namespace. Fixed by PR #35; do not use."
+      "built_from_commit": "6a4c892",
+      "reason": "Failed live t4 preflight: ModuleNotFoundError: No module named google from importlib.util.find_spec(google.colab). Fixed by PR #35; do not use."
     }
   ],
   "source": {
@@ -68,7 +75,10 @@
     "pr_32_merge_main": "2d996fad418537b2538bce53f1891a484b181612",
     "pr_33_merge_main": "110840008d785ff72c2e19a79b85beab28d40342",
     "pr_34_merge_main": "4c09365fd78cef0b2abca212f9a33ab2ae7f1433",
-    "pr_35_merge_main": "f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01"
+    "pr_35_merge_main": "f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01",
+    "pr_36_merge_main": "eafb7d086f4a79b4309b5285191b17d108307b86",
+    "pr_37_merge_main": "cd0877b7c6cecb68ef085c5e5d542e79e92aff1a",
+    "pr_38_merge_main": "7ad1f68a51e4d1d529861eaf16bf42dbf01ffe1d"
   },
   "runtime": {
     "base_image": "pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime",
@@ -102,7 +112,7 @@
     "seed": 42
   },
   "verification": {
-    "local_pytest": "11 passed (tests/test_nebius_cuda_pilot.py; includes absent-google preflight regression)",
+    "local_pytest": "12 passed (tests/test_nebius_cuda_pilot.py; includes absent-google preflight and absent-tiktoken/sentencepiece metadata regressions)",
     "repo_checks": [
       "tools/check_paths.py passed",
       "tools/check_secrets.py passed",
@@ -111,11 +121,15 @@
     "ci": "PR #32, #33, #34, #35 CI green before merge",
     "build_import_check": "CUDA pilot import check passed; no JAX/Flax/Colab",
     "container_preflight": "phase0-2 image preflight exit 0 with jax_installed=false, google_colab_installed=false",
-    "gpu_smoke": "not run in t3; t4 live job runs preflight/nvidia-smi and bounded 8-update smoke after Tier B approval; new eu-south1 job command with digest e4ca01cf... passed dry-run validation"
+    "gpu_smoke": "not run in t3; t4 live job runs preflight/nvidia-smi and bounded 8-update smoke after Tier B approval; new eu-south1 job command with digest e4ca01cf... passed dry-run validation",
+    "live_t4": {
+      "phase0-2": "preflight passed on CUDA RTX PRO 6000 Blackwell (torch 2.9.1+cu128, jax/google_colab absent, heartbeat reached Centurion, artifacts uploaded); prepare failed 2026-12-15T04:38:51Z on trn_257235d5f67fdb27db3eb4ad133f044a/attempt1 with PackageNotFoundError tiktoken",
+      "phase0-3": "built and in-container verified; push pending"
+    }
   },
   "blockers": [
-    "GPU smoke/nvidia-smi awaits t4 Serverless job (Tier B user confirmation and per-run SecretStash/run IDs).",
-    "Artifact bucket PutObject is fixed (bucket ENHANCED_THROUGHPUT rv3, artifact quota applied); verify uploads on the live job."
+    "Push of phase0-3 digest bcecf882... is human-gated and pending user/captain execution.",
+    "Live pilot rerun after phase0-3 push and Tier B approval (previous run trn_257235... failed at prepare with 0 metrics; artifacts bucket now works)."
   ],
   "deviations_ref": "README.md (Deviations from V4.10.1)"
 }

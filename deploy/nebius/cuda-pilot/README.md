@@ -61,16 +61,35 @@ Base (digest pinned in `Dockerfile`):
 Blackwell sm_120). Dependency lock: `requirements.lock` (46 packages, all
 SHA-256 pinned). No JAX/JAXLIB/Flax/optax/gemma/google-colab packages.
 
-Published image (built and pushed 2026-12-14, confirmed from the registry):
+Current image (use this one; push is human-gated):
 
-* Tag: `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0`
-* OCI image index digest: `sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541`
-* Size: 4,592,073,780 bytes (~4.59 GB), linux/amd64, registry artifact
-  `artifact-e05hae50pmpwq4wkz0` (ACTIVE, created 2026-12-14T20:23:13Z)
-* Local image: `nebius-cuda-pilot:phase0-local`, image ID
-  `sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541`
-* Built from commit `6a4c892`; fixes merged to main via PR #33
-  (`110840008d785ff72c2e19a79b85beab28d40342`)
+* Tag: `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`
+* Local tag: `nebius-cuda-pilot:phase0-2-local`
+* Local image ID / OCI image index digest:
+  `sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8`
+* Size: 4,592,071,232 bytes (~4.59 GB), linux/amd64
+* Built from Shinning-Tokens main
+  `f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01` (PR #35 preflight fix)
+* In-container preflight verification (amd64 emulation, no GPU): exit 0, no
+  `ModuleNotFoundError`; `jax_installed=false`, `jax_imported=false`,
+  `google_colab_installed=false`; torch `2.9.1+cu128`, CUDA 12.8, Python 3.11.14
+* Push command: `~/.nebius/bin/nebius registry configure-helper`,
+  `docker tag nebius-cuda-pilot:phase0-2-local cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`,
+  `docker push cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`;
+  verify with `docker image inspect --format '{{index .RepoDigests 0}}'`.
+  **Push is pending user/captain execution; the digest above is the local
+  build's OCI index digest and should match the registry RepoDigest.**
+
+Superseded image (do **not** use):
+
+* Tag `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0`, OCI
+  image index digest
+  `sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541`,
+  4,592,073,780 bytes, artifact `artifact-e05hae50pmpwq4wkz0` (ACTIVE).
+  Built from `6a4c892` (PR #33 `1108400`). This image **failed live t4
+  preflight** with `ModuleNotFoundError: No module named 'google'` because
+  `importlib.util.find_spec("google.colab")` raises when the `google` parent
+  namespace is absent. Fixed by PR #35.
 * Machine-readable evidence: `image-evidence.json`
 
 ### Build (linux/amd64)
@@ -248,25 +267,32 @@ prefix.
   (46 packages, all `--hash` pinned; torch supplied by the base image). The
   pinned base runs Python 3.11, so `numpy` is held at `2.4.6` (2.5.x requires
   Python >=3.12); the other direct pins match the V4.10.1 notebook lock.
-* **Image build**: `docker buildx build --platform linux/amd64 -t nebius-cuda-pilot:phase0-local --load .`
-  completed on the second attempt after the base layers were cached. The build
-  log records every layer cached through the lock install, then
-  `CUDA pilot import check passed; no JAX/Flax/Colab` and successful image
-  export. The first attempt at low bandwidth (4.4 GB base at ~0.5 MB/s) was
-  stopped at ~10% and resumed later; the first full build then failed at the
-  pip layer because the base is Python 3.11 while the lock had been compiled
-  for 3.12 (`numpy==2.5.4`). PR #33 regenerated the lock for Python 3.11 and
-  made the build-time `find_spec("google.colab")` check tolerate an absent
-  `google` parent package; its CI passed and the rebuilt image successfully
-  installed all 46 hashed packages and passed the import check.
-* **Registry push**: human-gated IAM credentials;
-  `~/.nebius/bin/nebius registry configure-helper`, tag
-  `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0`, push;
-  the push was confirmed by a read-only registry list (tag `phase0`, OCI
-  image index digest
-  `sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541`,
-  size 4,592,073,780 bytes, artifact `artifact-e05hae50pmpwq4wkz0`, created
-  2026-12-14T20:23:13Z).
+* **Image build/push (phase0)**: `docker buildx build --platform linux/amd64 -t nebius-cuda-pilot:phase0-local --load .`
+  completed on the second attempt after the base layers were cached. The first
+  attempt at low bandwidth (4.4 GB base at ~0.5 MB/s) was stopped at ~10%;
+  the first full build then failed at the pip layer because the base is
+  Python 3.11 while the lock had been compiled for 3.12 (`numpy==2.5.4`).
+  PR #33 regenerated the lock for Python 3.11 and made the build-time
+  `find_spec("google.colab")` check tolerate an absent `google` parent; its
+  CI passed and the rebuilt image installed all 46 hashed packages and passed
+  the import check. Human push of tag `phase0` was confirmed by a read-only
+  registry list at digest `e64bd41d...` (artifact
+  `artifact-e05hae50pmpwq4wkz0`).
+* **Live t4 preflight failure and fix**: the pushed `phase0` image failed
+  immediately at `--phase preflight` with `ModuleNotFoundError: No module
+  named 'google'` on `importlib.util.find_spec("google.colab")` (a dotted
+  lookup raises when the parent package is absent). PR #35
+  (`f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01`) added `module_available()` in
+  `preflight.py` catching `ModuleNotFoundError`/`ValueError`, used it for
+  both `jax` and `google.colab`, added a regression test for absent
+  google/jax parents and a `__spec__ = None` module, and audited the entrypath
+  for other dotted lookups (none). CI was green; local pytest is 11 passed.
+  The rebuilt image from main `f2cdaaf` is
+  `sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8`
+  (local tag `nebius-cuda-pilot:phase0-2-local`, target tag `phase0-2`) and
+  its container preflight ran cleanly on amd64 emulation. Push of `phase0-2`
+  is human-gated and still pending user/captain execution; use `phase0-2`,
+  never `phase0`, for the next t4 job.
 * **GPU smoke / nvidia-smi**: **not run in t3** — no GPU Devlab/job was
   running while the image was built (build-time and local checks are CPU/host
   only). The t4 live proof job (pending user Tier B confirmation) runs

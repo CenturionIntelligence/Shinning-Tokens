@@ -1,0 +1,84 @@
+{
+  "schema": "nebius-phase0-cuda-pilot-image-evidence-1",
+  "recorded_at_utc": "2026-12-15T02:41:40Z",
+  "pilot": "deepseek_v41",
+  "protocol": "V4.10.1",
+  "image": {
+    "tag": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0",
+    "oci_index_digest": "sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541",
+    "local_image_id": "sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541",
+    "local_tag": "nebius-cuda-pilot:phase0-local",
+    "platform": "linux/amd64",
+    "size_bytes": 4592073780,
+    "registry_id": "registry-e05ga5wwkds4c0yceb",
+    "registry_path": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0",
+    "registry_artifact_id": "artifact-e05hae50pmpwq4wkz0",
+    "registry_status": "ACTIVE",
+    "registry_created_at_utc": "2026-12-14T20:23:13Z",
+    "push_confirmation": "read-only registry list by captain"
+  },
+  "source": {
+    "repo": "https://github.com/CenturionIntelligence/Shinning-Tokens",
+    "path": "deploy/nebius/cuda-pilot",
+    "built_from_commit": "6a4c892",
+    "pr_32_merge_main": "2d996fad418537b2538bce53f1891a484b181612",
+    "pr_33_merge_main": "110840008d785ff72c2e19a79b85beab28d40342"
+  },
+  "runtime": {
+    "base_image": "pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime",
+    "base_digest": "sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385",
+    "cuda": "12.8",
+    "cudnn": "9",
+    "torch": "2.9.1",
+    "python": "3.11",
+    "dependency_lock": "requirements.lock",
+    "dependency_count": 46,
+    "jax_installed": false,
+    "flax_installed": false,
+    "optax_installed": false,
+    "gemma_installed": false,
+    "google_colab_installed": false,
+    "build_import_check": "CUDA pilot import check passed; no JAX/Flax/Colab"
+  },
+  "model": {
+    "backbone": "Gemma3_270M",
+    "transformer_and_norm_parameters": 100326016,
+    "model_rows": 129283,
+    "hidden_size": 640,
+    "total_parameters": 183067136,
+    "compute_dtype": "bfloat16",
+    "master_weight_dtype": "float32",
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "warmup_updates": 5,
+    "weight_decay": 0.01,
+    "gradient_clip": 1.0,
+    "seed": 42
+  },
+  "protocol": {
+    "training_seconds": 1200.0,
+    "initial_batches": {"short": 3, "long": 1},
+    "sequence_lengths": [1024, 2048],
+    "updates_per_dispatch": 16,
+    "discovery_start_after_updates": 1000,
+    "discovery_window_updates": 16,
+    "discovery_max_updates": 256,
+    "safety_batch_cap": 32,
+    "memory_budget_fraction": 0.85,
+    "short_phase_tokens": 3000000,
+    "long_phase_tokens": 1000000,
+    "tokenizer_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+    "tokenizer_sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b"
+  },
+  "verification": {
+    "local_pytest": "10 passed (tests/test_nebius_cuda_pilot.py)",
+    "repo_checks": ["tools/check_paths.py passed", "tools/check_secrets.py passed", "tools/check_licenses.py passed"],
+    "ci": "PR #32 and PR #33 CI green before merge",
+    "gpu_smoke": "not run in t3; t4 live job runs preflight/nvidia-smi and bounded 8-update smoke after image push"
+  },
+  "blockers": [
+    "GPU smoke/nvidia-smi awaits t4 Serverless job (Tier B user confirmation and per-run SecretStash/run IDs).",
+    "Local host Docker Hub throughput was ~0.5 MB/s for the 4.4 GB base; build completed after layers were cached."
+  ],
+  "deviations_ref": "README.md (Deviations from V4.10.1)"
+}

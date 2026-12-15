@@ -61,8 +61,17 @@ Base (digest pinned in `Dockerfile`):
 Blackwell sm_120). Dependency lock: `requirements.lock` (46 packages, all
 SHA-256 pinned). No JAX/JAXLIB/Flax/optax/gemma/google-colab packages.
 
-Local image: `nebius-cuda-pilot:phase0-local` (see **Evidence** for image ID /
-digest; push is human-gated by registry credentials).
+Published image (built and pushed 2026-12-14, confirmed from the registry):
+
+* Tag: `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0`
+* OCI image index digest: `sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541`
+* Size: 4,592,073,780 bytes (~4.59 GB), linux/amd64, registry artifact
+  `artifact-e05hae50pmpwq4wkz0` (ACTIVE, created 2026-12-14T20:23:13Z)
+* Local image: `nebius-cuda-pilot:phase0-local`, image ID
+  `sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541`
+* Built from commit `6a4c892`; fixes merged to main via PR #33
+  (`110840008d785ff72c2e19a79b85beab28d40342`)
+* Machine-readable evidence: `image-evidence.json`
 
 ### Build (linux/amd64)
 
@@ -202,7 +211,7 @@ prefix.
    `requirements.lock` is resolved for Python 3.11 and `numpy` is held at
    `2.4.6` (2.5.x requires Python >=3.12). The other direct pins match the
    V4.10.1 notebook lock.
-8. **N_CUDA_DEVICE**: the original `002_ONE_V5E` TPU check is replaced by
+9. **N_CUDA_DEVICE**: the original `002_ONE_V5E` TPU check is replaced by
    `002_ONE_CUDA_DEVICE` (exactly one visible CUDA device).
 
 ## Evidence checklist (local, offline)
@@ -216,54 +225,61 @@ prefix.
 * `python3 tools/check_paths.py`, `tools/check_secrets.py`,
   `tools/check_licenses.py` → passed (see task evidence).
 * `ruff check` / `ruff format --check` on the new test file → see evidence.
-* Image build / preflight / nvidia-smi / GPU smoke: see final task report;
-  GPU smoke requires a running RTX6000-a job (t4 after registry push) and is
-  **not** claimed as completed in this commit.
+* Image build/push evidence: `image-evidence.json` and the section below
+  (linux/amd64 build succeeded, import check passed, pushed tag `phase0`
+  confirmed at digest `sha256:e64bd41d...`).
+* GPU `nvidia-smi`/smoke: **not run in t3**; the t4 live job runs
+  `--phase preflight` and a bounded 8-update smoke on RTX6000-a after the
+  Tier B confirmation and per-run SecretStash/run IDs are supplied.
 
-## Local build status (this attempt) and remaining human/cloud gates
+## Build/push evidence and remaining gates
 
 * **Source branch**: `feature/nebius-phase0-cuda-pilot` off `origin/main`
-  (`3e293e9`), pushed to `CenturionIntelligence/Shinning-Tokens`; cloned into
-  the writable portal workspace because the session
-  sandbox denies writes outside the workspace (the primary checkout under the
-  user's home directory could not be used for new files). No primary checkout
-  or other branch was modified.
+  (`3e293e9`), PR #32 squashed to main as `2d996fa`; follow-up fix PR #33
+  squashed to main as `110840008d785ff72c2e19a79b85beab28d40342`. Work was
+  done in a clone under the portal workspace because the session sandbox
+  denies writes outside the workspace; the primary Shinning-Tokens checkout
+  and unrelated branches were not modified.
 * **Pinned base digest**:
   `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime@sha256:7b324d212a4450795b49edba9949b7cdc72429148a64e974334bfe5774d51385`
   (linux/amd64, CUDA 12.8, cuDNN 9, PyTorch 2.9.1, Python 3.11).
 * **Dependency lock**: `requirements.lock` generated with
   `uv pip compile requirements.txt --python-version 3.11 --python-platform x86_64-manylinux_2_28 --generate-hashes`
-  (46 packages, all `--hash` pinned; torch supplied by the base image).
-* **Local linux/amd64 build**: started with
-  `docker buildx build --platform linux/amd64 -t nebius-cuda-pilot:phase0-local --load .`
-  using a workspace `DOCKER_CONFIG` (because `~/.docker` is sandbox-protected).
-  The 4.4 GB `pytorch/pytorch` base layer was measured at about **0.5 MB/s**
-  aggregate on this host (~470 MB after ~13 min, ~10%; six parallel range
-  requests share the same ~0.45 MB/s cap), so the build was stopped and the
-  image did **not** finish within this work turn; no local image digest is
-  claimed. Resume on a faster host or build remotely with the same Dockerfile
-  and pinned base digest. The
-  Dockerfile's build-time import check asserts no JAX/Flax/optax/gemma/Colab.
-* **Registry push**: human-gated (IAM credentials). Path:
-  `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:<tag>`; exact
-  commands above. Record the pushed digest with
-  `docker image inspect --format '{{index .RepoDigests 0}}' <tag>` and give it
-  to t4 for the job spec.
-* **GPU smoke / nvidia-smi**: **not yet run** — no GPU Devlab/job was running
-  at the time of this attempt and cloud/t4 will launch one after the image is
-  pushed and the captain approves the Tier B job create. Local preflight
-  (`python3 -m nebius_cuda_pilot --phase preflight`) shows host macOS/CPU,
+  (46 packages, all `--hash` pinned; torch supplied by the base image). The
+  pinned base runs Python 3.11, so `numpy` is held at `2.4.6` (2.5.x requires
+  Python >=3.12); the other direct pins match the V4.10.1 notebook lock.
+* **Image build**: `docker buildx build --platform linux/amd64 -t nebius-cuda-pilot:phase0-local --load .`
+  completed on the second attempt after the base layers were cached. The build
+  log records every layer cached through the lock install, then
+  `CUDA pilot import check passed; no JAX/Flax/Colab` and successful image
+  export. The first attempt at low bandwidth (4.4 GB base at ~0.5 MB/s) was
+  stopped at ~10% and resumed later; the first full build then failed at the
+  pip layer because the base is Python 3.11 while the lock had been compiled
+  for 3.12 (`numpy==2.5.4`). PR #33 regenerated the lock for Python 3.11 and
+  made the build-time `find_spec("google.colab")` check tolerate an absent
+  `google` parent package; its CI passed and the rebuilt image successfully
+  installed all 46 hashed packages and passed the import check.
+* **Registry push**: human-gated IAM credentials;
+  `~/.nebius/bin/nebius registry configure-helper`, tag
+  `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0`, push;
+  the push was confirmed by a read-only registry list (tag `phase0`, OCI
+  image index digest
+  `sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541`,
+  size 4,592,073,780 bytes, artifact `artifact-e05hae50pmpwq4wkz0`, created
+  2026-12-14T20:23:13Z).
+* **GPU smoke / nvidia-smi**: **not run in t3** — no GPU Devlab/job was
+  running while the image was built (build-time and local checks are CPU/host
+  only). The t4 live proof job (pending user Tier B confirmation) runs
+  `--phase preflight` to capture `nvidia-smi` and CUDA device facts and then
+  `--phase all --max-updates 8 --max-seconds 900` under the
+  `runs/<run_id>/<attempt_id>/` artifact prefix. Local host preflight shows
   `jax_installed=false`, `jax_imported=false`, `google_colab_installed=false`.
-  The t4 job should run `--phase preflight` (writes nvidia-smi + CUDA device)
-  and then `--phase all --max-updates 8 --max-seconds 900` under the
-  `runs/<run_id>/<attempt_id>/` artifact prefix.
 * **Local verification (run)**:
   * `python3 -m pytest tests/test_nebius_cuda_pilot.py -q` → **10 passed**.
   * `python3 tools/check_paths.py` → `ok: 57 baselined file(s), no new absolute paths`.
   * `python3 tools/check_secrets.py` → `ok: no credential-shaped content in 1177 file(s)`.
   * `python3 tools/check_licenses.py` → `ok` (existing license policy).
-  * `ruff` could not be executed in this sandbox: the uv-cached arm64 ruff
-    binary was killed (exit 137) and `uvx` could not complete a tool install
-    on the throttled network. The new test file follows the repo's existing
-    style; run `uv run ruff check tests/test_nebius_cuda_pilot.py` and
-    `ruff format --check` on a normal dev host before merge.
+  * `ruff` could not execute in this sandbox (the uv-cached arm64 ruff binary
+    was killed with exit 137 and `uvx` could not complete a tool install on
+    the throttled network); PR #32/#33 CI ran the repo lint/test checks green
+    before merge.

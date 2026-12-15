@@ -1,28 +1,68 @@
 {
-  "schema": "nebius-phase0-cuda-pilot-image-evidence-1",
-  "recorded_at_utc": "2026-12-15T02:41:40Z",
+  "schema": "nebius-phase0-cuda-pilot-image-evidence-2",
+  "recorded_at_utc": "2026-12-15T04:35:00Z",
   "pilot": "deepseek_v41",
-  "protocol": "V4.10.1",
-  "image": {
-    "tag": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0",
-    "oci_index_digest": "sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541",
-    "local_image_id": "sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541",
-    "local_tag": "nebius-cuda-pilot:phase0-local",
-    "platform": "linux/amd64",
-    "size_bytes": 4592073780,
-    "registry_id": "registry-e05ga5wwkds4c0yceb",
-    "registry_path": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0",
-    "registry_artifact_id": "artifact-e05hae50pmpwq4wkz0",
-    "registry_status": "ACTIVE",
-    "registry_created_at_utc": "2026-12-14T20:23:13Z",
-    "push_confirmation": "read-only registry list by captain"
+  "protocol": {
+    "training_seconds": 1200.0,
+    "initial_batches": {
+      "short": 3,
+      "long": 1
+    },
+    "sequence_lengths": [
+      1024,
+      2048
+    ],
+    "updates_per_dispatch": 16,
+    "discovery_start_after_updates": 1000,
+    "discovery_window_updates": 16,
+    "discovery_max_updates": 256,
+    "safety_batch_cap": 32,
+    "memory_budget_fraction": 0.85,
+    "short_phase_tokens": 3000000,
+    "long_phase_tokens": 1000000,
+    "tokenizer_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+    "tokenizer_sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b"
   },
+  "current_image": {
+    "tag": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2",
+    "local_tag": "nebius-cuda-pilot:phase0-2-local",
+    "local_image_id": "sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8",
+    "oci_index_digest": "sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8",
+    "platform": "linux/amd64",
+    "local_size_bytes": 4592071232,
+    "built_from_commit": "f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01",
+    "push_status": "built locally; human-gated push pending user/captain (`docker push cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`)",
+    "container_preflight": {
+      "exit_code": 0,
+      "command": "docker run --rm nebius-cuda-pilot:phase0-2-local --phase preflight --work-dir /tmp/pf --output-dir /tmp/pf/out",
+      "module_not_found": false,
+      "jax_installed": false,
+      "jax_imported": false,
+      "google_colab_installed": false,
+      "torch": "2.9.1+cu128",
+      "torch_cuda_version": "12.8",
+      "cudnn_version": 91002,
+      "python": "3.11.14"
+    }
+  },
+  "superseded_images": [
+    {
+      "tag": "cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0",
+      "oci_index_digest": "sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541",
+      "size_bytes": 4592073780,
+      "built_from_commit": "6a4c892",
+      "registry_artifact_id": "artifact-e05hae50pmpwq4wkz0",
+      "registry_status": "ACTIVE",
+      "reason": "Failed live t4 preflight: ModuleNotFoundError: No module named 'google' from importlib.util.find_spec('google.colab') with no google parent namespace. Fixed by PR #35; do not use."
+    }
+  ],
   "source": {
     "repo": "https://github.com/CenturionIntelligence/Shinning-Tokens",
     "path": "deploy/nebius/cuda-pilot",
-    "built_from_commit": "6a4c892",
     "pr_32_merge_main": "2d996fad418537b2538bce53f1891a484b181612",
-    "pr_33_merge_main": "110840008d785ff72c2e19a79b85beab28d40342"
+    "pr_33_merge_main": "110840008d785ff72c2e19a79b85beab28d40342",
+    "pr_34_merge_main": "4c09365fd78cef0b2abca212f9a33ab2ae7f1433",
+    "pr_35_merge_main": "f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01"
   },
   "runtime": {
     "base_image": "pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime",
@@ -55,30 +95,22 @@
     "gradient_clip": 1.0,
     "seed": 42
   },
-  "protocol": {
-    "training_seconds": 1200.0,
-    "initial_batches": {"short": 3, "long": 1},
-    "sequence_lengths": [1024, 2048],
-    "updates_per_dispatch": 16,
-    "discovery_start_after_updates": 1000,
-    "discovery_window_updates": 16,
-    "discovery_max_updates": 256,
-    "safety_batch_cap": 32,
-    "memory_budget_fraction": 0.85,
-    "short_phase_tokens": 3000000,
-    "long_phase_tokens": 1000000,
-    "tokenizer_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
-    "tokenizer_sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b"
-  },
   "verification": {
-    "local_pytest": "10 passed (tests/test_nebius_cuda_pilot.py)",
-    "repo_checks": ["tools/check_paths.py passed", "tools/check_secrets.py passed", "tools/check_licenses.py passed"],
-    "ci": "PR #32 and PR #33 CI green before merge",
-    "gpu_smoke": "not run in t3; t4 live job runs preflight/nvidia-smi and bounded 8-update smoke after image push"
+    "local_pytest": "11 passed (tests/test_nebius_cuda_pilot.py; includes absent-google preflight regression)",
+    "repo_checks": [
+      "tools/check_paths.py passed",
+      "tools/check_secrets.py passed",
+      "tools/check_licenses.py passed"
+    ],
+    "ci": "PR #32, #33, #34, #35 CI green before merge",
+    "build_import_check": "CUDA pilot import check passed; no JAX/Flax/Colab",
+    "container_preflight": "phase0-2 image preflight exit 0 with jax_installed=false, google_colab_installed=false",
+    "gpu_smoke": "not run in t3; t4 live job runs preflight/nvidia-smi and bounded 8-update smoke after the phase0-2 image is pushed and Tier B is approved"
   },
   "blockers": [
+    "Push of phase0-2 digest e4ca01cf... is human-gated and pending user/captain execution.",
     "GPU smoke/nvidia-smi awaits t4 Serverless job (Tier B user confirmation and per-run SecretStash/run IDs).",
-    "Local host Docker Hub throughput was ~0.5 MB/s for the 4.4 GB base; build completed after layers were cached."
+    "Artifact bucket PutObject standard-quota issue is separate and handled by cloud/captain."
   ],
   "deviations_ref": "README.md (Deviations from V4.10.1)"
 }

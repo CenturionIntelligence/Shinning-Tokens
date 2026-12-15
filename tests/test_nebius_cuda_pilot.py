@@ -412,3 +412,29 @@ def test_memory_discovery_fallback_marks_early_discovery():
     assert config["memory_discovery_events"][0]["failed_batch"] == 3
     with pytest.raises(RuntimeError):
         schedule.memory_discovery_fallback(config, "long", 1, RuntimeError("CUDA out of memory"), "initial_training", 0)
+
+
+def test_preflight_tolerates_absent_google_parent(monkeypatch):
+    partial = pytest.importorskip("torch")  # noqa: F841 - torch must be imported before patching find_spec
+    preflight = load("preflight")
+    import importlib.util
+
+    original = importlib.util.find_spec
+
+    def fake_find_spec(name, *args, **kwargs):
+        if name == "google" or name.startswith("google."):
+            raise ModuleNotFoundError("No module named 'google'")
+        if name == "jax":
+            raise ModuleNotFoundError("No module named 'jax'")
+        if name == "broken.module":
+            raise ValueError("broken.__spec__ is None")
+        return original(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib.util, "find_spec", fake_find_spec)
+    assert preflight.module_available("google.colab") is False
+    assert preflight.module_available("jax") is False
+    assert preflight.module_available("broken.module") is False
+    info = preflight.preflight("auto")
+    assert info["google_colab_installed"] is False
+    assert info["jax_installed"] is False
+    assert info["jax_imported"] is False

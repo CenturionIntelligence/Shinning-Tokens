@@ -438,3 +438,27 @@ def test_preflight_tolerates_absent_google_parent(monkeypatch):
     assert info["google_colab_installed"] is False
     assert info["jax_installed"] is False
     assert info["jax_imported"] is False
+
+
+def test_prepare_package_metadata_tolerates_absent_tiktoken_and_sentencepiece(monkeypatch):
+    import importlib.metadata
+
+    reference = load("v4101_reference")
+    original = importlib.metadata.version
+
+    def fake_version(name):
+        if name in ("tiktoken", "sentencepiece"):
+            raise importlib.metadata.PackageNotFoundError(name)
+        if name == "tokenizers":
+            return "0.23.3-test"
+        return original(name)
+
+    monkeypatch.setattr(importlib.metadata, "version", fake_version)
+    assert reference.distribution_version("tiktoken") is None
+    assert reference.distribution_version("sentencepiece") is None
+    versions = reference.pipeline_package_versions()
+    assert versions == {
+        "tokenizers": "0.23.3-test",
+        "tiktoken": None,
+        "sentencepiece": None,
+    }

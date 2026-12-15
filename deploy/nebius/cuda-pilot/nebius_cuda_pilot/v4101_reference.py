@@ -19,6 +19,26 @@ import numpy as np
 STACK = "bigcode/the-stack-smol"
 
 
+def distribution_version(name):
+    """Return an installed distribution's version, or None when optional."""
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def pipeline_package_versions():
+    """Tokenizer pipeline metadata; tiktoken/sentencepiece are optional here.
+
+    deepseek_v41 is a Hugging Face `tokenizers` entry and never imports the
+    tiktoken or sentencepiece adapters. The minimal CUDA image therefore does
+    not install them; absent optional distributions are recorded as null
+    instead of failing preparation with PackageNotFoundError.
+    """
+    return {name: distribution_version(name)
+            for name in ('tokenizers', 'tiktoken', 'sentencepiece')}
+
+
 
 
 
@@ -710,9 +730,9 @@ def prepare_tokenizer(config, destination):
         'adapters_sha256': hashlib.sha256(LAB_ADAPTERS_SOURCE.encode()).hexdigest(),
         'legacy_sha256': hashlib.sha256(LAB_LEGACY_SOURCE.encode()).hexdigest(),
         'encoding_schema': ENCODING_SCHEMA,
-        'packages': {name: importlib.metadata.version(name) for name in ('tokenizers', 'tiktoken', 'sentencepiece')}}
+        'packages': pipeline_package_versions()}
     info = {'reference': expected['reference'], 'revision': expected['revision'], 'registry_id': TOKENIZER_SPEC['id'],
-        'tokenizers_version': importlib.metadata.version('tokenizers'),
+        'tokenizers_version': distribution_version('tokenizers'),
         'tokenizer_sha256': hashlib.sha256(json.dumps(pipeline, sort_keys=True).encode()).hexdigest(),
         'pipeline': pipeline, 'vocabulary_ids': len(ids), 'original_id_space': max(ids) + 1,
         'unused_native_ids': max(ids) + 1 - len(ids), 'model_rows': rows, 'expected_parameters': total,

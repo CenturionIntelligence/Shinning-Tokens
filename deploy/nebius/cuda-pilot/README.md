@@ -7,11 +7,15 @@ mounting Google Drive, or using a Colab runtime.
 
 Source notebook/runner: `experiments/gemma-270m-colab/v4_10_1/notebooks/gemma_270m_colab_v5e1_V4_10_1__deepseek_v41.ipynb`
 and `experiments/gemma-270m-colab/v4_10_1/runners/deepseek_v41.py`.
-`nebius_cuda_pilot/v4101_reference.py` is a byte copy of the pinned runner
-(SHA-256 `2032732a23ec440ef0a4e041802e8daf99a4c5a4c3717e85deee821baaea6488`);
-its NumPy corpus/tokenizer preparation functions are reused unchanged. Its
-JAX accelerator functions are never imported or called, and JAX/Flax/optax/gemma
-are not installed in the image (the Dockerfile asserts this at build time).
+`nebius_cuda_pilot/v4101_reference.py` is a vendored copy of the pinned runner
+(original SHA-256 `2032732a23ec440ef0a4e041802e8daf99a4c5a4c3717e85deee821baaea6488`;
+this copy adds `distribution_version()`/`pipeline_package_versions()` so the
+unused optional `tiktoken`/`sentencepiece` distributions are recorded as null
+instead of raising `PackageNotFoundError`; current SHA-256
+`33469dc0ae8a8e381449c63bc62b25b25b0d876ec27ed158657cf4149dc92c7a`); its NumPy corpus/tokenizer preparation functions are otherwise
+reused unchanged. Its JAX accelerator functions are never imported or called,
+and JAX/Flax/optax/gemma are not installed in the image (the Dockerfile
+asserts this at build time).
 
 ## Files
 
@@ -235,6 +239,13 @@ prefix.
    V4.10.1 notebook lock.
 9. **N_CUDA_DEVICE**: the original `002_ONE_V5E` TPU check is replaced by
    `002_ONE_CUDA_DEVICE` (exactly one visible CUDA device).
+10. **Optional tokenizer metadata**: the image installs only the HF native
+    `tokenizers` path used by deepseek_v41 and omits the unused `tiktoken`/
+    `sentencepiece` packages; the vendored `prepare_tokenizer` records null for
+    absent optional distributions instead of raising `PackageNotFoundError`.
+    Encoding and token IDs use the same pinned tokenizer asset; the pipeline
+    metadata hash differs from a notebook where those optional packages were
+    installed.
 
 ## Evidence checklist (local, offline)
 

@@ -65,30 +65,42 @@ Base (digest pinned in `Dockerfile`):
 Blackwell sm_120). Dependency lock: `requirements.lock` (46 packages, all
 SHA-256 pinned). No JAX/JAXLIB/Flax/optax/gemma/google-colab packages.
 
-Current image (use this one; pushed and confirmed from the registry 2026-12-15):
+Current image (use this one; push is human-gated and pending user/captain):
 
-* Tag: `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`
-* Local tag: `nebius-cuda-pilot:phase0-2-local`
+* Tag: `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-3`
+* Local tag: `nebius-cuda-pilot:phase0-3-local`
 * Local image ID / OCI image index digest:
-  `sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8`
-* Size: 4,592,071,232 bytes (~4.59 GB), linux/amd64
+  `sha256:bcecf8825abec9d58915177520a1003fb1bd127edbf5e7047cb90f3dbb8d4366`
+* Size: 4,592,072,584 bytes (~4.59 GB), linux/amd64
 * Built from Shinning-Tokens main
-  `f2cdaaf20fd13c90e3dd53665d9d3d14dade3d01` (PR #35 preflight fix)
-* In-container preflight verification (amd64 emulation, no GPU): exit 0, no
-  `ModuleNotFoundError`; `jax_installed=false`, `jax_imported=false`,
-  `google_colab_installed=false`; torch `2.9.1+cu128`, CUDA 12.8, Python 3.11.14
-* Registry confirmation (read-only, by cloud): artifact
-  `artifact-e05jghnvnsvbpjcp7z`, name `e05ga5wwkds4c0yceb/cuda-pilot`, tag
-  `phase0-2`, digest `sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8`,
-  status ACTIVE, size 4,592,074,854 bytes, created 2026-12-15T04:28:15.903Z
-* Push command (already executed by the human):
+  `7ad1f68a51e4d1d529861eaf16bf42dbf01ffe1d` (PR #38 optional tokenizer
+  metadata fix; PR #35 preflight fix included)
+* In-container verification (amd64 emulation, no GPU):
+  * `pipeline_package_versions()` →
+    `{"sentencepiece": null, "tiktoken": null, "tokenizers": "0.23.3"}`
+    (exit 0), proving absent optional packages no longer raise during prepare
+    metadata.
+  * preflight exit 0, no `ModuleNotFoundError`; `jax_installed=false`,
+    `jax_imported=false`, `google_colab_installed=false`; torch
+    `2.9.1+cu128`, CUDA 12.8, Python 3.11.14.
+* Push command (human-gated):
   `~/.nebius/bin/nebius registry configure-helper`,
-  `docker tag nebius-cuda-pilot:phase0-2-local cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`,
-  `docker push cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`;
+  `docker push cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-3`;
   verify with `docker image inspect --format '{{index .RepoDigests 0}}'`.
+  **Push is pending user/captain execution; the digest above is the local
+  build's OCI index digest and should match the registry RepoDigest.**
 
-Superseded image (do **not** use):
+Superseded images (do **not** use):
 
+* Tag `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0-2`, OCI
+  image index digest
+  `sha256:e4ca01cfc743fe68fe5033cb93e54284a3d297ff4669591045d2850e79774db8`,
+  4,592,071,232 bytes local / 4,592,074,854 bytes registry, artifact
+  `artifact-e05jghnvnsvbpjcp7z` (ACTIVE, created 2026-12-15T04:28:15.903Z),
+  built from `f2cdaaf` (PR #35). Preflight passed live on RTX PRO 6000
+  Blackwell, but **prepare failed** at `prepare_tokenizer`:
+  `PackageNotFoundError: No package metadata was found for tiktoken`. Fixed by
+  PR #38.
 * Tag `cr.uk-south2.nebius.cloud/e05ga5wwkds4c0yceb/cuda-pilot:phase0`, OCI
   image index digest
   `sha256:e64bd41d11a883fed9d2a73020e5ce59665bf58ce560c683ecc57eca955eb541`,
@@ -308,8 +320,23 @@ prefix.
   `phase0-2` completed and cloud verified the registry artifact read-only
   (`artifact-e05jghnvnsvbpjcp7z`, digest `e4ca01cf...`, ACTIVE, created
   2026-12-15T04:28:15.903Z); the new eu-south1 pilot job command with that
-  digest passed validation. Use `phase0-2`, never `phase0`, for the next t4
-  job.
+  digest passed validation.
+* **Live t4 prepare failure and fix (phase0-2 -> phase0-3)**: the phase0-2
+  job passed preflight on a live RTX PRO 6000 Blackwell (torch 2.9.1+cu128,
+  jax/google_colab absent, heartbeat reached Centurion, artifacts uploaded)
+  and then failed at prepare: `importlib.metadata.PackageNotFoundError: No
+  package metadata was found for tiktoken` from `prepare_tokenizer` metadata
+  because the image intentionally omits unused `tiktoken`/`sentencepiece`.
+  PR #38 (`7ad1f68a51e4d1d529861eaf16bf42dbf01ffe1d`) added
+  `distribution_version()`/`pipeline_package_versions()` in the vendored
+  reference so absent optional metadata is recorded as null, plus a regression
+  test; CI green and local pytest 12 passed. The rebuilt image from main
+  `7ad1f68` is
+  `sha256:bcecf8825abec9d58915177520a1003fb1bd127edbf5e7047cb90f3dbb8d4366`
+  (local tag `nebius-cuda-pilot:phase0-3-local`, target tag `phase0-3`); its
+  container check prints `{"sentencepiece": null, "tiktoken": null,
+  "tokenizers": "0.23.3"}` and preflight passes. Push of `phase0-3` is
+  human-gated and pending; use `phase0-3`, never `phase0-2` or `phase0`.
 * **GPU smoke / nvidia-smi**: **not run in t3** — no GPU Devlab/job was
   running while the image was built (build-time and local checks are CPU/host
   only). The t4 live proof job (pending user Tier B confirmation) runs
